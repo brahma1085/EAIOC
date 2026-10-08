@@ -5,15 +5,16 @@
 **Procedural precedent:** `docs/execution-plan-p0-steps.md` (P0 operator runbook).  
 **Purpose:** Describe how P1 would be executed — one governed unit at a time — after this runbook has been reviewed and explicitly approved by the human operator **and** the governance-enablement prerequisites in §20 are satisfied.  
 **Authority:** This runbook authorizes nothing by existing. Where it differs from any authoritative source, the authoritative source wins (§2).  
-**Scope:** 11 execution groups, 82 defined `EXE-P1.<group>.<letter>` units, 10 Group Gates — a PROPOSED model, adopted only by `GE-1.b` (92 gated checkpoints). 25 `DA-NNN` modules (`DEF-04`–`DEF-07`) and 16 other items (`DEF-01`–`DEF-03`, `DEF-08`–`DEF-20`) are deliberately deferred or blocked with no `EXE-P1` ID (§10, §20.3).  
+**Scope (PROPOSED structure):** 11 execution groups, 82 proposed `EXE-P1.<group>.<letter>` units, 10 proposed Group Gates (92 proposed checkpoints). The Gates are adopted only by `GE-1.b`. 25 `DA-NNN` modules (`DEF-04`–`DEF-07`) and 16 other items (`DEF-01`–`DEF-03`, `DEF-08`–`DEF-20`) are deliberately deferred or blocked with no `EXE-P1` ID (§10, §20.3).  
 **Execution model:** One command at a time. Every unit is first AI-verified, then (in the only mode usable today) presented for explicit human approval. Neither substitutes for the other.  
 **Current state:** No `EXE-P1` unit has been executed. No `EXE-P1` command is valid today (§3, §25).  
+**Status of the structure (read this first):** The authoritative sources establish the P1 *techniques* (nine `architecture.md` §36 items, ten `TECH-NNN` IDs) and the human decisions HDR-5 to HDR-13. They do **not** establish the atomization. The 11-group structure, the Foundation group, the A–H decomposition applied to every technique group, the 82-unit count, and the 10 Group Gates (with the 92-checkpoint count) are **this runbook's PROPOSED planning and execution structure**. They are not authoritative architectural facts, they are **non-operative**, and they become operative only if adopted through `GE-1` (§20). `implementation-plan.md` §6 and §9.1 give the A–H lifecycle in full only for the P1 exemplar (`TECH-003` with `DA-001`); applying it to the other techniques is this runbook's extrapolation.  
 
-**Runbook-local identifiers (defined here, not registered in any upstream document):**
+**Runbook-local, non-authoritative identifiers (defined here, not registered in any upstream document):**
 - `P1-RB-OBS-NN` — a runbook-local observation: a fact found while writing this runbook that no HDR decision or existing gap record covers. It is not a registered source gap. It is carried to the first unit that must act on it, and registered by a future human-directed plan correction (§18).
 - `AHD-G<g>-n` — an anticipated human-decision point: a question this runbook knows a unit's Sub-phase A will have to raise. It is a pre-announced stop, never a pre-made decision.
 - `GE-n` — a governance-enablement prerequisite (§20). It is separate from technique implementation.
-- `CE-1`/`CE-2`/`CE-3` — composition-evidence levels (§17).
+- `S`, `T`, `S-candidate` and `CE-1`/`CE-2`/`CE-3` — **runbook-local, non-authoritative planning labels** for composition class and composition-evidence level (§17). The composition-class label `S` is unrelated to the DA relationship class `S` (`DA-R1`, §10) and to the security rules `S-n` (§16.1). Neither HDR-12 nor any other source defines them, and any equivalent `CE-n` notation in this runbook is covered by this statement.
 - `DEF-nn` — a deferred or blocked item with no `EXE-P1` ID (§20.3).
 
 ---
@@ -33,20 +34,20 @@ An operator runbook for the P1 tier ("High-Confidence Optimization", `architectu
 
 ### 1.3 P1 inventory in one paragraph
 
-`architecture.md` §36 names **nine** P1 items. They map to **ten** `TECH-NNN` IDs, because "Output schema/length control" is `TECH-017` plus `TECH-018` (`P1-RB-OBS-02`). All ten are structured here as separate groups after one shared foundation group. Twenty-five `DA-NNN` modules were examined individually (§10): none was found to have a source-supported independent P1 lifecycle, so none receives an `EXE-P1` ID. Five specialize a P1 technique and are attached to that technique's group as deferred extensions.
+`architecture.md` §36 names **nine** P1 items. They map to **ten** `TECH-NNN` IDs, because "Output schema/length control" is `TECH-017` plus `TECH-018` (`P1-RB-OBS-02`). In this runbook's proposed structure all ten are separate groups after one shared foundation group. Twenty-five `DA-NNN` modules were examined individually (§10): none was found to have a source-supported independent P1 lifecycle, so none receives an `EXE-P1` ID. Five specialize a P1 technique and are attached to that technique's group as deferred extensions.
 
-### 1.4 Resulting structure
+### 1.4 Resulting structure (PROPOSED — see the status note at the top)
 
 | Quantity | Value | Notes |
 |---|---|---|
-| Execution groups | 11 | 1 foundation + 10 technique groups |
-| Defined units | 82 | foundation 2 (A, B); each technique group 8 (A–H) |
+| Execution groups | 11 | 1 foundation + 10 technique groups. The techniques are source-defined; the grouping and the foundation are proposed |
+| Proposed units | 82 | foundation 2 (A, B); each technique group 8 (A–H). The decomposition is the runbook's, not source-defined |
 | Group Gates | 10 (PROPOSED, `GE-1.b`) | technique groups only; the foundation closes at `Approve EXE-P1.1.B` |
 | Gated checkpoints | 92 | 82 units + 10 Group Gates; Gates are never units and never get an `EXE-P1` ID or a commit |
 | Deferred/blocked register entries | 20 | `DEF-01`–`DEF-20` (§20.3): 2 blocked, 18 deferred; 4 of them cover the 25 DA modules; no `EXE-P1` ID |
 | `REM-P1.*` remediation units | 0 registered | none may be created by this runbook |
 
-"Defined" is not "will produce a commit". As in P0, a unit may close `NOT APPLICABLE` or verification-only with no commit when the live sources prove it (§5, P1-R12).
+"Proposed" is not "will produce a commit". As in P0, a unit may close `NOT APPLICABLE` or verification-only with no commit when the live sources prove it (§5, P1-R12).
 
 ---
 
@@ -152,7 +153,7 @@ Approve GROUP-GATE P1.<group>
 ```
 
 - `<group>` is an integer 1–11 (§13). `<letter>` is a lifecycle sub-phase `A`–`H`. Group 1 defines only `A` and `B`.
-- `GROUP-GATE` is **PROPOSED** (§24). It exists only for groups 2–11. There is no `GROUP-GATE P1.1`.
+- `GROUP-GATE` is **PROPOSED and NON-OPERATIVE** (§24). It exists only for groups 2–11. There is no `GROUP-GATE P1.1`.
 - `Review GROUP-GATE` asks for the Gate review and AI Gate Verification. It authorizes no implementation and no approval.
 - `Approve GROUP-GATE` is valid only after an `AI GROUP GATE VERIFICATION: PASS`.
 
@@ -272,7 +273,7 @@ Blocking Issues:
 <none or explicit issues>
 ```
 
-P0's report (`execution-plan.md` §18.12.3) has ten lines, the tenth being Execution-Assistance Verification. This runbook's required ten lines add Security/Governance Verification as line 10; P0's execution-assistance line (§18.12.1.K / §18.19) is carried as line 11. The **added** line is therefore line 10; line 11 is P0's dimension K renumbered and may not be dropped without a plan amendment. The four verdicts are exhaustive. `CONTINUING` states are footers, never a fifth verdict.
+P0's report (`execution-plan.md` §18.12.3) has ten lines, the tenth being Execution-Assistance Verification. This runbook's report has eleven lines: the ten dimensions its brief requires, with Security/Governance Verification as line 10, plus P0's execution-assistance line (§18.12.1.K / §18.19) is carried as line 11. The **added** line is therefore line 10; line 11 is P0's dimension K renumbered and may not be dropped without a plan amendment. The four verdicts are exhaustive. `CONTINUING` states are footers, never a fifth verdict.
 
 ### 6.3 What each line must contain
 
@@ -294,7 +295,7 @@ P0's report (`execution-plan.md` §18.12.3) has ten lines, the tenth being Execu
 
 - `BLOCKED` — any required dimension unmet, any prerequisite unproven, or any unresolved blocking gap, AHD, or HDR. No commit. No approval request.
 - `NOT APPLICABLE` — the sub-phase is genuinely inapplicable (P1-R12). No commit.
-- `PASS WITH DOCUMENTED NON-BLOCKING GAP` — the unit is complete and a named, open, plan-classified non-blocking gap remains. The gap ID is named.
+- `PASS WITH DOCUMENTED NON-BLOCKING GAP` — the unit is complete and a named, open gap remains that **the plan itself** classifies as non-blocking. The gap ID is named. An open `AHD` or Human Decision Request is never such a gap unless the plan classifies it so (`execution-plan.md` §18.12.1.I, §18.20.K.2); this runbook cannot classify one.
 - `PASS` — all dimensions met.
 - An agent `PASS` never overrides a failed test, a missing prerequisite, or an open blocking gap.
 
@@ -322,7 +323,7 @@ Approve EXE-P1.g.X
 
 - All eleven report lines are filled with evidence, not "OK".
 - The named tests actually ran, and `git log -1 --stat` shows only the unit's files.
-- Any "non-blocking gap" cited is one the plan or this runbook already classifies as non-blocking.
+- Any "non-blocking gap" cited is one the plan itself already classifies as non-blocking (§6.4).
 - No claim of validation, savings, or integration beyond what §15 and §17 allow.
 - Any `AHD` the unit raised was a stop and was answered by the human, not assumed.
 
@@ -363,8 +364,10 @@ Any one of these stops execution at that unit. None is resolved by the executor 
 
 Several units are known in advance to need a human decision at Sub-phase A. They are listed per group in §14. For each:
 
-- The unit's Sub-phase A **researches and states** the question with its evidence and options.
-- A's deliverable **is** the design note that states the question, so A completes normally (`PASS`, or `PASS WITH DOCUMENTED NON-BLOCKING GAP` naming the open question) and its note is committed; nothing is stranded. The question gates **B**: B's dependency/precondition check (report line 8) fails, and B ends `BLOCKED`, until the human's decision is recorded. Only if a question prevents A itself from being completed (a contract A needs is missing) does A end `BLOCKED`.
+- The unit's Sub-phase A **researches and states** the question with its evidence and options. (This runbook applies §18.12.1.I, §18.20.H and §18.20.K.2 to P1 by conservative interpretation: §18.20 is written in P0 terms and is not stated to govern P1, and whether an `AHD` is a "missing contract or source gap" or a decision request is itself a human decision for `GE-1`.)
+- Under the current plan a question that needs a human decision is a Human Decision Request. It stops the unit (`execution-plan.md` §18.20.H, §18.20.K.2), and a missing contract or source gap ends the unit `AI VERIFICATION: BLOCKED` unless the plan itself explicitly classifies the gap as non-blocking (§18.12.1.I). This runbook cannot classify an `AHD` as non-blocking. Therefore, when Sub-phase A raises an `AHD` that the plan has not classified as non-blocking, **A ends `AI VERIFICATION: BLOCKED`**: no commit, no approval request, no next-unit authorization. The executor does not leave the design note in the working tree: it gives the note's content, the question, and the evidence and options in its response. If a note was already written before the block was found, §23.3 applies: the executor reports it and stops, the human decides whether to discard it, and `PC-5` governs the re-issued `Execute`. The question is stated in the report with its evidence and options.
+- The human records the decision in a separately directed documentation pass and then re-issues `Execute EXE-P1.g.A`. A decision recorded before the `Execute` would be a decision of the same kind `execution-plan.md` §19.1 records, but no plan text provides a P1 pre-A path, and some `AHD`s (for example the `CE-3` design or the pruning rule) need evidence that only A produces. Whether and how decisions may be pre-recorded is an open point for `GE-1`; this runbook adopts no such path.
+- Any alternate treatment of an open `AHD` (for example, committing A with the question stated and blocking only B) would require formal adoption or amendment of the governing plan at `GE-1`. It is **NOT operative now**, and this runbook does not adopt it.
 - The decision is recorded by the human in a separately-directed documentation pass, in the style of `execution-plan.md` §19.1 / §18.14.6. The executor never records or presumes it.
 
 ### 8.3 Open non-blocking gaps do not stop a unit
@@ -373,12 +376,12 @@ A source gap that is open but classified non-blocking for the unit in question d
 
 ### 8.4 Cross-cutting anticipated decisions
 
-Two questions cut across several groups. They are raised once, at the first group that needs them, and the recorded answer binds the others unless a later group's A raises a specific deviation. Both gate B of the groups named.
+Two questions cut across several groups. They are raised once, at the first group that needs them, and the recorded answer binds the others unless a later group's A raises a specific deviation. Both hold up the B of the groups named: each must be recorded before the raising unit's A can pass (§8.2). Under §8.2 the unit that raises one ends `BLOCKED` until it is decided. Whether either can be decided earlier is an open point for `GE-1` (§8.2).
 
 | ID | Raised at | Question | Gates B of |
 |---|---|---|---|
-| `AHD-X-1` | `EXE-P1.2.A` | Handling of absent/invalid screening (CIS) evidence, per `P1-RB-OBS-06`: `conventions.md` §13.10 says a screening failure is fail-closed (reject or quarantine, never admit unscreened content), while the proposed default returns a non-processing outcome and leaves rejection to a composition layer that does not exist. Which reading binds, and in what evidence form | groups 2, 3, 4, 5, 7, 8 |
-| `AHD-X-2` | `EXE-P1.1.A` | How root rule 6's "security-classified content" (SEC-protected instructions, PII policies, auth rules) maps onto `ContextItem`: `security_classification.level` is a data-sensitivity axis (PUBLIC/INTERNAL/CONFIDENTIAL/RESTRICTED), `requires_authorization` is a flag, and no tier field exists (`P1-RB-OBS-18`, `P1-RB-OBS-26`) | groups 2, 3, 4, 5 |
+| `AHD-X-1` | `EXE-P1.2.A` (or the first of groups 2–5, 7, 8 actually executed) | Handling of absent/invalid screening (CIS) evidence, per `P1-RB-OBS-06`: `conventions.md` §13.10 says a screening failure is fail-closed (reject or quarantine, never admit unscreened content), while the proposed default returns a non-processing outcome and leaves rejection to a composition layer that does not exist. Which reading binds, and in what evidence form | groups 2, 3, 4, 5, 7, 8 |
+| `AHD-X-2` | `EXE-P1.1.A` | How root rule 6's "security-classified content" (SEC-protected instructions, PII policies, auth rules) maps onto `ContextItem`: `security_classification.level` is a data-sensitivity axis (PUBLIC/INTERNAL/CONFIDENTIAL/RESTRICTED), `requires_authorization` is a flag, and no tier field exists (`P1-RB-OBS-18`, `P1-RB-OBS-26`) | groups 2, 3, 4, 5 (group 5 via its eviction/tier decisions, `P1-RB-OBS-18`, not via any `ContextItem` dependency) |
 
 ---
 
@@ -469,6 +472,8 @@ Every technique stays at Optimization Maturity Level 0 (RESEARCH, `conventions.m
 
 Every `I` module except `DA-023` (whose only prerequisite is a provenance schema; it is deferred on `DA-R9`/HDR-13 and because no P1 technique names it) needs at least one thing that does not exist in P0 and that no HDR decision authorizes building in this wave: a repository/symbol index, git or terminal capture, the CL-001 dependency graph, a memory or workflow-version store, or a coding-agent integration with a declared Feasibility Tier. Scheduling them would require inventing those prerequisites or building them under another name. The deferral is recorded as `DEF-04` to `DEF-07` (§20.3).
 
+
+**Human-decision requirement (routed to `GE-1.g`).** The catalog preamble and `conventions.md` §23 call all 25 DA modules "mandatory first-class requirements", and `implementation-plan.md` §14 calls `DA-009` non-deferrable. HDR-13 speaks to *grouping* specializations under their parent, not to deferring them. The deferral of all 25 modules from this wave, and of the five `S` modules as whole extensions, is this runbook's reading of HDR-13 and of the unbuilt prerequisites, not a decision of HDR-13. A human decides whether it stands.
 ---
 
 ## 11. P1 Dependency Graph
@@ -501,10 +506,11 @@ P0  (six Capability Gates approved: Cap 1 ledger, Cap 2 harness, Cap 3 sanitizer
 | P0 Cap 6 → G7, G10, G11 | Hard | §9.2 ("Output controls (P0)") |
 | P0 Cap 1 → G8 | Hard | §9.2 ("Token accounting (P0), tenant-scoped key infrastructure") |
 | P0 Cap 5 → G8 | Hard (this runbook, from the catalog) | Catalog `TECH-009` Composition: realized at cache-aware prompt assembly; the cacheable prefix is `AssembledPrompt`'s STABLE region |
-| G1 → G2, G3, G4, G5 | Hard | `ContextItem` is the input type of INTF-006/007/008/010; P1-R9 forbids consumers creating it |
+| G1 → G2, G3, G4 | Hard | `ContextItem` is the input type of INTF-006 `prune`, INTF-007 `deduplicate` and INTF-008 `compress` (`interfaces.md` §5.3–§5.5); P1-R9 forbids consumers creating it |
+| G1 → G5 | **None direct** | INTF-010 (`interfaces.md` §5.7) is defined over `ContextSection` and carries no `ContextItem`, so group 5's Sub-phase B has no dependency on group 1. Its Sub-phase C chain composes the group 2–4 techniques, which do consume `ContextItem`, so group 1 is reached there only transitively through groups 2–4 |
 | G1 → G6 | Conditional | Only if G6's Sub-phase A includes `ContextRetrievalResult.items` in its contract |
 | G2, G3 → G4 | Hard | Catalog `TECH-007` Prerequisites: "Context pruned and deduplicated"; `implementation-plan.md` §9.2 |
-| G2, G3, G4 → G5 | **Sequencing only** | Catalog `TECH-020`: composes with 003/004/007 as constituent mechanisms. `implementation-plan.md` §9.2 calls `TECH-020` an "Independent P1 item". The two differ (`P1-RB-OBS-03`); placing G5 after G4 satisfies both, and asserts no hard dependency the plan denies |
+| G2, G3, G4 → G5 | **Sequencing only for Sub-phases A–B; a C-level dependency for Sub-phase C**, which needs the group 2–4 code and the shared chain harness | Catalog `TECH-020`: composes with 003/004/007 as constituent mechanisms. `implementation-plan.md` §9.2 calls `TECH-020` an "Independent P1 item". The two differ (`P1-RB-OBS-03`); placing G5 after G4 satisfies both, and asserts no hard dependency the plan denies |
 | G10 → G11 | Hard for G11's Sub-phase C, which composes with group 10's code (this runbook's reading of the catalog composition note) | Catalog `TECH-018` Composition: stage 22 "directly after output-schema enforcement … shape-then-size" |
 | G3 ↔ G2 | None | `implementation-plan.md` §9.2: dedup is "Independent of pruning"; the catalog's default stage order (prune before dedup) is a runtime ordering, not a build dependency |
 
@@ -514,7 +520,7 @@ P0  (six Capability Gates approved: Cap 1 ledger, Cap 2 harness, Cap 3 sanitizer
 
 | Named component | Named by | Disposition here | Basis |
 |---|---|---|---|
-| CIG, CVM, CEC (INTF-055/051/056) | `TECH-003`, `TECH-020` governing components | Not prerequisites. Realized only as contract-conformant **test doubles** for composition evidence (CE-3, §17) | HDR-12 |
+| CIG, CVM, CEC (INTF-055/051/056) | `TECH-003`, `TECH-020` governing components | Not prerequisites. Realized only as contract-conformant **test doubles** for composition evidence (CE-3, §17) | HDR-12 requires "stronger composition evidence"; the test-double design is the runbook's reading |
 | SRP (INTF-060) | `TECH-009` governing component | Not a prerequisite. Freshness/`policy_version` evidence is an explicit parameter; absence ⇒ no cache serve. A CE-3 SRP double is used only if `AHD-G8-5` classifies group 8 as `S` | HDR-7 (scope to be confirmed, `AHD-G8-1`) |
 | CIS (INTF-067) | `TECH-007`, and every module admitting external content (`conventions.md` §2.2) | Not a prerequisite. Content lacking screening evidence is not processed (`P1-RB-OBS-06`) | Root rule 2; SEC-016 |
 | DGE (INTF-064) | Most context techniques | Not a prerequisite. `ContextItem.security_classification` is consumed as given; unknown ⇒ sensitive (`conventions.md` §2.2, SEC-012) | SEC-012 |
@@ -574,16 +580,16 @@ P1 execution cannot mechanically begin until **all** of the following exist (§2
 | Order | Group | Technique | Units | Gate (PROPOSED) | Depends on (hard) |
 |---|---|---|---|---|---|
 | 1 | `EXE-P1.1` | Context-Engine Typed Foundation | A, B | none (`Approve EXE-P1.1.B`) | P0 |
-| 2 | `EXE-P1.2` | `TECH-004` Context Deduplication | A–H | `GROUP-GATE P1.2` | group 1 |
+| 2 | `EXE-P1.2` | `TECH-004` Context Deduplication | A–H | `GROUP-GATE P1.2` | group 1; P0 Cap 4 |
 | 3 | `EXE-P1.3` | `TECH-003` Context Pruning | A–H | `GROUP-GATE P1.3` | group 1 |
 | 4 | `EXE-P1.4` | `TECH-007` Context Compression | A–H | `GROUP-GATE P1.4` | groups 1, 2, 3 |
-| 5 | `EXE-P1.5` | `TECH-020` Soft Reset / Context Budgeting | A–H | `GROUP-GATE P1.5` | group 1 (sequenced after 4) |
+| 5 | `EXE-P1.5` | `TECH-020` Soft Reset / Context Budgeting | A–H | `GROUP-GATE P1.5` | P0 Cap 4 (`implementation-plan.md` §9.2); no direct group-1 dependency (sequenced after group 4; C reaches group 1 through groups 2–4) |
 | 6 | `EXE-P1.6` | `TECH-005` Adaptive Top-K | A–H | `GROUP-GATE P1.6` | P0 Cap 4 |
 | 7 | `EXE-P1.7` | `TECH-011` Tool-Output Filtering | A–H | `GROUP-GATE P1.7` | P0 Cap 6 |
-| 8 | `EXE-P1.8` | `TECH-009` Exact Prompt Caching | A–H | `GROUP-GATE P1.8` | P0 Caps 1, 5 |
+| 8 | `EXE-P1.8` | `TECH-009` Exact Prompt Caching | A–H | `GROUP-GATE P1.8` | P0 Cap 1 (`implementation-plan.md` §9.2); P0 Cap 5 (the runbook's reading of the catalog) |
 | 9 | `EXE-P1.9` | `TECH-002` Query Compression | A–H | `GROUP-GATE P1.9` | P0 Cap 5 |
 | 10 | `EXE-P1.10` | `TECH-017` Output Schema Control | A–H | `GROUP-GATE P1.10` | P0 Cap 6 |
-| 11 | `EXE-P1.11` | `TECH-018` Output Length Control | A–H | `GROUP-GATE P1.11` | group 10 |
+| 11 | `EXE-P1.11` | `TECH-018` Output Length Control | A–H | `GROUP-GATE P1.11` | P0 Cap 6 (`implementation-plan.md` §9.2); group 10 (the runbook's reading of the catalog composition note) |
 
 ### 13.2 Why this order, and what is not mandated
 
@@ -625,7 +631,7 @@ This is the same compaction `execution-plan.md` §18.2 uses: a field that does n
 | Field | Value for every unit |
 |---|---|
 | Rollback | `git revert <the unit's single commit>`. Every unit's commit is independently revertible without affecting any other unit's commit. Revert in reverse dependency order (§11.2). A `NOT APPLICABLE` or verification-only unit has nothing to revert. History is never rewritten, reset or force-pushed |
-| Human approval boundary | Strict per-unit: `Approve EXE-P1.g.X` after a non-blocked AI Verification (§7). Group boundary: `Approve GROUP-GATE P1.g` (technique groups) or `Approve EXE-P1.1.B` (foundation) |
+| Human approval boundary | Strict per-unit: `Approve EXE-P1.g.X` after a non-blocked AI Verification (§7). Group boundary: `Approve GROUP-GATE P1.g` (technique groups; PROPOSED) or `Approve EXE-P1.1.B` (foundation) |
 | Default data/API/event/config impact | None beyond the unit's own Java types under `control_plane/`. No persistent store, no event bus, no network endpoint, no configuration file, no environment variable, no dependency added to `pom.xml` unless the row names it and the Architect pre-flight confirmed it |
 | Common preconditions (`PC`) | `PC-1` this runbook human-approved; `PC-2` `GE-1` to `GE-5` satisfied (§20.1); `PC-3` the predecessor unit/Gate is in the state §13 requires, **verified in the repository**, not assumed; `PC-4` `mvn clean test` green on HEAD (P1-R16); `PC-5` working tree clean except the pre-existing `.vscode/settings.json` change; `PC-6` HEAD synchronized with origin/main or the divergence understood |
 | Common blockers | An unmet `PC`; an unresolved `AHD`/HDR gating the unit; an open blocking gap; a missing prerequisite type in `core/` (P1-R9) |
@@ -634,7 +640,7 @@ This is the same compaction `execution-plan.md` §18.2 uses: a field that does n
 
 | Sub-phase | Meaning | Differs from P0 in |
 |---|---|---|
-| **A — Contract & Design** | A design note beside the future package path under `control_plane/<area>/` (not under `src/`). Cites the catalog entry and every `interfaces.md` contract it consumes; verifies each cited ID against the live corpus; states the composition class (§17) with reasoning; lists the pre-resolved inputs and their minimal local representation; lists every gate the technique's catalog entry names and how absence is handled; confirms package placement against `conventions.md` §2.1; lists `AHD`s with evidence and options. Writes **no** `src` code | P0's A cited a contract. P1's A must also classify composition evidence and surface `AHD`s |
+| **A — Contract & Design** | A design note beside the future package path under `control_plane/<area>/` (not under `src/`). If it raises an `AHD` the plan has not classified as non-blocking, A ends `BLOCKED` (§8.2). Cites the catalog entry and every `interfaces.md` contract it consumes; verifies each cited ID against the live corpus; states the composition class (§17) with reasoning; lists the pre-resolved inputs and their minimal local representation; lists every gate the technique's catalog entry names and how absence is handled; confirms package placement against `conventions.md` §2.1; lists `AHD`s with evidence and options. Writes **no** `src` code | P0's A cited a contract. P1's A must also classify composition evidence and surface `AHD`s |
 | **B — Minimal Implementation** | The smallest deterministic, provider-neutral, non-model-based realization that is grounded in a source-defined rule. A rule no source defines is not invented: B either follows the approved A decision or follows the P0 `D0` precedent (HD-CG-P0.3-16: contract-complete, behavior-minimal, gap recorded) | P1 techniques have no defined transform rules for several steps; `D0` is expected for some |
 | **C — Integration** | Evidence at the composition level the group's class requires (§17). No production composition root is built (`SOURCE-GAP-EXECPLAN-40`) | P0's C was always a typed-stub consumer. P1's C is `CE-1` or stronger per class |
 | **D — Observability** | Exactly one structured log line per call through the interim sink; catalog metric names as **log fields only**; no content ever logged; no metric emission, no durability claim | Same interim-sink model as P0 (`SOURCE-GAP-EXECPLAN-01`, `-29`, `-30`, `-35`) |
@@ -643,6 +649,8 @@ This is the same compaction `execution-plan.md` §18.2 uses: a field that does n
 | **G — Scenario Validation** | Re-verify the cited `SCN-*` and `EC-*` IDs against the live `scenario-matrix.md`/`edge-cases.md`; implement as tests only what the unit's real surface can express; record the rest honestly as not expressible or `NO DEDICATED SCENARIO` | — |
 | **H — Failure/Recovery** | Fail-open fallback to the original input for optimization failures; fail-closed non-admission for missing/invalid evidence; no silent success; no dropped security-classified content. May close verification-only if B/C/E tests already cover it (P1-R12) | — |
 
+**Reading rule for every A row below.** An A row's definition of done that says "`AHD`s stated" is met only once the decision is recorded: an A that states an `AHD` the plan has not classified as non-blocking ends `BLOCKED` (§8.2), so such an A ends `BLOCKED` on its first run and passes only on a re-issued `Execute` after the decision. By this runbook's own `AHD` lists, every group's A raises at least one. Whether that cost is acceptable, or an alternate treatment is wanted, is a human decision for `GE-1`; none is adopted here.
+
 #### 14.0.4 The technique contract every B must satisfy (`TC-n`)
 
 | ID | Requirement |
@@ -650,7 +658,7 @@ This is the same compaction `execution-plan.md` §18.2 uses: a field that does n
 | `TC-1` | Takes `tenant_id` and `request_id` as explicit plain `String` parameters (the `PolicyBudgetEnforcer`/`OutputController` precedent). A null or blank `tenant_id` is rejected using the **existing** `core.schemas.MissingTenantIdException`; no new tenant-exception class is created |
 | `TC-2` | Processes the items of exactly one tenant per call and retains **no state** between calls. `ContextItem` carries no `tenant_id` (`P1-RB-OBS-11`), so isolation is enforced at the API boundary and by statelessness, and is tested that way |
 | `TC-3` | Optimization failure ⇒ an explicit fallback outcome carrying the original input; the request is never rejected because an optimization stage failed (root rule 2). The outcome type is designed at A |
-| `TC-4` | Missing, invalid, ambiguous, or tenant-mismatched required **evidence** ⇒ an explicit `NOT_PROCESSED`-class outcome (never a silent success, never an assumed pass). The technique does not process that content; the composition layer or caller owns any rejection decision. For CIS-screening evidence this is a **proposed** default pending `AHD-X-1` |
+| `TC-4` | Missing, invalid, ambiguous, or tenant-mismatched required **evidence** ⇒ an explicit `NOT_PROCESSED`-class outcome (never a silent success, never an assumed pass). The technique does not process that content; the composition layer or caller owns any rejection decision. For CIS-screening evidence this is a **proposed** default pending `AHD-X-1`. For authorization evidence (HDR-7) the exact outcome semantics — a denial that releases no guarded content, as distinct from an optimization fallback — is a human-decision requirement carried by `AHD-G7-1` and `AHD-G8-1` |
 | `TC-5` | Security-classified content is never modified, removed, compressed, deduplicated, truncated or reordered by the technique (root rule 6), regardless of score or budget. "Security-classified" means root rule 6's SEC-protected instructions, PII policies and auth rules; `ContextItem.security_classification.level` is a data-sensitivity axis and no source maps it to that predicate (`P1-RB-OBS-26`, `AHD-X-2`). Until the mapping is recorded, no unit may assume one |
 | `TC-6` | No provider, model, framework, MCP library, embedding model, or network call. Deterministic and rule-based only (`P1-RB-OBS-07`) |
 | `TC-7` | No fabricated measurement. Counts come from fields or from an independently-instantiated token counter (as `OutputController` did; the Sanitizer's `TokenCounter` is scoped "T1.1 only" by its own Javadoc and `interfaces.md` §44.4). Quality-estimate fields that no component can measure are **not** populated with zeros or sentinels (`P1-RB-OBS-19`, HQ-2 precedent) |
@@ -667,7 +675,7 @@ This is the same compaction `execution-plan.md` §18.2 uses: a field that does n
 | Field | Value |
 |---|---|
 | **Class** | Prerequisite / foundation. Reduced lifecycle: `A`, `B` only. `C`–`H` are **not defined** (not N/A units): the group is pure value types, so it has no integration surface, no behavior to observe, no security rule beyond B's null-rejection test, and no quality dimension |
-| **Objective** | Realize the shared immutable value types of the `ContextItem` closure, plus `ReversibilityRecord`, `ContentRange` and `CompressionInvariant` (used by groups 2–5), under `core/schemas`, so groups 2–5 (and 6 if its A so decides) never create core types themselves (P1-R9; precedent `execution-plan.md` §18.13 and `control_plane/core/CoreFoundation.md`) |
+| **Objective** | Realize the shared immutable value types of the `ContextItem` closure, plus `ReversibilityRecord`, `ContentRange` and `CompressionInvariant` (used by groups 2–4), under `core/schemas`, so groups 2–4 (and 6 if its A so decides) never create core types themselves (P1-R9; precedent `execution-plan.md` §18.13 and `control_plane/core/CoreFoundation.md`) |
 | **Sources** | `interfaces.md` §5.1 (`ContextItem`), §2 (`ContextSource`), §4 and §22.3 (`ReversibilityRecord`, `ContentRange`), §5.5 (`CompressionInvariant`, its `invariant_type` enum); `conventions.md` §2.1, §2.2; existing `core.schemas.SecurityClassification`; `control_plane/core/CoreFoundation.md` D1 |
 | **Requirements covered** | None owned individually. Enabling only. Carries `security_classification` and `requires_authorization` verbatim (SEC-012 relevance) |
 | **Components** | None (value types) |
@@ -678,13 +686,13 @@ This is the same compaction `execution-plan.md` §18.2 uses: a field that does n
 | **Data / API / event / config impact** | New immutable types only |
 | **Security impact** | `security_classification` and `requires_authorization` are required non-null: a missing value rejects construction and is never defaulted to a permissive value. `Entity`, `SecurityContext`, `AuthorizationContext` are not defined here |
 | **Observability impact** | None |
-| **Composition class** | Not applicable |
+| **Composition class** (runbook-local label) | Not applicable |
 | **Pre-resolved inputs** | None |
-| **Anticipated human decisions** | `AHD-X-2` (§8.4): the mapping of root rule 6's "security-classified" onto `ContextItem` fields — raised here because group 1 owns the type; it gates B of groups 2–5. Otherwise none; if A finds any undefined member in the closure it raises one (a stop, not a guess) |
+| **Anticipated human decisions** | `AHD-X-2` (§8.4): the mapping of root rule 6's "security-classified" onto `ContextItem` fields — raised here because group 1 owns the type; it holds up the B of groups 2–5 (group 5 via its eviction/tier decisions, `P1-RB-OBS-18`, not via any `ContextItem` dependency). Otherwise none; if A finds any undefined member in the closure it raises one (a stop, not a guess) |
 | **Source gaps** | `CORE-GAP-01` context only (`RetrievalContext` stays undefined; a `ContextItem[]` is not a `RetrievalContext`); none closed here |
 | **ADR dependency** | None |
-| **Blockers** | Unmet `PC` only |
-| **Downstream impact** | Groups 2–5 `B` are blocked until `Approve EXE-P1.1.B` |
+| **Blockers** | Unmet `PC`; `AHD-X-2` (A ends `BLOCKED` until it is decided, §8.2), which holds up the B of groups 2–5 (§8.4) |
+| **Downstream impact** | Groups 2–4 `B` are blocked until `Approve EXE-P1.1.B`; group 5 reaches it only through groups 2–4 |
 | **Gate / boundary** | No Group Gate. Boundary = `Approve EXE-P1.1.B` |
 
 | Unit | Deliverable and scope | Files / modules | Tests (incl. negative/failure) | Quality / benchmark evidence | Edge cases / scenarios | Definition of done and evidence |
@@ -710,14 +718,14 @@ This is the same compaction `execution-plan.md` §18.2 uses: a field that does n
 | **Data / API / event / config impact** | Default (none). No cache, no persisted canonical-copy index |
 | **Security impact** | TC-2 statelessness; TC-5 protected items (mapping per `AHD-X-2`) never in `removed_items`, including exact duplicates (root rule 6 is unconditional; retaining both copies is the conservative reading and A may only propose otherwise to a human); absent screening evidence ⇒ not processed (proposed, `AHD-X-1`); no `DuplicatePair` content in logs |
 | **Observability impact** | Catalog metrics as log fields: `tokens.removed_by_deduplicator`, `deduplicator.duplicate_count`. `deduplicator.near_duplicate_count` is not logged (no near-duplicate technique runs; omitted and disclosed, not logged as zero) |
-| **Composition class** | `S-candidate` (§17.2): the catalog State Dependencies say it increments `context_version` and stage outcomes are independent (SCN-OPT-003). A classifies it; if A does not justify `T`, it is `S` |
+| **Composition class** (runbook-local label) | `S-candidate` (§17.2): the catalog State Dependencies say it increments `context_version` and stage outcomes are independent (SCN-OPT-003). A classifies it; if A does not justify `T`, it is `S` |
 | **Pre-resolved inputs** | Screening evidence (proposed, `AHD-X-1`). `DeduplicationRequest.preserve_canonical` is explicit |
 | **Anticipated human decisions** | `AHD-X-1`, `AHD-X-2` (§8.4). `AHD-G2-1`: composition class if A concludes `S` (CE-3 design approval). `AHD-G2-2`: reversibility treatment of removed items (`interfaces.md` §22.3 says any stage that removes content MUST emit a `ReversibilityRecord`, but `DeduplicationResult` has no field for one; `P1-RB-OBS-05`). `AHD-G2-3`: the value of the required `similarity_threshold: float` for `EXACT_HASH`, for which no source states one |
 | **Source gaps** | `SOURCE-GAP-EXECPLAN-29`, `-31`, `-40`; `SOURCE-GAP-OPTCAT-01` (via `E-2`/`DA-011`); `SOURCE-GAP-EVAL-01`; `P1-RB-OBS-05`, `-11`, `-12` |
 | **ADR dependency** | None |
-| **Blockers** | Unmet `PC`; unresolved `AHD-G2-*` that gates B |
+| **Blockers** | Unmet `PC`; an unresolved `AHD-G2-*` or `AHD-X-*` (A ends `BLOCKED` until recorded, §8.2) |
 | **Downstream impact** | Group 4 requires this group's Gate; deferred extension `E-2` (`DA-011`) |
-| **Gate / boundary** | `GROUP-GATE P1.2` |
+| **Gate / boundary** | `GROUP-GATE P1.2` — **PROPOSED, NON-OPERATIVE** until adopted at `GE-1.b` |
 
 | Unit | Deliverable and scope | Files / modules | Tests (incl. negative/failure) | Quality / benchmark evidence | Edge cases / scenarios | Definition of done and evidence |
 |---|---|---|---|---|---|---|
@@ -748,14 +756,14 @@ This is the same compaction `execution-plan.md` §18.2 uses: a field that does n
 | **Data / API / event / config impact** | Default. No persistence; `ReversibilityRecord` values are returned, not stored |
 | **Security impact** | TC-4/TC-5. Items whose tier or eligibility cannot be established are **not evictable** (conservative; `P1-RB-OBS-18`). A DGE `UNKNOWN` sensitivity result (a different type from `ContextItem`'s `level`) is treated as sensitive (catalog Data Governance field; SEC-012); the representation follows `AHD-X-2`. Absent screening evidence ⇒ item not processed (`P1-RB-OBS-06`) |
 | **Observability impact** | Catalog metrics as log fields: `tokens.context_before_pruning`, `tokens.context_after_pruning`. `pruner.false_pruning_rate` and `pruner.quality_impact_score` are **not** logged (not measurable; disclosed) |
-| **Composition class** | **`S`** (HDR-12): live cross-stage state — CVM versioning (EC-084, SCN-OPT-002), CIG tier enforcement, CEC re-admission |
+| **Composition class** (runbook-local label) | **`S`** (runbook-local label; HDR-12 names this technique): live cross-stage state — CVM versioning (EC-084, SCN-OPT-002), CIG tier enforcement, CEC re-admission |
 | **Pre-resolved inputs** | Intent (HDR-5) and entity information (HDR-6), as explicit parameters in a minimal local form decided at A. Tier/eligibility evidence (`P1-RB-OBS-18`). Screening evidence (`P1-RB-OBS-06`) |
-| **Anticipated human decisions** | `AHD-X-1`, `AHD-X-2` (§8.4). `AHD-G3-1` local form of the pre-resolved intent/entity inputs. `AHD-G3-2` source of tier/eligibility evidence. `AHD-G3-3` representation of unmeasurable quality-estimate fields. `AHD-G3-4` the CE-3 evidence design and reversibility treatment (`P1-RB-OBS-05`). `AHD-G3-5` the minimal deterministic pruning rule (see B). All gate B |
+| **Anticipated human decisions** | `AHD-X-1`, `AHD-X-2` (§8.4). `AHD-G3-1` local form of the pre-resolved intent/entity inputs. `AHD-G3-2` source of tier/eligibility evidence. `AHD-G3-3` representation of unmeasurable quality-estimate fields. `AHD-G3-4` the CE-3 evidence design and reversibility treatment (`P1-RB-OBS-05`). `AHD-G3-5` the minimal deterministic pruning rule (see B). All must be recorded before A can pass (§8.2) |
 | **Source gaps** | `SOURCE-GAP-EXECPLAN-41`, `-42`, `-29`, `-31`, `-40`; `SOURCE-GAP-OPTCAT-01`; `SOURCE-GAP-EVAL-01`; `CORE-GAP-01`; `P1-RB-OBS-05`, `-06`, `-12`, `-18`, `-19` |
 | **ADR dependency** | `ADR-0002` is `PROPOSED`; the IRG calls it moot for P0/P1, yet this technique's catalog entry names CVM state (§19). CE-3 uses an in-memory test-tree double only; ADR-0002 is neither accepted nor selected here |
-| **Blockers** | Unmet `PC`; any of `AHD-G3-1…5` unresolved at B |
+| **Blockers** | Unmet `PC`; any of `AHD-G3-1…5` or `AHD-X-*` unresolved (A ends `BLOCKED` until recorded, §8.2) |
 | **Downstream impact** | Group 4 requires this Gate; group 5 sequenced after; deferred extension `E-3` (`DA-001`) |
-| **Gate / boundary** | `GROUP-GATE P1.3` |
+| **Gate / boundary** | `GROUP-GATE P1.3` — **PROPOSED, NON-OPERATIVE** until adopted at `GE-1.b` |
 
 | Unit | Deliverable and scope | Files / modules | Tests (incl. negative/failure) | Quality / benchmark evidence | Edge cases / scenarios | Definition of done and evidence |
 |---|---|---|---|---|---|---|
@@ -781,19 +789,19 @@ This is the same compaction `execution-plan.md` §18.2 uses: a field that does n
 | **Components** | `T1.8-CONTEXT-COMPRESSOR`, gated by CIS and QO-001 |
 | **Interfaces / contract impact** | Realizes `compress` of `ContextCompressor` (INTF-008) partially. `CompressionResult.quality_delta_estimate` is a non-nullable float no component can measure (`P1-RB-OBS-19`). `CompressionRequest`/`CompressionResult` owned here |
 | **Dependencies** | Groups 1, 2, 3 (catalog Prerequisites: "Context pruned and deduplicated") |
-| **Preconditions** | `PC-1`–`PC-6`; `GROUP-GATE P1.2` and `GROUP-GATE P1.3` approved |
+| **Preconditions** | `PC-1`–`PC-6`; `GROUP-GATE P1.2` and `GROUP-GATE P1.3` approved (PROPOSED Gate model, §11.2) |
 | **Package / files** | `pipeline/t1_context/compressor/`; design note `…/ContextCompressorContract.md` |
 | **Data / API / event / config impact** | Default |
 | **Security impact** | TC-4/TC-5. **Screening evidence (CIS) is required for every item**: no item carries a "user input" source type (`ContextSource.type` enumerates DOCUMENT, CODE_FILE, DATABASE, WEB, TOOL_RESULT, MEMORY, SUB_AGENT), so absent screening evidence ⇒ the item is not compressed (`P1-RB-OBS-06`). An invariant that cannot be mechanically checked ⇒ the item is not compressed. Compressed output inherits the source classification and never resets it |
 | **Observability impact** | Catalog metrics as log fields where measurable: `compressor.ratio`, `compressor.tokens_in`, `compressor.tokens_out`, `compressor.latency_ms`. `compressor.quality_delta` is **not** logged (unmeasurable; disclosed) |
-| **Composition class** | `S-candidate` (catalog: depends on `context_version`; DGE classification change mid-execution invalidates the result — EC-170) |
+| **Composition class** (runbook-local label) | `S-candidate` (catalog: depends on `context_version`; DGE classification change mid-execution invalidates the result — EC-170) |
 | **Pre-resolved inputs** | CIS-screening evidence per item; invariants to preserve (explicit `CompressionInvariant` list) |
 | **Anticipated human decisions** | `AHD-X-1`, `AHD-X-2` (§8.4). `AHD-G4-1` CIS-evidence form and the default stated in `P1-RB-OBS-06`. `AHD-G4-2` representation of the unmeasurable quality field and of the required, non-null `recovery_pointer` of each `ReversibilityRecord` (`P1-RB-OBS-05`). `AHD-G4-3` whether a deterministic within-item reduction rule is grounded in any source; if none, B follows the `D0` precedent. `AHD-G4-4` composition class and `CE-3` design if `S` |
 | **Source gaps** | `SOURCE-GAP-EXECPLAN-29`, `-31`, `-40`; `SOURCE-GAP-SECURITY-01`, `-03`; `SOURCE-GAP-QUALGATE-01`, `-02`; `SOURCE-GAP-EVAL-01`; `P1-RB-OBS-05`, `-06`, `-07`, `-19`, `-20` |
 | **ADR dependency** | `ADR-0005` is moot while no model-based strategy is built; becomes a blocker for any such variant (`DEF-13`). `ADR-0002` as for group 3 if class `S` |
-| **Blockers** | Unmet `PC`; unresolved `AHD-G4-*` that gates B |
+| **Blockers** | Unmet `PC`; an unresolved `AHD-G4-*` or `AHD-X-*` (A ends `BLOCKED` until recorded, §8.2) |
 | **Downstream impact** | Group 5 sequenced after; deferred "advanced compression" (P3) |
-| **Gate / boundary** | `GROUP-GATE P1.4` |
+| **Gate / boundary** | `GROUP-GATE P1.4` — **PROPOSED, NON-OPERATIVE** until adopted at `GE-1.b` |
 
 | Unit | Deliverable and scope | Files / modules | Tests (incl. negative/failure) | Quality / benchmark evidence | Edge cases / scenarios | Definition of done and evidence |
 |---|---|---|---|---|---|---|
@@ -818,25 +826,25 @@ This is the same compaction `execution-plan.md` §18.2 uses: a field that does n
 | **Requirements covered** | PS §51.4 (eviction protocol; no silent truncation); root rule 6 |
 | **Components** | `T1.5-CONTEXT-BUDGETER`, gated by CIG and CEC |
 | **Interfaces / contract impact** | Realizes `allocate` and `check_overflow` of `ContextBudgeter` (INTF-010) partially. **`BudgetAllocationRequest.complexity: TaskComplexity` and `BudgetAllocation.compaction_policy: CompactionPolicy` are both undefined anywhere in the corpus** (`P1-RB-OBS-04`); `TaskComplexityResult` is defined (§9.1) but equivalence with `TaskComplexity` is not established |
-| **Dependencies** | Group 1; sequenced after groups 2–4 (`P1-RB-OBS-03`) |
-| **Preconditions** | `PC-1`–`PC-6`; `GROUP-GATE P1.4` approved |
+| **Dependencies** | No direct dependency on group 1 (INTF-010 is defined over `ContextSection`, not `ContextItem`); P0 Cap 4 (`implementation-plan.md` §9.2); Sub-phase C reaches group 1 transitively through groups 2–4; sequenced after groups 2–4 (`P1-RB-OBS-03`) |
+| **Preconditions** | `PC-1`–`PC-6`; `GROUP-GATE P1.4` approved (PROPOSED Gate model, §11.2) |
 | **Package / files** | `pipeline/t1_context/budgeter/`; design note `…/ContextBudgeterContract.md` |
 | **Data / API / event / config impact** | Default. Budget values and thresholds are parameters; the 500K default reference budget (PS §6.15) is a configurable starting point, never a fixed ceiling |
 | **Security impact** | Tier 0 is never evicted under any budget condition; sensitivity-classification metadata is Tier 0 for budgeting and is never evicted (catalog Data Governance field); an unresolvable overflow returns `BUDGET_OVERFLOW`/`PARTIAL` and never proceeds by silent truncation (SCN-CTX-003) |
 | **Observability impact** | Catalog metrics as log fields: `budget.tokens_used`, `budget.ceiling`, `budget.compaction_events`. `budget.reset_events` is not logged (no reset is delivered). `budget.key_facts_preserved` is not logged unless a source defines how it is measured |
-| **Composition class** | **`S`** (HDR-12) |
+| **Composition class** (runbook-local label) | **`S`** (runbook-local label; HDR-12 names this technique) |
 | **Pre-resolved inputs** | Complexity (form decided at A); tier/eligibility evidence (`P1-RB-OBS-18`); screening evidence (proposed, `AHD-X-1`) |
-| **Anticipated human decisions** | `AHD-X-1`, `AHD-X-2` (§8.4). `AHD-G5-1` the undefined `CompactionPolicy` (`P1-RB-OBS-04`) — **gates B**. `AHD-G5-2` the undefined `TaskComplexity`. `AHD-G5-3` the tier-evidence source. `AHD-G5-4` the CE-3 design and the reversibility treatment. `AHD-G5-5` whether the controlled-reset tier of CL-005 (90%+) is in scope; the default is not delivered (`DEF-20`) |
+| **Anticipated human decisions** | `AHD-X-1`, `AHD-X-2` (§8.4). `AHD-G5-1` the undefined `CompactionPolicy` (`P1-RB-OBS-04`) — A ends `BLOCKED` until it is decided (§8.2). `AHD-G5-2` the undefined `TaskComplexity`. `AHD-G5-3` the tier-evidence source. `AHD-G5-4` the CE-3 design and the reversibility treatment. `AHD-G5-5` whether the controlled-reset tier of CL-005 (90%+) is in scope; the default is not delivered (`DEF-20`) |
 | **Source gaps** | `SOURCE-GAP-EXECPLAN-29`, `-31`, `-32`, `-40`; `SOURCE-GAP-AGENTOPT-01` (session-phase values, relevant to `DA-013` only); `SOURCE-GAP-EVAL-01`; `P1-RB-OBS-03`, `-04`, `-05`, `-18` |
 | **ADR dependency** | `ADR-0002` as for group 3 |
-| **Blockers** | Unmet `PC`; `AHD-G5-1`/`-2` unresolved at B |
+| **Blockers** | Unmet `PC`; `AHD-G5-1`/`-2` (or any other `AHD-G5-*`/`AHD-X-*`) unresolved (A ends `BLOCKED` until recorded, §8.2) |
 | **Downstream impact** | Deferred extension `E-5` (`DA-013`) |
-| **Gate / boundary** | `GROUP-GATE P1.5` |
+| **Gate / boundary** | `GROUP-GATE P1.5` — **PROPOSED, NON-OPERATIVE** until adopted at `GE-1.b` |
 
 | Unit | Deliverable and scope | Files / modules | Tests (incl. negative/failure) | Quality / benchmark evidence | Edge cases / scenarios | Definition of done and evidence |
 |---|---|---|---|---|---|---|
 | **A** | Design note: cite `TECH-020`/INTF-010; report the two undefined types and the options for each with evidence; state which CL-005 thresholds are source-defined (`conventions.md` §8.1) and use only those; state the decision-only scope of B (it returns allocation and `OverflowAction`; it does not itself run compaction, and the controlled-reset tier is not delivered — `AHD-G5-5`, `DEF-20`); design `CE-2`/`CE-3` evidence in which groups 2–4 run as the constituent mechanisms | `pipeline/t1_context/budgeter/ContextBudgeterContract.md` | Schema-conformance review | None | EC-054 (covered only by F's invariant fixtures), EC-055, EC-094 | Both `AHD`s stated with options; nothing invented. Evidence: note + Architect assessment |
-| **B** | Blocked until `AHD-G5-1`/`-2` are decided. Then `ContextBudgeter` per the approved note: section allocation within `min_tokens`/`max_tokens`/`priority`; overflow classification into `PROCEED`/`COMPACT`/`REJECT` with named `compaction_steps`; never an action that evicts a protected tier | `…/budgeter/` classes + tests | Allocation within bounds; threshold-driven `COMPACT` steps; protected tiers never offered for eviction; **failure path:** an unresolvable overflow yields `REJECT`/overflow outcome, never silent truncation | None | EC-054, EC-055 | Matches the approved note. Evidence: tests |
+| **B** | Requires the recorded decisions of `AHD-G5-1`/`-2` (A ends `BLOCKED` until they exist, §8.2). Then `ContextBudgeter` per the approved note: section allocation within `min_tokens`/`max_tokens`/`priority`; overflow classification into `PROCEED`/`COMPACT`/`REJECT` with named `compaction_steps`; never an action that evicts a protected tier | `…/budgeter/` classes + tests | Allocation within bounds; threshold-driven `COMPACT` steps; protected tiers never offered for eviction; **failure path:** an unresolvable overflow yields `REJECT`/overflow outcome, never silent truncation | None | EC-054, EC-055 | Matches the approved note. Evidence: tests |
 | **C** | `CE-2` + `CE-3` per §17.3: the real chain driven by the budgeter's `compaction_steps` over groups 2, 3, 4; the CVM/CIG/CEC test double for the version protocol and for `ContextExpansionRequest` re-admission | `src/test/.../budgeter/integration/` (reuses the chain harness from `EXE-P1.3.C`) | Compaction steps applied in order; re-admission via the CEC double; a mid-chain failure leaves earlier results intact | None | SCN-CTX-002, SCN-CTX-010 as expressible | Claimed `CE` level met and bounded. Evidence: tests; Reviewer check |
 | **D** | One log line per call; `component_id=T1.5-CONTEXT-BUDGETER`; no content | Same | Log-format | None | — | One line per call. Evidence: sample |
 | **E** | Security tests per §16 | Same | Tier 0/1 never evicted at any budget; classification metadata never evicted; blank `tenant_id` rejected; no cross-call state | None | SCN-CTX-003; PS §51.4 | All pass. Evidence: tests |
@@ -862,14 +870,14 @@ This is the same compaction `execution-plan.md` §18.2 uses: a field that does n
 | **Data / API / event / config impact** | Default. The complexity→`K` mapping and the fixed-`K` baseline are **parameters**; no mapping values are hard-coded |
 | **Security impact** | The technique returns a count, never items, so it cannot weaken per-item authorization; a test asserts its surface cannot return or request items. Unknown or missing complexity ⇒ the fixed baseline, never a guess |
 | **Observability impact** | Catalog fields: `retrieval.k_selected`, `retrieval.k_fixed_baseline`. `retrieval.tokens_retrieved` and `retrieval.quality_score` are not logged (no retrieval occurs) |
-| **Composition class** | `T` (catalog State Dependencies: `SYNC`, no cross-request state) |
-| **Pre-resolved inputs** | A complexity signal. The defined `TaskComplexityResult` (`interfaces.md` §9.1: `complexity_class`, `retrieval_depth`, `recommended_context_budget`, …) is a defined candidate carrier; its equivalence with the T0.2 output the catalog names is not established (`P1-RB-OBS-24`) |
+| **Composition class** (runbook-local label) | `T` (catalog State Dependencies: `SYNC`, no cross-request state) |
+| **Pre-resolved inputs** | A complexity signal. HDR-5 covers a pre-resolved *intent* for `TECH-002/003/017/018` only and does not cover this input; `P1-RB-OBS-24` is runbook-local context and does not extend HDR-5.  The defined `TaskComplexityResult` (`interfaces.md` §9.1: `complexity_class`, `retrieval_depth`, `recommended_context_budget`, …) is a defined candidate carrier; its equivalence with the T0.2 output the catalog names is not established (`P1-RB-OBS-24`) |
 | **Anticipated human decisions** | `AHD-G6-1` the form of the complexity input. `AHD-G6-2` the source of the complexity→`K` table (no source defines values; a policy-supplied table is the grounded reading) |
 | **Source gaps** | `SOURCE-GAP-EXECPLAN-29`, `-31`, `-32`, `-40`; `SOURCE-GAP-EVAL-01`; `P1-RB-OBS-10`, `-24`; the missing retrieval layer is `DEF-18` |
 | **ADR dependency** | None |
-| **Blockers** | Unmet `PC`; an `AHD` gating B |
+| **Blockers** | Unmet `PC`; an unresolved `AHD` (A ends `BLOCKED` until recorded, §8.2) |
 | **Downstream impact** | Deferred extension `E-6` (`DA-017`); the P3 Token-Aware Ranking (`TECH-006`) sequences after it |
-| **Gate / boundary** | `GROUP-GATE P1.6` |
+| **Gate / boundary** | `GROUP-GATE P1.6` — **PROPOSED, NON-OPERATIVE** until adopted at `GE-1.b` |
 
 | Unit | Deliverable and scope | Files / modules | Tests (incl. negative/failure) | Quality / benchmark evidence | Edge cases / scenarios | Definition of done and evidence |
 |---|---|---|---|---|---|---|
@@ -900,19 +908,19 @@ This is the same compaction `execution-plan.md` §18.2 uses: a field that does n
 | **Data / API / event / config impact** | Default. The raw result is returned alongside the filtered one; nothing is persisted |
 | **Security impact** | HDR-7 mandatory conditions apply in full (§16.2). `audit_fields` are never touched. A missing required-field list ⇒ no filtering (conventions §11.3: lists are per-tool, never assumed universal). Absent authorization or screening evidence ⇒ not processed |
 | **Observability impact** | Catalog fields: `tools.output_tokens_raw`, `tools.output_tokens_filtered`, `tools.filter_ratio`. `tools.task_completion_rate` is not logged (not measurable per call) |
-| **Composition class** | `T` (catalog: `SYNC`, no cached state of its own) |
+| **Composition class** (runbook-local label) | `T` (catalog: `SYNC`, no cached state of its own) |
 | **Pre-resolved inputs** | Authorization evidence (HDR-7); CIS-screening evidence (`P1-RB-OBS-06`); the required-field list (HDR-8) |
-| **Anticipated human decisions** | `AHD-X-1` (§8.4). `AHD-G7-1` what constitutes acceptable pre-established authorization evidence — **mandatory by HDR-7** and security-sensitive (see `P1-RB-OBS-21`). `AHD-G7-2` the operand type if `ToolError`/`JSONSchema` are undefined. `AHD-G7-3` the deterministic serialization used to count tokens of a structured `result` |
+| **Anticipated human decisions** | `AHD-X-1` (§8.4). `AHD-G7-1` what constitutes acceptable pre-established authorization evidence — **mandatory by HDR-7** and security-sensitive (see `P1-RB-OBS-21`), together with the outcome semantics of absent or invalid evidence. `AHD-G7-2` the operand type if `ToolError`/`JSONSchema` are undefined. `AHD-G7-3` the deterministic serialization used to count tokens of a structured `result` |
 | **Source gaps** | `SOURCE-GAP-EXECPLAN-43` (open), `-29`, `-31`, `-40`; `SOURCE-GAP-SECURITY-01`, `-02`; `SOURCE-GAP-EVAL-01`; `P1-RB-OBS-06`, `-21` |
 | **ADR dependency** | None |
-| **Blockers** | Unmet `PC`; `AHD-G7-1` unresolved |
+| **Blockers** | Unmet `PC`; `AHD-G7-1` (or `AHD-X-1`) unresolved (A ends `BLOCKED` until recorded, §8.2) |
 | **Downstream impact** | `TECH-012` Tool Result Caching (P2) caches a filtered, not raw, result (catalog composition); deferred gate-linked `DA-005`, `DA-008` |
-| **Gate / boundary** | `GROUP-GATE P1.7` |
+| **Gate / boundary** | `GROUP-GATE P1.7` — **PROPOSED, NON-OPERATIVE** until adopted at `GE-1.b` |
 
 | Unit | Deliverable and scope | Files / modules | Tests (incl. negative/failure) | Quality / benchmark evidence | Edge cases / scenarios | Definition of done and evidence |
 |---|---|---|---|---|---|---|
 | **A** | Design note: cite `TECH-011`/§10.3/TE-006; verify the closure of `ToolInvocationResult`; define **what acceptable pre-established authorization evidence means** within HDR-7's bounds (§16.2) — without inventing an authentication system and considering the already-defined `AuthenticationContext`/`AuthorizationDecision` shapes first (`P1-RB-OBS-21`); state the required-field-list input; state the serialization rule | `tool_execution/result_filter/ToolOutputFilterContract.md` | Schema-conformance review | None | EC-032, EC-033 | Evidence definition stated with the HDR-7 conditions mapped one by one; nothing invented. Evidence: note + Architect assessment (mandatory) |
-| **B** | A filter class per the approved note: with valid evidence and a required-field list, set `filtered_result` to the projection, count `raw_tokens` and `filtered_tokens`, never alter `audit_fields`, return the original alongside; a required field absent from the result ⇒ pass the full result with a marker; any failure ⇒ the full output (catalog Fallback) | `…/result_filter/` classes + tests | Projection keeps required and audit fields; absent list ⇒ no filtering; absent/invalid/tenant-mismatched evidence ⇒ not processed; required field missing ⇒ full pass-through; **failure path:** forced internal failure returns the full output with the fallback marker | None (token counts only) | EC-032, EC-033 | Matches A; tests green. Evidence: tests |
+| **B** | A filter class per the approved note: with valid evidence and a required-field list, set `filtered_result` to the projection, count `raw_tokens` and `filtered_tokens`, never alter `audit_fields`, return the original alongside; a required field absent from the result ⇒ pass the full result with a marker; any optimization failure ⇒ the full output (catalog Fallback); absent or invalid evidence is handled per TC-4, not as a fallback | `…/result_filter/` classes + tests | Projection keeps required and audit fields; absent list ⇒ no filtering; absent/invalid/tenant-mismatched evidence ⇒ not processed; required field missing ⇒ full pass-through; **failure path:** forced internal failure returns the full output with the fallback marker | None (token counts only) | EC-032, EC-033 | Matches A; tests green. Evidence: tests |
 | **C** | `CE-1`: a test-tree downstream consumer takes the filtered result (the TECH-012 caching stage does not exist; it is not stubbed as if it did) | Test tree | Consumer sees the projection; audit fields intact | None | — | `CE-1` met. Evidence: tests |
 | **D** | One log line per call; `component_id=T3.2-TOOL-OUTPUT-FILTER`; no tool output content | Same | Log-format; no content | None | — | One line per call. Evidence: sample |
 | **E** | HDR-7 conditions as tests (§16.2) | Same | Absent ⇒ not authorized; invalid/unavailable/ambiguous ⇒ fail closed; a bare boolean without binding is rejected; evidence for another tenant is rejected; an authorization check can never become a no-op through any constructor or default | None | SEC-006; HDR-7 | All pass. Evidence: tests |
@@ -932,20 +940,20 @@ This is the same compaction `execution-plan.md` §18.2 uses: a field that does n
 | **Requirements covered** | SEC-003 (tenant-first key), SEC-004 (PII gate before write), SEC-010 (partial: `PROVIDER_NATIVE` is excluded, `DEF-14`); SEC-013 is acknowledged: deletion propagation is a DGE responsibility, and this unit provides `invalidate` only |
 | **Components** | `T1.6-PROMPT-CACHE` (`architecture.md` §11.4) |
 | **Interfaces / contract impact** | Realizes `lookup`, `write`, `invalidate` of `CacheStore` (INTF-012) for `cache_type = EXACT` only. The `security_context: SecurityContext` member of `CacheLookupRequest` is undefined and is replaced by explicit evidence (HDR-7), a local type decision (`AHD-G8-1`). `CacheEntry`'s non-nullable `write_cost`, `read_cost`, `reuse_probability` cannot be measured honestly (`P1-RB-OBS-19`). `CacheEntry` has no `policy_version` field though `CACHE-001` freshness is by `policy_version` comparison |
-| **Dependencies** | P0 Caps 1, 5 |
+| **Dependencies** | P0 Cap 1 (`implementation-plan.md` §9.2); P0 Cap 5 (the runbook's reading of the catalog) |
 | **Preconditions** | `PC-1`–`PC-6` |
 | **Package / files** | `pipeline/t2_cache/exact_cache/` (`conventions.md` §2.1 has this leaf) |
 | **Data / API / event / config impact** | **An in-process reference store only** — the interim path `ADR-0001` Option B and `implementation-plan.md` §24 state. No external store, no persistence, no technology selection, no ADR acceptance. TTL is a parameter (the 24h figure is `PROPOSED DEFAULT — VALIDATE LOCALLY`, never hard-coded as a decision). A per-tenant entry bound is a parameter (TC-8) |
 | **Security impact** | Highest of the P1 groups. Tenant isolation is structural: the key is `{tenant_id}:EXACT:{namespace}:{content_hash}:{model_id}:{provider_id}` with `tenant_id` first (`CACHE-001`, §4), partitioned by tenant in the store. A lookup never crosses tenants. No serve without valid authorization **and** freshness evidence. No write without PII-gate evidence; absence ⇒ `DO_NOT_CACHE`. HDR-7 applies in full (§16.2). `model_id`/`provider_id` are explicit opaque strings (`P1-RB-OBS-17`); the core never imports a provider |
 | **Observability impact** | Catalog fields: `cache.prompt.hit_rate`, `cache.prompt.miss_rate`, `cache.prompt.tokens_reused` as per-call fields (a rate is an aggregate and cannot be computed per call). `cache.prompt.write_cost`/`read_cost` are not logged (no pricing source in P0) |
-| **Composition class** | `S-candidate` (catalog: `HYBRID`; SRP revalidation on every hit; resume across a context/workflow-version boundary — EC-125) |
+| **Composition class** (runbook-local label) | `S-candidate` (catalog: `HYBRID`; SRP revalidation on every hit; resume across a context/workflow-version boundary — EC-125) |
 | **Pre-resolved inputs** | Authorization evidence (HDR-7); freshness/`policy_version` evidence; PII-classification evidence; CIS-screening evidence for content from a non-first-party source (`CACHE-001` Poisoning field) |
-| **Anticipated human decisions** | `AHD-X-1` (§8.4). `AHD-G8-1` the evidence form and whether HDR-7's scope covers non-authorization governance evidence (freshness, PII, screening) — **mandatory, security-sensitive**. `AHD-G8-2` confirmation that "Exact prompt caching" means `CACHE-001` `EXACT` and that `PROVIDER_NATIVE` negotiation (`CACHE-005`; adapter-managed) is out (`P1-RB-OBS-22`); and **what is cached** — a prompt prefix or a model response (`CacheEntry.content` is `any`; `SCN-CACHE-001` serves a cached result with no model call, while `CACHE-001` keys on a prefix hash). `AHD-G8-3` where `policy_version` lives given `CacheEntry` has no such field. `AHD-G8-4` representation of the unmeasurable `CacheEntry` floats and of the required `organization_id`, `version` and `freshness_score`, which have no P1 source. `AHD-G8-5` composition class and any `CE-3` design |
+| **Anticipated human decisions** | `AHD-X-1` (§8.4). `AHD-G8-1` the evidence form and whether HDR-7's scope covers non-authorization governance evidence (freshness, PII, screening) — **mandatory, security-sensitive** — together with the outcome semantics of absent or invalid evidence. `AHD-G8-2` confirmation that "Exact prompt caching" means `CACHE-001` `EXACT` and that `PROVIDER_NATIVE` negotiation (`CACHE-005`; adapter-managed) is out (`P1-RB-OBS-22`); and **what is cached** — a prompt prefix or a model response (`CacheEntry.content` is `any`; `SCN-CACHE-001` serves a cached result with no model call, while `CACHE-001` keys on a prefix hash). `AHD-G8-3` where `policy_version` lives given `CacheEntry` has no such field. `AHD-G8-4` representation of the unmeasurable `CacheEntry` floats and of the required `organization_id`, `version` and `freshness_score`, which have no P1 source. `AHD-G8-5` composition class and any `CE-3` design |
 | **Source gaps** | `SOURCE-GAP-EXECPLAN-43` (open), `-29`, `-31`, `-40`; `SOURCE-GAP-CACHESTRAT-01`, `-02`, `-03`, `-04`, `-05`; `SOURCE-GAP-SECURITY-01`, `-03`; `SOURCE-GAP-IRG-02`; `SOURCE-GAP-EVAL-01`; `P1-RB-OBS-06`, `-17`, `-19`, `-21`, `-22` |
 | **ADR dependency** | `ADR-0001` (`PROPOSED`): touches this group; non-blocking via its stated interim in-memory path; nothing is selected or accepted. `ADR-0004` interim sink as P0. `ADR-0005` moot (no provider adapter touched) |
-| **Blockers** | Unmet `PC`; `AHD-G8-1` unresolved |
+| **Blockers** | Unmet `PC`; `AHD-G8-1` (or `AHD-X-1`) unresolved (A ends `BLOCKED` until recorded, §8.2) |
 | **Downstream impact** | `TECH-010` Semantic Caching and `TECH-012` (P2) build on this key/tenant pattern; deferred `DA-022` (P2-equivalent) |
-| **Gate / boundary** | `GROUP-GATE P1.8` |
+| **Gate / boundary** | `GROUP-GATE P1.8` — **PROPOSED, NON-OPERATIVE** until adopted at `GE-1.b` |
 
 | Unit | Deliverable and scope | Files / modules | Tests (incl. negative/failure) | Quality / benchmark evidence | Edge cases / scenarios | Definition of done and evidence |
 |---|---|---|---|---|---|---|
@@ -976,14 +984,14 @@ This is the same compaction `execution-plan.md` §18.2 uses: a field that does n
 | **Data / API / event / config impact** | Default. The "terse query" threshold is a **parameter**; absent ⇒ conservative (no compression) |
 | **Security impact** | The preservation list is enforced by a deterministic check: every preserved item (supplied entities, numbers, dates, constraints, format, safety/security requirements) must appear verbatim in the compressed output, or the original is used (EC-052). A compressed query inherits the source's sensitivity classification |
 | **Observability impact** | Catalog fields: `tokens.query_raw`, `tokens.query_compressed`, `tokens.query_removed`. `query_compressor.fidelity_score` is not logged: embedding similarity is unavailable (`P1-RB-OBS-07`) and a deterministic preservation check is a different measure |
-| **Composition class** | `T` (catalog: `SYNC`; no cross-execution state) |
+| **Composition class** (runbook-local label) | `T` (catalog: `SYNC`; no cross-execution state) |
 | **Pre-resolved inputs** | Intent (HDR-5) and entity information (HDR-6): both are catalog Prerequisites and are required for the preservation list; absent ⇒ not processed |
 | **Anticipated human decisions** | `AHD-G9-1` local forms of the intent/entity inputs. `AHD-G9-2` whether any filler/politeness removal rule is source-grounded; if none, `D0` (identity transform, full contract) applies (`P1-RB-OBS-20`) |
 | **Source gaps** | `SOURCE-GAP-EXECPLAN-41`, `-42`, `-29`, `-31`, `-40`; `SOURCE-GAP-EVAL-01`; `P1-RB-OBS-07`, `-10`, `-20`. Analogy: `SOURCE-GAP-EXECPLAN-21` to `-26` for the Sanitizer's undefined transforms |
 | **ADR dependency** | `ADR-0005` moot while no model-based compression is built (`DEF-13`) |
-| **Blockers** | Unmet `PC`; an `AHD` gating B |
+| **Blockers** | Unmet `PC`; an unresolved `AHD` (A ends `BLOCKED` until recorded, §8.2) |
 | **Downstream impact** | None in this wave |
-| **Gate / boundary** | `GROUP-GATE P1.9` |
+| **Gate / boundary** | `GROUP-GATE P1.9` — **PROPOSED, NON-OPERATIVE** until adopted at `GE-1.b` |
 
 | Unit | Deliverable and scope | Files / modules | Tests (incl. negative/failure) | Quality / benchmark evidence | Edge cases / scenarios | Definition of done and evidence |
 |---|---|---|---|---|---|---|
@@ -1014,19 +1022,19 @@ This is the same compaction `execution-plan.md` §18.2 uses: a field that does n
 | **Data / API / event / config impact** | Default. The schema is a pre-resolved parameter in the P0 form (required-field and type-check list, `HD-CG-P0.6-05`); full JSON Schema is not introduced |
 | **Security impact** | **HDR-2:** `SecurityClassification` creates no blanket exemption from output limits; A must define explicitly how classification affects schema stripping and (with group 11) truncation. A schema projection never removes a field required for authorization or audit. Failure of validation is never a silent pass |
 | **Observability impact** | Catalog fields as log fields: `output.tokens_raw`, `output.tokens_schema_constrained`; per-call compliance boolean (the catalog's `output.schema_compliance_rate` is an aggregate and cannot be computed per call) |
-| **Composition class** | `T` (catalog: `SYNC`, no cross-request state) |
+| **Composition class** (runbook-local label) | `T` (catalog: `SYNC`, no cross-request state) |
 | **Pre-resolved inputs** | The schema (HDR-5/HDR-9: no selector); intent only if A shows it is needed |
 | **Anticipated human decisions** | `AHD-G10-1` **the delta**: if A shows nothing buildable remains within HDR-9/HDR-10, the human decides whether B–H close `NOT APPLICABLE` (no commits) or the group is deferred; the AI may not decide this. `AHD-G10-2` the local form of any intent input. `AHD-G10-3` how classification affects schema projection (HDR-2) |
 | **Source gaps** | `SOURCE-GAP-EXECPLAN-37`, `-38`, `-39` (all open), `-41`, `-29`, `-31`, `-40`; `SOURCE-GAP-EVAL-01`; `P1-RB-OBS-09`, `-23` |
 | **ADR dependency** | None. **No ADR is created for semantic-boundary truncation** (HDR-10) |
-| **Blockers** | Unmet `PC`; `AHD-G10-1` unresolved at B |
+| **Blockers** | Unmet `PC`; `AHD-G10-1` unresolved (A ends `BLOCKED` until recorded, §8.2) |
 | **Downstream impact** | Group 11; deferred extension `E-10` (`DA-020`) |
-| **Gate / boundary** | `GROUP-GATE P1.10` |
+| **Gate / boundary** | `GROUP-GATE P1.10` — **PROPOSED, NON-OPERATIVE** until adopted at `GE-1.b` |
 
 | Unit | Deliverable and scope | Files / modules | Tests (incl. negative/failure) | Quality / benchmark evidence | Edge cases / scenarios | Definition of done and evidence |
 |---|---|---|---|---|---|---|
-| **A** | Design note: re-read the committed P0 `output_controls` code and `OutputControlsContract.md`; produce a **delta analysis** — what `TECH-017` requires that the P0 substrate does not already do, restricted to what HDR-9/HDR-10 permit; define how classification affects projection (HDR-2); state the typed non-compliance result | `output_controls/` design note | Schema-conformance review | None | EC-050 | Delta analysis complete and honest (an empty delta is a valid finding); `AHD`s stated. Evidence: note + Architect assessment |
-| **B** | Blocked until `AHD-G10-1` is decided. Then the approved delta: indicatively, a schema-constrained projection that preserves authorization/audit fields, plus a typed non-compliance outcome; no provider call, no re-prompt, no selector | `output_controls/` | Projection keeps required and audit fields; non-compliance reported, never passed as valid; classification rule per A; **failure path:** malformed or unparsable output is rejected, never silently passed | None | EC-050 | Matches the approved delta. Evidence: tests |
+| **A** | Design note: re-read the committed P0 `output_controls` code and `OutputControlsContract.md`; produce a **delta analysis** — what `TECH-017` requires that the P0 substrate does not already do, restricted to what HDR-9/HDR-10 permit; define how classification affects projection (HDR-2); state the typed non-compliance result | `output_controls/` design note | Schema-conformance review | None | EC-050 | Delta analysis complete and honest (an empty delta is a valid finding, but it raises `AHD-G10-1`, so A ends `BLOCKED` until the human decides, §8.2); `AHD`s stated. Evidence: note + Architect assessment |
+| **B** | Requires the recorded decision of `AHD-G10-1` (A ends `BLOCKED` until it exists, §8.2). Then the approved delta: indicatively, a schema-constrained projection that preserves authorization/audit fields, plus a typed non-compliance outcome; no provider call, no re-prompt, no selector | `output_controls/` | Projection keeps required and audit fields; non-compliance reported, never passed as valid; classification rule per A; **failure path:** malformed or unparsable output is rejected, never silently passed | None | EC-050 | Matches the approved delta. Evidence: tests |
 | **C** | `CE-1`: composes with the P0 `OutputController` length enforcement in schema-then-length order (catalog composition, stages 21→22) using the real P0 class, not a stub | Test tree | Shape-then-size ordering holds; a schema-compliant output is not altered by the length stage within budget | None | SCN-CMP-068 (as expressible) | `CE-1` met with real P0 code. Evidence: tests |
 | **D** | One log line per call carrying the two catalog fields and the compliance boolean; component identification per `P1-RB-OBS-09`; no response content | Same | Log-format; no content | None | — | One line per call. Evidence: sample |
 | **E** | Security tests per §16 and HDR-2 | Same | An authorization/audit field is never stripped; classification rule honored; blank `tenant_id` rejected; no cross-call state | None | HDR-2 | All pass. Evidence: tests |
@@ -1046,25 +1054,25 @@ This is the same compaction `execution-plan.md` §18.2 uses: a field that does n
 | **Requirements covered** | EC-051 is **acknowledged, not remediated** (HDR-10); HDR-2 |
 | **Components** | Output Length Controller (`architecture.md` §12.4). No canonical component ID (`P1-RB-OBS-09`) |
 | **Interfaces / contract impact** | Builds on the P0 `output_controls` types. The catalog Prerequisites name AR-003, intent classification and a field-level budget policy. All three are narrowed or deferred by HDR-5/HDR-9: AR-003's per-output-type table is the intent-keyed mechanism HDR-9 declines, and field-level budgets are `SOURCE-GAP-EXECPLAN-38` |
-| **Dependencies** | Group 10 |
-| **Preconditions** | `PC-1`–`PC-6`; `GROUP-GATE P1.10` approved |
+| **Dependencies** | Group 10 (the runbook's reading of the catalog composition note); P0 Cap 6 (`implementation-plan.md` §9.2) |
+| **Preconditions** | `PC-1`–`PC-6`; `GROUP-GATE P1.10` approved (PROPOSED Gate model, §11.2) |
 | **Package / files** | `control_plane/output_controls/` — A confirms |
 | **Data / API / event / config impact** | Default |
 | **Security impact** | **No truncation algorithm may be invented** (HDR-10). **HDR-2:** the design must state explicitly how `SecurityClassification` affects safe truncation; classification is not a blanket exemption. A security-classified marker is never silently lost: where it is lost to truncation, only through the logged, `truncated=true`-marked path (the P0 `OutputControllerSecurityTest` standard) |
 | **Observability impact** | Catalog fields as log fields where measurable: `output.tokens_actual`, `output.truncations`. `output.completeness_score`, `output.expansions` are not logged (no source defines the measure; controlled expansion needs a model call — `DEF-13`) |
-| **Composition class** | `T` |
-| **Pre-resolved inputs** | The budget (`BudgetConstraints.maxOutputTokens`); no forecast (AR-003 deferred) |
+| **Composition class** (runbook-local label) | `T` |
+| **Pre-resolved inputs** | The budget (`BudgetConstraints.maxOutputTokens`); no forecast (AR-003 deferred); an intent only if A shows it is needed (HDR-5 covers a pre-resolved intent for `TECH-018`) |
 | **Anticipated human decisions** | `AHD-G11-1` **the delta** (as `AHD-G10-1`). `AHD-G11-2` the classification-effect rule (HDR-2) |
-| **Source gaps** | `SOURCE-GAP-EXECPLAN-37`, `-38`, `-39` (all open), `-29`, `-31`, `-40`; `SOURCE-GAP-EVAL-01`; `P1-RB-OBS-09`, `-23` |
+| **Source gaps** | `SOURCE-GAP-EXECPLAN-37`, `-38`, `-39` (all open), `-41`, `-29`, `-31`, `-40`; `SOURCE-GAP-EVAL-01`; `P1-RB-OBS-09`, `-23` |
 | **ADR dependency** | None. No ADR is created for truncation (HDR-10) |
-| **Blockers** | Unmet `PC`; `AHD-G11-1` unresolved at B |
+| **Blockers** | Unmet `PC`; `AHD-G11-1` unresolved (A ends `BLOCKED` until recorded, §8.2) |
 | **Downstream impact** | Deferred extension `E-11` (`DA-020`) |
-| **Gate / boundary** | `GROUP-GATE P1.11` |
+| **Gate / boundary** | `GROUP-GATE P1.11` — **PROPOSED, NON-OPERATIVE** until adopted at `GE-1.b` |
 
 | Unit | Deliverable and scope | Files / modules | Tests (incl. negative/failure) | Quality / benchmark evidence | Edge cases / scenarios | Definition of done and evidence |
 |---|---|---|---|---|---|---|
-| **A** | Design note: re-read the committed P0 length enforcement and `OutputControlsContract.md`; produce a **delta analysis** limited to what HDR-9/HDR-10 permit; define the classification effect (HDR-2); state what EC-051 coverage is and is not claimed | `output_controls/` design note | Schema-conformance review | None | EC-051 | Delta analysis honest (empty is valid); `AHD`s stated. Evidence: note + Architect assessment |
-| **B** | Blocked until `AHD-G11-1` is decided. Then the approved delta, with raw-token-boundary truncation only (no semantic boundary), marked and logged; no expansion; no model call | `output_controls/` | Marked truncation status distinguishable from a complete output; budget absent ⇒ no truncation; non-positive budget handled as P0 does; **failure path:** forced internal failure returns the untruncated output with the fallback marker (catalog Fallback: remove the constraint) | None | EC-051 (acknowledged only) | Matches the approved delta. Evidence: tests |
+| **A** | Design note: re-read the committed P0 length enforcement and `OutputControlsContract.md`; produce a **delta analysis** limited to what HDR-9/HDR-10 permit; define the classification effect (HDR-2); state what EC-051 coverage is and is not claimed | `output_controls/` design note | Schema-conformance review | None | EC-051 | Delta analysis honest (empty is valid, but it raises `AHD-G11-1`, so A ends `BLOCKED` until the human decides, §8.2); `AHD`s stated. Evidence: note + Architect assessment |
+| **B** | Requires the recorded decision of `AHD-G11-1` (A ends `BLOCKED` until it exists, §8.2). Then the approved delta, with raw-token-boundary truncation only (no semantic boundary), marked and logged; no expansion; no model call | `output_controls/` | Marked truncation status distinguishable from a complete output; budget absent ⇒ no truncation; non-positive budget handled as P0 does; **failure path:** forced internal failure returns the untruncated output with the fallback marker (catalog Fallback: remove the constraint) | None | EC-051 (acknowledged only) | Matches the approved delta. Evidence: tests |
 | **C** | `CE-1` with the real P0 `OutputController` and group 10: schema-then-length order end to end | Test tree | Shape-then-size order | None | SCN-CMP-068 (as expressible) | `CE-1` met with real code. Evidence: tests |
 | **D** | One log line per call; no content | Same | Log-format | None | — | One line per call. Evidence: sample |
 | **E** | Security tests per §16 and HDR-2 | Same | The P0 `OutputControllerSecurityTest` standard re-applied: a classified marker survives verbatim when it fits, and is lost only through the marked, logged path; never silent | None | HDR-2 | All pass. Evidence: tests |
@@ -1180,7 +1188,9 @@ CIS-screening, tier/eligibility, freshness and PII-classification evidence are n
 
 ## 17. P1 Composition / Integration-Evidence Rules
 
-### 17.1 The three levels (HDR-12, hybrid standard)
+### 17.1 The three levels (runbook-local planning labels)
+
+`CE-1`, `CE-2`, `CE-3`, and the class labels `S`, `T` and `S-candidate` (§17.2) are **runbook-local, non-authoritative planning labels**. HDR-12 (`execution-plan.md` §19.1) decides only the following: the P0 stub-test precedent suffices "for a transform/function over already-produced typed inputs"; `TECH-003`/`TECH-020` "require stronger composition evidence and must not claim genuine integration from a trivial stub alone"; and the composition root "is not built automatically now, unless an approved P1 unit explicitly owns that work". The three levels below are this runbook's reading of how "stronger composition evidence" could be made concrete; the human confirms or replaces them (`AHD-G3-4`).
 
 | Level | Definition | Sufficient for |
 |---|---|---|
@@ -1190,7 +1200,7 @@ CIS-screening, tier/eligibility, freshness and PII-classification evidence are n
 
 ### 17.2 Classification
 
-| Group | Technique | Class | Required evidence | Basis |
+| Group | Technique | Class (runbook-local) | Required evidence | Basis |
 |---|---|---|---|---|
 | 1 | Foundation | n/a | none | No behavior |
 | 2 | `TECH-004` | `S-candidate` | `CE-1` if A justifies `T`; otherwise `CE-2` + `CE-3` | Catalog State Dependencies: increments `context_version`; stage outcomes independent (SCN-OPT-003) |
@@ -1204,7 +1214,7 @@ CIS-screening, tier/eligibility, freshness and PII-classification evidence are n
 | 10 | `TECH-017` | `T` | `CE-1` (with real P0 code) | Catalog: `SYNC` |
 | 11 | `TECH-018` | `T` | `CE-1` (with real P0 code) | Catalog: `SYNC`/`HYBRID` |
 
-HDR-12 names only `TECH-003` and `TECH-020`. The `S-candidate` rows are this runbook's reading of the catalog's State Dependencies fields. They are proposals for the Reviewer to challenge, not decisions. An `S-candidate` that A does not justify as `T` **defaults to `S`**, the conservative direction.
+HDR-12 names only `TECH-003` and `TECH-020`; the labels `S`, `T` and `S-candidate` are runbook-local. The `S-candidate` rows are this runbook's reading of the catalog's State Dependencies fields. They are proposals for the Reviewer to challenge, not decisions. An `S-candidate` that A does not justify as `T` **defaults to `S`**, the conservative direction. That default is this runbook's proposal, not part of HDR-12.
 
 ### 17.3 Rules for `CE-2` and `CE-3`
 
@@ -1253,7 +1263,7 @@ No gap is duplicated under a new ID, and none is closed here. A gap is closed on
 | `SOURCE-GAP-EXECPLAN-38` | §38 | **Open** (HDR-9) | 10, 11 | Whole-response length only; no field-level budgets |
 | `SOURCE-GAP-EXECPLAN-39` | §38 | **Open** (HDR-2, HDR-10) | 10, 11 | No semantic-boundary algorithm; classification effect defined at A |
 | `SOURCE-GAP-EXECPLAN-40` | §38 | **Open** (HDR-4, HDR-12) | All; groups 3, 5 foremost | No composition root; §17 |
-| `SOURCE-GAP-EXECPLAN-41` | §38 | **Open** (HDR-5) | 3, 9, 10, 11 (and 6 via `P1-RB-OBS-24`) | Pre-resolved intent as an explicit parameter |
+| `SOURCE-GAP-EXECPLAN-41` | §38 | **Open** (HDR-5) | 3, 9, 10, 11 (HDR-5 names `TECH-003`, `TECH-002`, `TECH-017`, `TECH-018` only) | Pre-resolved intent as an explicit parameter |
 | `SOURCE-GAP-EXECPLAN-42` | §38 | **Open** (HDR-6) | 3, 9 | Pre-resolved entity information as an explicit parameter |
 | `SOURCE-GAP-EXECPLAN-43` | §38 | **Open** (HDR-7) | 7, 8 | Explicit evidence under §16.2; models not defined |
 | `SOURCE-GAP-EXECPLAN-09`, `-10`, `-11`, `-12`, `-13`, `-15` | §38 | Open, non-blocking at P0 | None built here; the reason BENCHMARK is blocked | Cited at `DEF-16`; not closed |
@@ -1278,7 +1288,7 @@ These were found while writing this runbook. Each is carried to the first unit t
 | `P1-RB-OBS-01` | `execution-plan.md` §19 says P1 is not atomized; this runbook's unit structure, Group Gates and mode defaults are therefore proposals until `GE-1` | `execution-plan.md` §19 | §3, §20 |
 | `P1-RB-OBS-02` | `architecture.md` §36, `conventions.md` §25 and `implementation-plan.md` §9 list **nine** P1 items; `TECH-017` and `TECH-018` are two IDs under one item. No source states a shared implementation unit. Treated as two groups | Those three documents; catalog entries | Group 10, 11. A human may merge by amendment (`GE-1.f`). P0 Cap 6 built schema-then-length as one `OutputController`, and each group carries A–H plus a Gate before its delta is known, so up to 16 units may close `NOT APPLICABLE` |
 | `P1-RB-OBS-03` | `implementation-plan.md` §9.2 calls `TECH-020` an "Independent P1 item" (prerequisite: Context policy); the catalog says it "composes with TECH-003/004/007 as its constituent mechanisms". Same-tier-ish documents, no documented resolution | `implementation-plan.md` §9.2; catalog `TECH-020` | Sequenced after group 4, which satisfies both; no hard dependency is asserted |
-| `P1-RB-OBS-04` | `BudgetAllocationRequest.complexity: TaskComplexity` and `BudgetAllocation.compaction_policy: CompactionPolicy` (`interfaces.md` §5.7) are defined nowhere in the corpus. `TaskComplexityResult` (§9.1) is defined; equivalence is not established. Not covered by HDR-5 to HDR-13 | Corpus-wide search at generation | `AHD-G5-1`, `AHD-G5-2`; gates group 5 B |
+| `P1-RB-OBS-04` | `BudgetAllocationRequest.complexity: TaskComplexity` and `BudgetAllocation.compaction_policy: CompactionPolicy` (`interfaces.md` §5.7) are defined nowhere in the corpus. `TaskComplexityResult` (§9.1) is defined; equivalence is not established. Not covered by HDR-5 to HDR-13 | Corpus-wide search at generation | `AHD-G5-1`, `AHD-G5-2`; group 5's A ends `BLOCKED` until they are decided (§8.2) |
 | `P1-RB-OBS-05` | Context techniques produce the `ReversibilityRecord` type, but no recovery store, CL-004 module, or DA-023 exists. `recovery_pointer` cannot resolve | `interfaces.md` §4; `conventions.md` §2.1 (`context_engine/reversibility/` is a pseudo-leaf only) | TC-12: records produced, recovery never claimed; `AHD-G3-4`, `AHD-G2-2`. `interfaces.md` §22.3 says any stage that removes or modifies content MUST emit a `ReversibilityRecord`, whose `recovery_pointer` is a required string with no source of recovery; groups 4 and 5 carry the same question (`AHD-G4-2`, `AHD-G5-4`) |
 | `P1-RB-OBS-06` | The catalog names gates (CIG, CIS, DGE, SRP, TMG) that do not exist. HDR-7 covers only caller-supplied authorization/security evidence for `TECH-009`/`TECH-011`; HDR-12 covers composition evidence for `TECH-003`/`TECH-020`. No HDR covers CIS, DGE, tier or freshness evidence for the other techniques | `conventions.md` §2.2; catalog Governing Component fields | **PROPOSED default requiring human confirmation (`AHD-X-1`), not a derived rule:** SEC-016 supports not acting on unscreened content, but `conventions.md` §13.10 says a screening failure is fail-closed (reject or quarantine, never admit the unscreened content), whereas this default returns a non-processing outcome and leaves any rejection to a composition layer that does not exist. Absent, invalid or ambiguous required evidence ⇒ the technique does not process that content. Applied uniformly to groups 2, 3, 4, 5, 7 and 8 once confirmed |
 | `P1-RB-OBS-07` | Model-based strategies (`TECH-002`/`007` `MODEL_BASED` and kin, `TECH-017` re-prompt, `TECH-018` controlled expansion), embedding-based pruning, near-duplicate detection and semantic-fidelity scoring need an LLM or embedding path. `LLMProvider` (INTF §7) and provider adapters (`ADR-0005`, `PROPOSED`) are not built, and core code may not import a provider | Root rule 1; `ADR-0005` | Out of scope (`DEF-13`) |
@@ -1298,7 +1308,7 @@ These were found while writing this runbook. Each is carried to the first unit t
 | `P1-RB-OBS-21` | `interfaces.md` §21.1 defines `AuthenticationContext`, and §21.2 defines `AuthorizationService`/`AuthorizationDecision`, while `SecurityContext`/`AuthorizationContext` stay undefined (`-43`). The names differ and no source establishes equivalence | `interfaces.md` §21 | Considered first by `AHD-G7-1`/`AHD-G8-1`; equivalence is not asserted; `-43` stays open |
 | `P1-RB-OBS-22` | "Exact prompt caching" is read as `CACHE-001` `EXACT` (EAIOC-owned). The catalog's `TECH-009` prerequisite "provider supports prefix caching" and its provider-pricing fields point at `CACHE-005` `PROVIDER_NATIVE`, which is adapter-managed and not written by core code | `cache-strategy.md` §3, `CACHE-001`, `CACHE-005` | `AHD-G8-2`; `DEF-14` |
 | `P1-RB-OBS-23` | The P0 Cap 6 record names an open item that `ValidatedOutput` discards parsed `fields()`. `ValidatedOutput.java` documents the drop in its own source; whether it is still open is re-checked at A | `CLAUDE.md` Capability 6 record; `control_plane/.../output_controls/ValidatedOutput.java` | Re-checked at `EXE-P1.10.A` |
-| `P1-RB-OBS-24` | `TaskComplexityResult` (`interfaces.md` §9.1) is a defined T0.2 output carrying `intent`, `entity_count`, `retrieval_depth`, `recommended_context_budget`, `recommended_output_budget`. It is a candidate carrier for several pre-resolved inputs; its equivalence with the T1.2 intent output is not established | `interfaces.md` §9.1 | Considered at the A of groups 6, 3, 9, 10, 11; usage needs an `AHD` |
+| `P1-RB-OBS-24` | `TaskComplexityResult` (`interfaces.md` §9.1) is a defined T0.2 output carrying `intent`, `entity_count`, `retrieval_depth`, `recommended_context_budget`, `recommended_output_budget`. It is a candidate carrier for several pre-resolved inputs; its equivalence with the T1.2 intent output is not established. This observation is runbook-local, non-authoritative planning context: it does not extend HDR-5's scope (`TECH-002/003/017/018`) or alter `SOURCE-GAP-EXECPLAN-41` | `interfaces.md` §9.1 | Considered at the A of groups 6, 3, 9, 10, 11; usage needs an `AHD` |
 | `P1-RB-OBS-25` | `conventions.md` §3.1 example IDs (`T1.3-CONTEXT-PRUNER`, `T2.1-EXACT-CACHE`) differ from the `architecture.md` IDs the catalog uses (`T1.9`, `T1.6`, `T2.1-QUERY-COMPRESSOR`). `conventions.md`'s own header ranks Architecture above it | `conventions.md` §3.1, header; `architecture.md` §11–§13 | Units use the `architecture.md` IDs and verify each at A |
 | `P1-RB-OBS-26` | Root rule 6's "security-classified content" (SEC-protected instructions, PII policies, auth rules) is not mapped by any source onto a `ContextItem` field. `security_classification.level` (PUBLIC/INTERNAL/CONFIDENTIAL/RESTRICTED) is a data-sensitivity axis, `requires_authorization` is a flag, and there is no tier field. Read literally, "classified items are never removed" protects either every item or an undefined subset | `interfaces.md` §2.2, §5.1; root `CLAUDE.md` rule 6; `P1-RB-OBS-18` | `AHD-X-2`; no unit assumes a mapping |
 
@@ -1306,7 +1316,7 @@ These were found while writing this runbook. Each is carried to the first unit t
 
 ## 19. P1 ADR Dependency Register
 
-None of the seven ADRs is accepted or selected by this runbook, and none is created (HDR-10 forbids one for truncation).
+None of the seven ADRs is accepted or selected by this runbook, and none is created (HDR-10 states that no ADR is created for truncation).
 
 | ADR | Status | Touches P1? | Blocking? | Disposition |
 |---|---|---|---|---|
@@ -1326,7 +1336,7 @@ None of the seven ADRs is accepted or selected by this runbook, and none is crea
 
 | ID | Item | Why it is needed | How it is done | What it blocks |
 |---|---|---|---|---|
-| `GE-1` | **A version-bumped `execution-plan.md` correction** that atomizes P1. Sub-decisions: `1.a` adopt (or amend) the 11-group / 82-unit structure; `1.b` adopt the Group Gate model; `1.c` choose the approval-continuation model for P1 (strict per-unit, or a §18.20-style path per group); `1.d` adopt the 11-line verification report; `1.e` register any of `P1-RB-OBS-01…25` the human wants as gaps; `1.f` confirm the `TECH-017`/`TECH-018` split; `1.g` confirm the DA dispositions (§10) | `execution-plan.md` §19 states P1 is not atomized; §18.20 is written in P0 terms; a command naming a unit the plan does not define is not executable (§18.11.9) | A separately directed correction pass by the human, in the pipeline pattern used for v1.0.x–v1.1.x | Every `Execute EXE-P1.*` (§4.4 condition 3) |
+| `GE-1` | **A version-bumped `execution-plan.md` correction** that atomizes P1. Sub-decisions: `1.a` adopt (or amend) the 11-group / 82-unit structure; `1.b` adopt the Group Gate model; `1.c` choose the approval-continuation model for P1 (strict per-unit, or a §18.20-style path per group); `1.d` adopt the 11-line verification report; `1.e` register any of `P1-RB-OBS-01…26` the human wants as gaps; `1.f` confirm the `TECH-017`/`TECH-018` split; `1.g` confirm the DA dispositions (§10) | `execution-plan.md` §19 states P1 is not atomized; §18.20 is written in P0 terms; a command naming a unit the plan does not define is not executable (§18.11.9) | A separately directed correction pass by the human, in the pipeline pattern used for v1.0.x–v1.1.x | Every `Execute EXE-P1.*` (§4.4 condition 3) |
 | `GE-2` | **A P1-capable execution orchestrator** — a new governance artifact. The existing `eaioc-p0-execution-orchestrator` is P0-scoped (its commands, "Capability" semantics, and state reconstruction) and is **not** modified or assumed to run P1 | No agent can currently validate or run an `EXE-P1` command | A separately authorized artifact. Agent definitions register only at session start | Mechanical execution |
 | `GE-3` | **P1 scope in the execution-governance procedural layer** (`eaioc-execution-governance` skill, v1.2.0, whose §2 lists P1–P5 unit execution as out of scope) | The skill's eligibility, HDR-resume and revalidation logic is P0-only | A separately directed amendment or a P1 sibling skill | Mechanical execution |
 | `GE-4` | **P1 unit resolution in `eaioc-agent-orchestration`** (its §2 item 2: "Today that is P0 only"), a check that `governance-matrix.yaml` needs no change, and a refresh of `eaioc-governance`'s stale plan-version references (v1.0.7) | The skill resolves units only from `execution-plan.md` | A separately directed amendment | Correct agent routing |
@@ -1437,7 +1447,7 @@ AI VERIFICATION: PASS                (or: PASS WITH DOCUMENTED NON-BLOCKING GAP 
 Approve EXE-P1.g.X to continue.
 ```
 
-For a group's `H`: `Approve EXE-P1.g.H to proceed to the Group Gate.` For group 1's `B`: `Approve EXE-P1.1.B to close the foundation group.`
+For a group's `H`: `Approve EXE-P1.g.H to proceed to the Group Gate.` (PROPOSED; non-operative until `GE-1.b`) For group 1's `B`: `Approve EXE-P1.1.B to close the foundation group.`
 
 ```text
 ### AI VERIFIED — AWAITING HUMAN APPROVAL
@@ -1457,7 +1467,7 @@ Human approval is NOT requested.
 The next execution unit is NOT authorized.
 ```
 
-An `AHD` raised at A is stated with its evidence and options in the committed design note; A ends `PASS`/`PASS WITH DOCUMENTED NON-BLOCKING GAP`, and the later B ends `BLOCKED` until the decision is recorded (§8.2). A ends `BLOCKED` only if A itself cannot be completed.
+An `AHD` raised at A that the plan has not classified as non-blocking ends A `BLOCKED` (`execution-plan.md` §18.12.1.I, §18.20.K.2): no commit, no approval request, and no design note left in the tree (§8.2). The question is stated in the report with its evidence and options; the human records the decision in a separately directed pass and re-issues `Execute EXE-P1.g.A` (§8.2). Any alternate treatment would need adoption at `GE-1` and is NOT operative.
 
 ### 22.3 Inactive in strict mode
 
@@ -1497,7 +1507,7 @@ A recorded `AHD`/HDR decision does not authorize anything by itself. In strict m
 
 ### 24.1 Why Gates exist here, and their status
 
-Techniques are validated independently (`architecture.md` §32.3: "Each technique must be validated independently"), so each technique group is a natural review unit, and the structural analogue is `execution-plan.md` §18.10/§18.20's per-Capability boundary where evidence is reviewed as a whole. This runbook proposes one **Group Gate** per technique group (groups 2–11) on that basis. A BUILD-only Gate cannot deliver the validation-matrix gate `conventions.md` §25 requires before default-enable; that stays blocked at `DEF-17`. **The Gate model is PROPOSED** and is adopted only by `GE-1.b`. Group 1 has no Gate: its boundary is `Approve EXE-P1.1.B`.
+Techniques are validated independently (`architecture.md` §32.3: "Each technique must be validated independently"), so each technique group is a natural review unit, and the structural analogue is `execution-plan.md` §18.10/§18.20's per-Capability boundary where evidence is reviewed as a whole. This runbook proposes one **Group Gate** per technique group (groups 2–11) on that basis. A BUILD-only Gate cannot deliver the validation-matrix gate `conventions.md` §25 requires before default-enable; that stays blocked at `DEF-17`. **The Gate model is PROPOSED and NON-OPERATIVE** until `GE-1.b` adopts it. Group 1 has no Gate: its boundary is `Approve EXE-P1.1.B`.
 
 A Group Gate is a post-lifecycle review and promotion checkpoint. It is not an `H`-like sub-phase, gets no `EXE-P1` ID, and has no commit.
 
@@ -1557,10 +1567,10 @@ A closed Gate is a build/validation gate, **never** a claim of production readin
 
 | Fact | Value |
 |---|---|
-| HEAD = origin/main at generation | `2825c70` (the commit this runbook's commit is made on top of) |
+| `origin/main` and the base of the runbook's first commit | `2825c70` (the runbook's first commit, `64c387f`, is local and unpushed; this correction follows it) |
 | P0 | CLOSED; all six Capability Gates approved |
 | `execution-plan.md` | v1.1.15 |
-| `docs/execution-plan-p1-steps.md` before this commit | did not exist |
+| `docs/execution-plan-p1-steps.md` before `64c387f` | did not exist |
 | Pre-existing out-of-band change | `.vscode/settings.json` (unrelated; never staged) |
 | Last recorded suite result | 193/193 (per `CLAUDE.md`; to be re-run, P1-R16) |
 
