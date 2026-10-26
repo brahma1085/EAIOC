@@ -7,9 +7,9 @@
 **Status:** PRE-IMPLEMENTATION — Pending stakeholder approval
 **Source (authoritative):** `Ent_Agent_LLM_Inference_Opt_Control_Plane_problemstatement.txt` (as hardened 2026-09-15, PS §52; reconciled 2026-09-16, PS §51.13)
 **Engineering Spec cross-reference:** `Ent_Agent_LLM_Inference_Opt_Control_Plane_Engineering_Spec.md` (EAIOC-SPEC-001 Rev 1.4)
-**Architecture cross-reference:** `architecture.md` (EAIOC-ARCH-001 Rev 1.3)
+**Architecture cross-reference:** `architecture.md` (EAIOC-ARCH-001 Rev 1.4)
 **Date:** 2026-09-08
-**Version:** 1.3.0
+**Version:** 1.4.0
 **Amendment history:**
 - 1.0.0 (2026-09-08) — Baseline: INTF-001–049 across §1–41, drawn directly from the Problem Statement and an early draft of `architecture.md`.
 - 1.1.0 (2026-09-10) — §42 added: Dynamic Execution Interfaces (INTF-050–062), propagating ARCH §46 / SPEC §41 / PS §51.
@@ -18,6 +18,7 @@
 - 1.3.0 (2026-10-05) — §44 added: T1.1 Sanitizer Contract (INTF-072), under human decisions HD-CG-P0.3-05 (input carrier `ControlPlaneRequest.user_input`; `ContextItem.content_type` reused only where a real `ContextItem` exists), HD-CG-P0.3-06 (deterministic token counting, with the counter's identity and version carried on every count) and HD-CG-P0.3-07 (interface ID INTF-072). Adds the §37.1 T1.1 row. The counter identity and version are recorded by HD-CG-P0.3-09 (`counter_id` `JTOKKIT_CL100K_BASE`, `counter_version` `1.1.0`; §44.2, §44.4). Version 1.3.0 is the MINOR bump for an additive section (interfaces §1.3, inference; no separate version decision is recorded): INTF-072 is a new T1.1-specific contract and INTF-001–071 are unchanged. No existing interface (INTF-001–071) is modified. Consistent with the frozen T1.1 normalization-failure behaviour: fail-open RESTORE_ORIGINAL (`architecture.md` §11.1, §30; `conventions.md` §16.2). This wording does not cover token-counter failure; that is governed by HD-CG-P0.3-18 and HD-CG-P0.3-19 (§44.4). CIS is not part of this contract.
 - (no version change; document Version remains 1.3.0) 2026-10-06 — T1.1 Sanitizer Contract §44 amendment under human decisions HD-CG-P0.3-18 (counter-failure result at the contract layer: no `SanitizerOutput`, no fabricated/nullable/fallback/verified count, no new error code, never RESTORE_ORIGINAL) and HD-CG-P0.3-19 (layer reconciliation: pipeline recovery of a failed optional stage follows EC-114, with the pre-stage representation). Recorded in §44.4 and §44.5. SOURCE-GAP-EXECPLAN-27 and -28 resolved by those decisions. No interface INTF-001–071 changed.
 - (no version change; document Version remains 1.3.0) 2026-10-08 — `FallbackAction` canonical-definition correction under `ADR-0007` (human decision HDR-3, EAIOC P0→P1 Architecture Readiness Review). Two conflicting `FallbackAction` definitions existed (§17, §22.1 — previously `CORE-GAP-04`). §22.1's definition (superset, includes `max_cost`, co-located with `FallbackStrategy`, its own actual consumer) is selected as canonical; §17's local duplicate is marked deprecated and now refers to §22.1. No enum value or field invented; no existing field removed. `OptimizationPlan.fallback_strategy`/`OptimizationStage.fallback_on_failure` (§3.2) remain deferred in the P0 core foundation for independent reasons (`CORE-GAP-03`, `EscalationPolicy` still undefined) — this correction removes the `CORE-GAP-04` half of that deferral's cause but does not itself realize either field in P0.
+- 1.4.0 (2026-10-26) — Tenant-scope correction for `SOURCE-GAP-EXECPLAN-45`, human-authorized (decisions G1–G9, `docs/execution-plan.md` v1.1.19 §19.2.9), propagating `architecture.md` §49. §1.12 restated (conformance decided per usage); §2.1 note; §5.1 `ContextItem` gains `tenant_id` and `organization_id`; the context operations of §5.2–5.6, §5.8, §15, §42.2 and §42.11 gain an explicit `scope` input, and their request and result schemas carry or echo `request_id`, `tenant_id` and `organization_id`; §16 `MemoryEntry` and `MemoryRetrievalRequest` gain `organization_id`; §19.5, §21.3, §25.2, §27.1 and §27.2 aligned; §23.4 (proposed event types), §27.3 (Tenant Scope Contract and usage-specific conformance register) and §27.4 (platform security audit capability) added. **Versioning note:** §24.1 classes a required-field addition as MAJOR while §1.4 states additive fields are never breaking. The added fields are required, but no producer or consumer of these schemas exists in the repository (PRE-IMPLEMENTATION; no Java `ContextItem` and no context-operation implementation), so no migration exists. The document Version is raised to 1.4.0 and the per-schema `schema_version` question is recorded as open (`SOURCE-GAP-EXECPLAN-51`), not decided here. Nothing described is implemented.
 
 ---
 
@@ -143,6 +144,8 @@ The Control Plane propagates W3C Trace Context (`traceparent`, `tracestate`) acr
 
 Every interface schema includes `tenant_id` and `organization_id`. No interface result may be shared across tenant boundaries.
 
+A schema usage may omit the two fields only by **inheriting** a resolved scope from an enclosing schema or from an operation, and only when §27.3 records that usage with (a) the enclosing schema or operation, (b) its trusted scope source and (c) the enforcement mechanism of the inheritance. Conformance is decided per usage, never per type name. A usage that is not recorded, or whose inheritance is not enforceable, is **nonconformant**: a registered gap, not an exemption. A `tenant_id` or `organization_id` carried by a request or an item is a claim to be verified against the resolved scope (§27.3), never evidence of identity. The conformance register and the rules for context operations are in §27.3.
+
 ### 1.13 Security Boundaries
 
 Interfaces do not transmit raw credentials. Credentials are referenced by secret handles. PII is classified at ingress and must not cross security boundaries without explicit policy authorization.
@@ -222,6 +225,8 @@ ControlPlaneRequest {
   ttl_ms:     integer | null
 }
 ```
+
+> **Tenant-scope note (2026-10-26, §27.3).** `tenant_id` and `organization_id` in this schema are a **claimed pair**. Before any stage processes request content, the claimed pair is compared with the resolved scope produced by Trusted Identity and Tenant Scope Resolution (`architecture.md` §49.2) from an authenticated `AuthenticationContext` (§21.1) supplied as a separate input. This schema carries no authentication member and none is added. Missing, unresolvable or mismatched identity is rejected before content processing.
 
 ### 2.2 Sub-Type Schemas
 
@@ -636,6 +641,10 @@ ContextItem {
   // SECURITY
   security_classification: SecurityClassification
   requires_authorization:  boolean
+
+  // TENANT SCOPE (§27.3)
+  tenant_id:           string          // REQUIRED; non-null, non-blank; set once at creation from the resolved scope (§27.3 TS-4); never restamped
+  organization_id:     string          // REQUIRED; non-null, non-blank; same rule; the pair is atomic and compared by exact, case-sensitive equality
 }
 ```
 
@@ -643,9 +652,9 @@ ContextItem {
 
 ```
 interface ContextRetriever {
-  retrieve(request: ContextRetrievalRequest) -> ContextRetrievalResult
-  rerank(items: ContextItem[], query: string, budget: integer) -> ContextItem[]
-  estimate_retrieval(request: ContextRetrievalRequest) -> RetrievalEstimate
+  retrieve(scope: TenantIsolationContext, request: ContextRetrievalRequest) -> ContextRetrievalResult
+  rerank(scope: TenantIsolationContext, items: ContextItem[], query: string, budget: integer) -> ContextItem[]
+  estimate_retrieval(scope: TenantIsolationContext, request: ContextRetrievalRequest) -> RetrievalEstimate
 }
 
 ContextRetrievalRequest {
@@ -659,10 +668,15 @@ ContextRetrievalRequest {
   freshness_requirement: FreshnessRequirements | null
   security_context:      SecurityContext
   tenant_id:             string
+  organization_id:       string        // REQUIRED (§27.3); a claim that must equal the explicit `scope` input
   filters:               map<string, any>
 }
 
 ContextRetrievalResult {
+  // TENANT SCOPE (§27.3) — echoes the verified request scope
+  request_id:      string        // REQUIRED
+  tenant_id:       string        // REQUIRED; equals the resolved scope
+  organization_id: string        // REQUIRED; equals the resolved scope
   retrieval_id:     string
   items:            ContextItem[]
   total_tokens:     integer
@@ -677,11 +691,15 @@ ContextRetrievalResult {
 
 ```
 interface ContextPruner {
-  prune(context: ContextItem[], request: PruningRequest) -> PruningResult
-  estimate_pruning(context: ContextItem[], request: PruningRequest) -> PruningEstimate
+  prune(scope: TenantIsolationContext, context: ContextItem[], request: PruningRequest) -> PruningResult
+  estimate_pruning(scope: TenantIsolationContext, context: ContextItem[], request: PruningRequest) -> PruningEstimate
 }
 
 PruningRequest {
+  // TENANT SCOPE (§27.3)
+  request_id:      string        // REQUIRED; the originating ControlPlaneRequest.request_id, propagated unchanged
+  tenant_id:       string        // REQUIRED; a claim that must equal the explicit `scope` input
+  organization_id: string        // REQUIRED; a claim that must equal the explicit `scope` input
   query:               string
   entities:            Entity[]
   token_budget:        integer
@@ -693,6 +711,10 @@ PruningRequest {
 }
 
 PruningResult {
+  // TENANT SCOPE (§27.3) — echoes the verified request scope
+  request_id:      string        // REQUIRED
+  tenant_id:       string        // REQUIRED; equals the resolved scope
+  organization_id: string        // REQUIRED; equals the resolved scope
   retained:                ContextItem[]
   removed:                 ContextItem[]
   tokens_before:           integer
@@ -708,16 +730,24 @@ PruningResult {
 
 ```
 interface ContextDeduplicator {
-  deduplicate(context: ContextItem[], request: DeduplicationRequest) -> DeduplicationResult
+  deduplicate(scope: TenantIsolationContext, context: ContextItem[], request: DeduplicationRequest) -> DeduplicationResult
 }
 
 DeduplicationRequest {
+  // TENANT SCOPE (§27.3)
+  request_id:      string        // REQUIRED; the originating ControlPlaneRequest.request_id, propagated unchanged
+  tenant_id:       string        // REQUIRED; a claim that must equal the explicit `scope` input
+  organization_id: string        // REQUIRED; a claim that must equal the explicit `scope` input
   technique:           enum { EXACT_HASH, NEAR_DUPLICATE, PARAGRAPH, CODE_AST, TOOL_OUTPUT }
   similarity_threshold: float
   preserve_canonical:  enum { FIRST, HIGHEST_AUTHORITY, MOST_RECENT }
 }
 
 DeduplicationResult {
+  // TENANT SCOPE (§27.3) — echoes the verified request scope
+  request_id:      string        // REQUIRED
+  tenant_id:       string        // REQUIRED; equals the resolved scope
+  organization_id: string        // REQUIRED; equals the resolved scope
   unique_items:    ContextItem[]
   removed_items:   ContextItem[]
   duplicate_pairs: DuplicatePair[]
@@ -736,11 +766,15 @@ DuplicatePair {
 
 ```
 interface ContextCompressor {
-  compress(context: ContextItem[], request: CompressionRequest) -> CompressionResult
-  estimate_compression(context: ContextItem[], request: CompressionRequest) -> CompressionEstimate
+  compress(scope: TenantIsolationContext, context: ContextItem[], request: CompressionRequest) -> CompressionResult
+  estimate_compression(scope: TenantIsolationContext, context: ContextItem[], request: CompressionRequest) -> CompressionEstimate
 }
 
 CompressionRequest {
+  // TENANT SCOPE (§27.3)
+  request_id:      string        // REQUIRED; the originating ControlPlaneRequest.request_id, propagated unchanged
+  tenant_id:       string        // REQUIRED; a claim that must equal the explicit `scope` input
+  organization_id: string        // REQUIRED; a claim that must equal the explicit `scope` input
   query:                    string
   token_budget:             integer
   strategy:                 enum { EXTRACTIVE, MODEL_BASED, QUERY_AWARE,
@@ -752,6 +786,10 @@ CompressionRequest {
 }
 
 CompressionResult {
+  // TENANT SCOPE (§27.3) — echoes the verified request scope
+  request_id:      string        // REQUIRED
+  tenant_id:       string        // REQUIRED; equals the resolved scope
+  organization_id: string        // REQUIRED; equals the resolved scope
   compressed_items:       ContextItem[]
   tokens_in:              integer
   tokens_out:             integer
@@ -775,10 +813,14 @@ CompressionInvariant {
 
 ```
 interface ContextReorderer {
-  reorder(context: ContextItem[], request: ReorderingRequest) -> ReorderingResult
+  reorder(scope: TenantIsolationContext, context: ContextItem[], request: ReorderingRequest) -> ReorderingResult
 }
 
 ReorderingRequest {
+  // TENANT SCOPE (§27.3)
+  request_id:      string        // REQUIRED; the originating ControlPlaneRequest.request_id, propagated unchanged
+  tenant_id:       string        // REQUIRED; a claim that must equal the explicit `scope` input
+  organization_id: string        // REQUIRED; a claim that must equal the explicit `scope` input
   query:                      string
   model_id:                   string
   strategy:                   enum { RECENCY, RELEVANCE, AUTHORITY, ANTI_LOST_IN_MIDDLE,
@@ -787,6 +829,10 @@ ReorderingRequest {
 }
 
 ReorderingResult {
+  // TENANT SCOPE (§27.3) — echoes the verified request scope
+  request_id:      string        // REQUIRED
+  tenant_id:       string        // REQUIRED; equals the resolved scope
+  organization_id: string        // REQUIRED; equals the resolved scope
   reordered_items:        ContextItem[]
   original_order:         string[]
   position_bias_score:    float | null
@@ -798,8 +844,8 @@ ReorderingResult {
 
 ```
 interface ContextBudgeter {
-  allocate(request: BudgetAllocationRequest) -> BudgetAllocation
-  check_overflow(tokens_used: integer, budget: BudgetAllocation) -> OverflowAction
+  allocate(scope: TenantIsolationContext, request: BudgetAllocationRequest) -> BudgetAllocation
+  check_overflow(scope: TenantIsolationContext, tokens_used: integer, budget: BudgetAllocation) -> OverflowAction
 }
 
 BudgetAllocationRequest {
@@ -807,7 +853,7 @@ BudgetAllocationRequest {
   context_sections: ContextSection[]
   complexity:       TaskComplexity
   model_id:         string
-  tenant_id:        string
+  tenant_id:        string        // a claim that must equal the explicit `scope` input (§27.3); `organization_id` and `request_id` are absent (NONCONFORMANT, §27.3 register)
   workflow_id:      string | null
 }
 
@@ -837,17 +883,19 @@ OverflowAction {
 
 ```
 interface ContextDependencyGraph {
-  build(items: ContextItem[])           -> DependencyGraph
-  get_dependencies(item_id: string)     -> string[]
-  get_dependents(item_id: string)       -> string[]
-  impact_of_removal(item_id: string)    -> ImpactAnalysis
-  invalidate(change_event: ChangeEvent) -> InvalidationResult
+  build(scope: TenantIsolationContext, items: ContextItem[])           -> DependencyGraph
+  get_dependencies(scope: TenantIsolationContext, item_id: string)     -> string[]
+  get_dependents(scope: TenantIsolationContext, item_id: string)       -> string[]
+  impact_of_removal(scope: TenantIsolationContext, item_id: string)    -> ImpactAnalysis
+  invalidate(scope: TenantIsolationContext, change_event: ChangeEvent) -> InvalidationResult
 }
 
 DependencyGraph {
   nodes:         map<string, GraphNode>
   edges:         GraphEdge[]
   graph_version: string
+  tenant_id:       string        // REQUIRED (§27.3); the scope under which the graph was built; every graph operation must match it
+  organization_id: string        // REQUIRED (§27.3)
 }
 
 GraphNode {
@@ -1860,13 +1908,13 @@ MCPSecurityPolicy {
 
 ```
 interface RAGPipeline {
-  rewrite_query(query: string, context: QueryRewriteContext)           -> RewrittenQuery
-  retrieve(request: ContextRetrievalRequest)                           -> ContextRetrievalResult
-  rerank(items: ContextItem[], query: string, budget: integer)         -> RerankResult
-  select_chunks(items: ContextItem[], policy: ChunkSelectionPolicy)    -> ContextItem[]
-  assemble_context(chunks: ContextItem[], policy: AssemblyPolicy)      -> AssembledContext
-  validate_freshness(items: ContextItem[], req: FreshnessRequirements) -> FreshnessValidationResult
-  compress_context(request: CompressionRequest)                        -> CompressionResult
+  rewrite_query(scope: TenantIsolationContext, query: string, context: QueryRewriteContext)           -> RewrittenQuery
+  retrieve(scope: TenantIsolationContext, request: ContextRetrievalRequest)                           -> ContextRetrievalResult
+  rerank(scope: TenantIsolationContext, items: ContextItem[], query: string, budget: integer)         -> RerankResult
+  select_chunks(scope: TenantIsolationContext, items: ContextItem[], policy: ChunkSelectionPolicy)    -> ContextItem[]
+  assemble_context(scope: TenantIsolationContext, chunks: ContextItem[], policy: AssemblyPolicy)      -> AssembledContext
+  validate_freshness(scope: TenantIsolationContext, items: ContextItem[], req: FreshnessRequirements) -> FreshnessValidationResult
+  compress_context(scope: TenantIsolationContext, request: CompressionRequest)                        -> CompressionResult
 }
 
 RewrittenQuery {
@@ -1878,6 +1926,10 @@ RewrittenQuery {
 }
 
 AssembledContext {
+  // TENANT SCOPE (§27.3) — echoes the verified request scope
+  request_id:      string        // REQUIRED
+  tenant_id:       string        // REQUIRED; equals the resolved scope
+  organization_id: string        // REQUIRED; equals the resolved scope
   items:                   ContextItem[]
   total_tokens:            integer
   cacheable_prefix_tokens: integer
@@ -1887,6 +1939,10 @@ AssembledContext {
 }
 
 FreshnessValidationResult {
+  // TENANT SCOPE (§27.3) — echoes the verified request scope
+  request_id:      string        // REQUIRED
+  tenant_id:       string        // REQUIRED; equals the resolved scope
+  organization_id: string        // REQUIRED; equals the resolved scope
   all_fresh:   boolean
   stale_items: FreshnessViolation[]
   action:      enum { PROCEED, WARN, REJECT, REFETCH }
@@ -1923,6 +1979,7 @@ MemoryEntry {
   entry_id:     string
   layer:        enum { TURN, TASK, SESSION, PROJECT, ORGANIZATION, HISTORICAL }
   tenant_id:    string
+  organization_id: string        // REQUIRED (2026-10-26, §27.3 TS-7): a memory record without a verifiable organization identity is never eligible to enter the Context Engine; legacy records are never defaulted, inferred or restamped
   agent_id:     string | null
   session_id:   string | null
   task_id:      string | null
@@ -1945,6 +2002,7 @@ MemoryEntry {
 MemoryRetrievalRequest {
   layer:                 enum { TURN, TASK, SESSION, PROJECT, ORGANIZATION, HISTORICAL }
   tenant_id:             string
+  organization_id:       string        // REQUIRED (2026-10-26, §27.3 TS-7); must equal the explicit `scope` input
   agent_id:              string | null
   session_id:            string | null
   query:                 string
@@ -2208,6 +2266,8 @@ AuditRecord {
 }
 ```
 
+> **Attribution note (2026-10-26, §27.3 TS-9, §27.4).** An `AuditRecord` is attributed to a **validated** `(tenant_id, organization_id)`. A security event whose identity is unresolved is not written here, and a claimed (unverified) identifier is never used as attribution. Such events go only to the platform security audit capability (§27.4).
+
 ---
 
 ## 20. Policy / Governance Interface
@@ -2361,6 +2421,10 @@ TenantIsolationContext {
 // 5. Policy lookup scoped to tenant
 // 6. Provider credentials isolated per tenant where supported
 // 7. Audit logs carry tenant_id; queries scoped to tenant
+// 8. Context items, collections and context operations are processed, returned, persisted and cached
+//    only within the resolved scope (§27.3)
+// 9. Security events that cannot be attributed to a validated tenant are never written to any
+//    tenant's audit stream or event stream (§27.4)
 ```
 
 ### 21.4 PII / Sensitive Data Interface
@@ -2503,6 +2567,19 @@ ControlPlaneEvent {
 | Cross-tenant | Events must not be delivered across tenant boundaries |
 | PII | Event payloads must not include raw PII |
 
+### 23.4 Proposed Tenant-Scope Event Types (PROPOSED — not registered)
+
+The 2026-10-26 tenant-scope correction proposes the following event types, following the extension pattern of §42 and §43 ("added to the Standard Event Types table defined in §23.2"). Their status is **PROPOSED**: they are not part of the §23.2 table and are not registered production identifiers until an implementing unit adopts them under a documented identifier-allocation decision (`SOURCE-GAP-EXECPLAN-49`). `EC-028` requires a critical security event for a cross-tenant cache result, but no event type for it is registered in §23.2; `CACHE_ISOLATION_VIOLATION` is proposed for that purpose.
+
+| Event Type (proposed) | Source | Payload (key fields) | Delivery |
+|---|---|---|---|
+| `IDENTITY_RESOLUTION_FAILED` | Trusted Identity and Tenant Scope Resolution | `failure_class`, well-formed `request_id` if available | Platform security audit capability only (§27.4); never a tenant event stream |
+| `TENANT_SCOPE_MISMATCH` | Trusted Identity and Tenant Scope Resolution | mismatched identifier kind (`tenant`, `organization` or both), `request_id` | The validated authenticated tenant's audit stream only; the claimed values are not carried |
+| `CONTEXT_SCOPE_VIOLATION` | The verifying operation boundary | `operation`, `violation_class` (`INPUT_ITEM`, `COLLECTION`, `OUTPUT_ITEM`, `HANDOFF`, `PERSISTED`), counts, opaque item references | The validated tenant's audit stream; foreign identifiers are never carried |
+| `CACHE_ISOLATION_VIOLATION` | T2.x-CACHE | `cache_type`, opaque key reference | The validated tenant's audit stream, CRITICAL severity (`EC-028`) |
+
+Error semantics: a rejection for any of these conditions uses `error_class = SECURITY` (series `OPT-3xxx`, §25.2). No numeric code is allocated here (the position of `SOURCE-GAP-EXECPLAN-18`). The error returned to the caller names the failure class only; it never contains a foreign identifier or content. Metric names appear only in the edge-case entries (`EC-214` to `EC-222`) as proposed names.
+
 ---
 
 ## 24. Versioning and Compatibility
@@ -2572,7 +2649,7 @@ ControlPlaneError {
 |---|---|---|
 | OPT-1xxx | VALIDATION | Request schema invalid |
 | OPT-2xxx | POLICY | Request blocked by policy |
-| OPT-3xxx | SECURITY | Auth/PII failure |
+| OPT-3xxx | SECURITY | Auth/PII/tenant-scope failure (§27.3; numeric codes not allocated) |
 | OPT-4xxx | PROVIDER | LLM provider unavailable |
 | OPT-5xxx | TIMEOUT | Stage exceeded timeout |
 | OPT-6xxx | CAPACITY | Throttling / rate limit |
@@ -2648,6 +2725,8 @@ Every async operation accepts a `cancellation_token`. On cancellation:
 | Telemetry | `tenant_id` | Label on all metrics; no cross-tenant aggregation |
 | Secrets / credentials | Provider contract | No cross-tenant credential sharing |
 | Model access | Policy + auth | Model allowlist per tenant |
+| Context items and collections | `tenant_id` + `organization_id` | Per-item pair verified against the resolved scope at every operation boundary (§27.3) |
+| Security events that cannot be attributed to a validated tenant | Platform (not tenant-queryable) | Platform security audit capability (§27.4) |
 
 ### 27.2 Cross-Tenant Prohibition
 
@@ -2658,6 +2737,107 @@ The following operations are **unconditionally prohibited** at the interface lev
 - Including cost from one tenant in another tenant's report
 - Propagating events across `tenant_id` boundaries
 - Sharing policy objects across `tenant_id` boundaries without explicit multi-tenant policy
+- Admitting, returning, merging, deduplicating, compressing, reordering, caching, persisting or handing off a context item whose identity pair is missing or differs from the resolved scope (§27.3)
+- Writing a security event to a tenant's audit or event stream when the identity is unresolved, or recording a foreign tenant's or organization's identifier in another tenant's audit stream (§27.4)
+
+### 27.3 Tenant Scope Contract for Context Operations
+
+> **Status — PROPOSED CONTRACT, human-authorized documentation correction (2026-10-26; decisions G1–G9 recorded in `docs/execution-plan.md` v1.1.19 §19.2.9; `SOURCE-GAP-EXECPLAN-45`).** This section specifies what must hold. It implements nothing. The responsibilities it names have no runtime design or owner yet (`SOURCE-GAP-EXECPLAN-46` to `-53`), so nothing here is evidence that isolation is enforced anywhere.
+
+**Terms.** *Claimed pair*: the `tenant_id` and `organization_id` carried by a request or an item; a claim, never evidence of identity. *Resolved scope*: the `TenantIsolationContext` (§21.3) produced by Trusted Identity and Tenant Scope Resolution (`architecture.md` §49.2) from an authenticated `AuthenticationContext` (§21.1). *Pair*: the two identifiers, treated as atomic. No organization hierarchy, mapping or delegation rule is defined or assumed.
+
+| Rule | Requirement |
+|---|---|
+| **TS-1** Trusted resolution | Before any stage processes request content, a `ControlPlaneRequest`'s claimed pair is compared with the resolved scope. The resolved scope derives only from an authenticated identity supplied as a separate input; `ControlPlaneRequest` carries no authentication member (§2.1). A missing, unresolvable or unequal identity is rejected before content processing (TS-8). |
+| **TS-2** Equality | Identifiers are compared by exact, case-sensitive equality. Nothing is trimmed, case-folded, normalized, defaulted or inferred, and the organization is never inferred from the tenant. Both identifiers are non-null and non-blank wherever this section requires them. |
+| **TS-3** Explicit scope | Every context operation (§5.2–5.8, §15, and the §42 operations that read or mutate context) receives the resolved scope as an explicit `scope` input. A tenant or organization in a request schema is a claim that must equal `scope`. Where an execution handle (§42.1) exists, its `tenant_id` is an **additional tenant-only cross-check**. `ExecutionHandle` carries no `organization_id`, so it is never treated as proof of the pair. |
+| **TS-4** Creation-only association | (a) A pair is set only when a new `ContextItem` is created, from the resolved scope or, for a derived item, from the common verified pair of its inputs. (b) The pair of an existing item is immutable: no component sets, replaces, repairs, defaults or restamps it to make it match the current request. (c) An item read from memory, cache, a checkpoint, a reversibility store or a handoff keeps the identity stored with it and is verified, not re-created. |
+| **TS-5** Verification | Every input item is verified against the resolved scope before use. Every generated output item is verified before it is released or persisted. A collection containing one failing item fails as a whole. Merging items whose pairs differ is rejected. |
+| **TS-6** Item identifiers | `item_id` is unique only within one resolved scope. Operations that address an item by `item_id` (§5.8) are scope-bound and never resolve an identifier across scopes. |
+| **TS-7** Source-specific creation | See the table below. |
+| **TS-8** Outcomes | See the table below. |
+| **TS-9** Audit | See the table below. |
+| **TS-10** Conformance by usage | See the register below. |
+
+**TS-7 — creation and verification by origin**
+
+| Origin | Creation of the item and its pair | Verification before the item enters an operation |
+|---|---|---|
+| Request-provided content (user input, system and developer context, conversation, `retrieved_context`, `memory_references`, `agent_state`) | A scope-aware context-materialization responsibility converts it into new `ContextItem`s after trusted identity resolution; the pair is the resolved scope | TS-5 entry verification |
+| Retrieved items (INTF-005) | The retrieval responsibility creates them after the required scoped access authorization (`check_data_access`, §21.2). The pair identifies the context-processing scope. It is not a claim that the external source itself belongs to that tenant | TS-5 entry verification |
+| Memory-derived items | Not eligible until the source `MemoryEntry` carries and verifies both identifiers (§16). A legacy record without a verifiable organization identity never enters the Context Engine; its identity is never defaulted, inferred or restamped | The record's stored pair is verified against the resolved scope before any item is created from it |
+| Cache-derived items | Not created; the stored entry and its contained items keep their identity | The `CacheEntry` pair and each contained item's pair are verified; a mismatch follows TS-8 |
+| Tool outputs | New `ContextItem`s are created only after the required tool authorization and security checks (TMG, CIS) | TS-5 entry verification |
+| Handoff items | Existing items keep their identity | The receiving boundary verifies each item against the receiving scope; foreign items are never restamped |
+| Derived items (compressor, pruner, deduplicator, reorderer) | The producer preserves the common verified pair of its inputs; inputs with different pairs are rejected | TS-5 output verification before release or persistence |
+| Persisted context, checkpoints, reversibility records | Not re-created on restore | Stored identity is verified; execution-managed containers: see TS-3 and the register |
+
+The concrete owners of the materialization, retrieval-creation and tool-result responsibilities are not established by any authoritative source (`SOURCE-GAP-EXECPLAN-47`).
+
+**TS-8 — required outcomes**
+
+| Condition | Required outcome | `RESTORE_ORIGINAL` / optimization fallback |
+|---|---|---|
+| Missing or unresolvable identity | Reject the request before content processing | Never |
+| Request pair differs from the resolved scope | Reject the request | Never |
+| Input item missing or with a mismatched pair, or a mixed-tenant collection | Reject the request; return no partial result | Never |
+| Generated item missing or with a mismatched pair | Discard the invalid output and reject the request | Not by default. The original is not restored |
+| Cache entry or contained item with a mismatched pair | `EC-028`: reject the entry, raise the critical security event, re-execute without the cached content (the request continues) | Not applicable |
+| Execution-managed container whose organization cannot be verified | Behavior-bearing execution paths that require container-level organization verification stay blocked until a contractually valid organization binding is defined | Not applicable |
+| Ordinary optimization failure that is not an isolation violation | The existing fallback of §22.2 may apply **only** when the context has already passed every applicable TS-5 check | Permitted under that condition only |
+
+A security violation never uses `RESTORE_ORIGINAL` when the original context is unverified or mixed-tenant.
+
+**TS-9 — audit by identity state**
+
+| Identity state | Attribution | Recorded | Not recorded |
+|---|---|---|---|
+| Unresolved | None. Platform security audit capability (§27.4) only; never any tenant's stream | Permitted failure metadata, detecting responsibility, time, outcome, and a well-formed `request_id` if available | Claimed identifiers as identity, raw content, credentials, PII |
+| Authenticated identity, mismatched request claim | The validated authenticated pair only | The above, plus which identifier kind mismatched (tenant, organization or both) | The claimed values; nothing is written to the claimed tenant's stream |
+| Validated identity, offending item, collection, output, cache entry, handoff or persisted record | The validated pair | Operation, violation class, counts, safe opaque references (for example `item_id`) | Raw content, foreign tenant or organization identifiers, credentials, PII |
+
+Whether a claimed identifier may be recorded as an explicitly untrusted, sanitized claim is not decided; the default is not to record it. Failure to record a mandatory security event never turns a rejected request into an admitted one: the request stays rejected, and no stage processes content. Event types, error codes and metric names are proposed in §23.4 and the edge-case entries and are not registered.
+
+**TS-10 — conformance register by usage**
+
+Status values: **CARRIES** (both identifiers present), **INHERITS** (scope inherited under §1.12, with enclosing contract, trusted source and enforcement stated), **NONCONFORMANT** (registered gap), **UNDEFINED** (schema referenced but not defined).
+
+| Schema / usage | Status | Enclosing schema or operation | Trusted scope source | Enforcement mechanism | Gap / consequence / dependency |
+|---|---|---|---|---|---|
+| `ContextItem` (every usage) | CARRIES | — | Resolved scope at creation (TS-4a) | TS-5 | Producer owners per origin: `-47` |
+| `ContextRetrievalRequest`, `PruningRequest`, `DeduplicationRequest`, `CompressionRequest`, `ReorderingRequest` | CARRIES (pair and `request_id`) | — | The claimed pair must equal the explicit `scope` input | Equality check at the operation boundary (TS-3, TS-5) | `schema_version`, `timestamp` and tracing fields absent: `-51` |
+| `ContextRetrievalResult`, `PruningResult`, `DeduplicationResult`, `CompressionResult`, `ReorderingResult`, `AssembledContext`, `FreshnessValidationResult` | CARRIES (pair and `request_id`, echoed) | — | Echo of the verified request scope | Output verification before release (TS-5) | Same `-51` |
+| `ContextSource` in `ContextItem.source` | INHERITS | `ContextItem` | The item's pair | Item verification (TS-5) | — |
+| `ContextSource` in `AssembledContext.provenance_map` | INHERITS | `AssembledContext` | Its echoed pair | Output verification | — |
+| `ContextSource` in `FreshnessViolation.source` | INHERITS | `FreshnessValidationResult` (`stale_items`) | Its echoed pair | Output verification | — |
+| `ContextSource` argument of `check_data_access(source, auth)` (§21.2) | INHERITS | The operation call, accompanied by `auth: AuthenticationContext` | The `auth` pair | The access decision is made under the authenticated pair. It does not establish the source's own tenant ownership (TS-7) | — |
+| `SecurityClassification` in `ControlPlaneRequest` | INHERITS | `ControlPlaneRequest` | The claimed pair, verified by TS-1 before content processing | TS-1 | — |
+| `SecurityClassification` in `ContextItem` and in `CacheEntry` | INHERITS | Those schemas | Their pairs | TS-5 and cache identity check | — |
+| `CompressionInvariant` in `PruningRequest` and `CompressionRequest` | INHERITS | The enclosing request | The request pair | Request-pair equality | — |
+| `ContentRange` | INHERITS | `ReversibilityRecord.removed_ranges` | Per the enclosing `ReversibilityRecord` usage | Per that usage | Conformant only to the extent the enclosing usage is |
+| `ReversibilityRecord` in `PruningResult` and `CompressionResult` | INHERITS | The enclosing result | The result pair | Output verification | — |
+| `ReversibilityRecord` in `ContextMutation`, `ExecutionStateSnapshot`, `CheckpointRecord` | NONCONFORMANT (organization) | Execution-managed containers | None: `ExecutionHandle` carries tenant only | Tenant-only cross-check (TS-3) | `-50`; organization unverifiable at container level, so dependent behavior-bearing paths stay blocked; depends on `-40` |
+| `ReversibilityRecord` in a standalone store (§22.3 recovery pointer) | NONCONFORMANT | None defined (§38 Q3 leaves persistence open) | None | None | `-51`; a persisted record read under another scope cannot be verified at record level; decision needed on whether the record itself carries the pair |
+| `DependencyGraph` | CARRIES | — | The scope under which it was built | Scope input matched on every graph operation | — |
+| `GraphNode`, `GraphEdge` | INHERITS | `DependencyGraph` | Its pair | Graph operations are scope-bound (TS-6) | — |
+| `LogicalTaskContextSnapshot`, `ModelAdmittedContext`, `ContextMutation`, `ContextMutationResult`, `CheckpointRecord`, `ExecutionStateSnapshot` | NONCONFORMANT (organization; tenant by cross-check only) | Execution-managed containers | None | TS-3 tenant-only cross-check; items inside carry and are verified | `-50`; depends on `-40` |
+| `MemoryEntry`, `MemoryRetrievalRequest` | CARRIES (after this correction) | — | Storage-time resolved scope | TS-7 | Legacy records, migration and storage implementation: `-48` |
+| `CacheEntry` | CARRIES | — | Creation-time resolved scope | Identity check on every hit (`EC-028`) | — |
+| `BudgetAllocationRequest`, `BudgetAllocation`, `OverflowAction`, `ImpactAnalysis`, `InvalidationResult`, `StaleCheckResult`, `SubAgentContextHandoff` | NONCONFORMANT | — | — | The operation's explicit `scope` input and per-item verification still apply | `-51` |
+| `RetrievalEstimate`, `PruningEstimate`, `CompressionEstimate`, `RerankResult` | UNDEFINED | — | — | — | Pre-existing; not classified as conformant |
+| Every other interface schema | NONCONFORMANT unless it carries the pair or is recorded above | — | — | — | `-51`; §1.12 is not narrowed by omission |
+
+**Deferred universal fields.** The context-operation family remains nonconformant to `schema_version` (`conventions.md` §4.3, §5.1), `timestamp` (`conventions.md` §5.1) and `correlation_id`, `span_id` and `parent_span_id` (§1.10) while those fields are absent from its schemas (`SOURCE-GAP-EXECPLAN-51`). Carrying the identity pair and `request_id` is partial identity conformance. It is not full schema conformance, and no document or component may claim otherwise.
+
+### 27.4 Platform Security Audit Capability (PROPOSED)
+
+`AuditRecord` (§19.5) is attributed to a validated tenant and is queried per tenant (§21.3 item 7), and events must not cross tenant boundaries (§23.3). A security event whose identity cannot be validated therefore has no valid tenant destination. A platform-level security audit capability is required for such events.
+
+Required properties (PROPOSED CONTRACT): durable; immutable (append-only, not deletable by tenants); access-controlled; **not tenant-queryable**; able to accept events that carry no tenant attribution; restricted to the permitted metadata of TS-9; never holding raw content, credentials or PII; replayable. Registry entries are proposed in §23.4.
+
+Failure behavior: failure to record a mandatory security event never turns a rejection into an admission (TS-9).
+
+Not defined here: the concrete mechanism, storage, access policy, retention and operator roles. No existing component is assumed to provide the capability, and no `INTF` identifier is allocated; allocation is deferred to the design and atomization of the capability (`SOURCE-GAP-EXECPLAN-49`).
 
 ---
 
@@ -3529,14 +3709,19 @@ TerminalState {
 
 ```
 interface ContextVersionManager {
-  get_logical_context(execution_id: string)                       -> LogicalTaskContextSnapshot
-  apply_context_mutation(execution_id: string,
+  // Every operation takes the explicit resolved scope (§27.3 TS-3). The execution's tenant_id is an
+  // additional tenant-only cross-check; it is not proof of the pair.
+  get_logical_context(scope: TenantIsolationContext, execution_id: string)  -> LogicalTaskContextSnapshot
+  apply_context_mutation(scope: TenantIsolationContext,
+                         execution_id: string,
                          mutation: ContextMutation)               -> ContextMutationResult
-  assemble_model_admitted(execution_id: string,
+  assemble_model_admitted(scope: TenantIsolationContext,
+                          execution_id: string,
                           budget: integer,
                           assembly_policy: AssemblyPolicy)        -> ModelAdmittedContext
-  get_context_version(execution_id: string)                       -> integer
-  check_eviction(execution_id: string, item_id: string)           -> EvictionCheckResult
+  get_context_version(scope: TenantIsolationContext, execution_id: string)  -> integer
+  check_eviction(scope: TenantIsolationContext,
+                 execution_id: string, item_id: string)           -> EvictionCheckResult
 }
 
 ContextMutation {
@@ -3938,7 +4123,8 @@ AvailabilityRoutingDecision {
 interface StaleResultProtection {
   validate_cache_hit(hit: CacheLookupResult,
                      policy_version: string)    -> StaleCheckResult
-  validate_resume_items(items: ContextItem[],
+  validate_resume_items(scope: TenantIsolationContext,
+                        items: ContextItem[],
                         checkpoint: CheckpointRecord) -> StaleCheckResult
   validate_subagent_result(result: SubAgentResultHandoff,
                             invalidation_events: ChangeEvent[]) -> StaleCheckResult

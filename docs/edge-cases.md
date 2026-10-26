@@ -9,10 +9,11 @@
 **Architecture cross-reference:** `architecture.md` (EAIOC-ARCH-001)
 **Interfaces cross-reference:** `interfaces.md` (EAIOC-INTF-001)
 **Conventions cross-reference:** `conventions.md` (EAIOC-CONV-001)
-**Date:** 2026-09-09 (Rev 1.1 hardening pass: 2026-09-10; Rev 1.2 hardening pass: 2026-09-15, propagated 2026-09-16; Rev 1.2.1 correction: 2026-10-08)
-**Version:** 1.2.1
+**Date:** 2026-09-09 (Rev 1.1 hardening pass: 2026-09-10; Rev 1.2 hardening pass: 2026-09-15, propagated 2026-09-16; Rev 1.2.1 correction: 2026-10-08; Rev 1.3.0 tenant-scope pass: 2026-10-26)
+**Version:** 1.3.0
 **Correction history:**
 - 1.2.1 (2026-10-08) — `EC-060`'s Fallback/Recovery and Expected Behavior item 3 corrected from "default (permissive) policy on fetch failure" to fail-closed/most-conservative, resolving a direct contradiction with root `CLAUDE.md` rule 2. Human decision HDR-1, EAIOC P0→P1 Architecture Readiness Review (2026-10-08). Resolves `CONTRA-EXECPLAN-02` at source (`execution-plan.md` §38), superseding its prior Capability-4-only local resolution. No other edge case changed.
+- 1.3.0 (2026-10-26) — Tenant-scope pass for `SOURCE-GAP-EXECPLAN-45`, human-authorized (decisions G1–G9, `docs/execution-plan.md` v1.1.19 §19.2.9; ARCH §49, INTF §27.3–27.4): `EC-001` and `EC-028` amended (additive paragraphs; their original text is unchanged); new Section 45 adds `EC-214`–`EC-222` (4 CRITICAL, 5 HIGH). Inventory, totals and the risk-coverage and traceability tables updated (213 to 222 edge cases). `scenario-matrix.md` and `requirements-traceability.md` have **not** been reconciled to the new entries (outside this pass's authorized files; `SOURCE-GAP-EXECPLAN-52`). Metric names and event types in the new entries are proposed and not registered.
 
 ---
 
@@ -178,6 +179,9 @@ Every edge case follows this structure:
 - Unit test: Submit request with `tenant_id = ""` → assert rejection.
 - Integration test: Confirm no optimization stage receives the request.
 - Contract test: Validate schema enforcement is consistent with interfaces.md §2.3 Field Classification Table.
+
+
+**Amendment (2026-10-26, tenant-scope correction; additive — the text above is unchanged).** Presence of a non-empty `tenant_id` is necessary but not sufficient. The claimed `tenant_id` and `organization_id` are a **claimed pair**, not evidence of identity. Before any stage processes request content, the claimed pair must also equal the pair resolved from the authenticated identity by Trusted Identity and Tenant Scope Resolution (`architecture.md` §49.2; `interfaces.md` §27.3 TS-1). An absent, unresolvable or unequal pair is rejected on the same fail-closed terms as this entry, with no safe default tenant. The mismatch and unresolved-identity cases are `EC-214` and `EC-215`.
 
 ---
 
@@ -1200,6 +1204,9 @@ Every edge case follows this structure:
 **Testing Requirements:**
 - Security test: Two tenants with identical prompt content → distinct cache entries.
 - Penetration test: Retrieve Tenant A cache entry using Tenant B credentials → rejected.
+
+
+**Amendment (2026-10-26, tenant-scope correction; additive — the text above is unchanged).** `CacheEntry` carries both `tenant_id` and `organization_id` (`interfaces.md` §6.2), and the key minimum above includes `organization_id`. On every hit, the entry's pair — and, for `CONTEXT` entries, each contained `ContextItem`'s pair — is verified against the resolved scope before any cached item enters an operation, and the pair of a cached item is never restamped. A mismatch is rejected as above: reject the entry, raise the critical security event, and re-execute without the cached content (the request continues). `EC-028` requires a critical security event, but no event type for it is registered in `interfaces.md` §23.2; `CACHE_ISOLATION_VIOLATION` is proposed (§23.4, status PROPOSED). `security.cache_isolation.violation.count` remains the named metric.
 
 ---
 
@@ -7980,6 +7987,371 @@ The Problem Statement explicitly requires meaningful compound conditions that te
 
 ---
 
+## 45. Tenant Scope and Identity Edge Cases (2026-10-26)
+
+*Traceability: ARCH §49; INTF §27.3–27.4; OBJ-014, SEC-003, NFR-004, AC-014; `SOURCE-GAP-EXECPLAN-45`. These entries specify required behavior. No isolation behavior described here is implemented. Metric names and event types are proposed and not registered. `scenario-matrix.md` has not been reconciled to these entries (`SOURCE-GAP-EXECPLAN-52`).*
+
+### EC-214: Request Tenant Claim Does Not Match the Authenticated Identity
+
+| Field | Value |
+|---|---|
+| Domain | Cross-cutting — Tenant Scope (ARCH §49; INTF §27.3) |
+| Objective | OBJ-014, SEC-003, NFR-004, AC-014 |
+| Severity | CRITICAL |
+| Likelihood | MEDIUM |
+| Reversible | NO |
+
+**Scenario:** A request arrives with an authenticated identity for one tenant and organization, while the request's claimed `tenant_id` or `organization_id` names a different value (a different tenant, or the same tenant with a different organization).
+
+**Trigger:** SDK or gateway misconfiguration; a credential issued for another tenant; a tampered or replayed request.
+
+**Why It Matters:** A claimed identifier is not evidence of identity. Processing the request under the claimed pair would blend context, caches and cost across tenants or organizations.
+
+**Detection:** Trusted Identity and Tenant Scope Resolution compares the claimed pair with the resolved pair by exact, case-sensitive equality before any stage processes content.
+
+**Expected Behavior:**
+1. Reject the request before content processing; no stage executes.
+2. Return an error of class SECURITY (`OPT-3xxx`, no numeric code allocated) that names the failure class only and contains no foreign identifier or content.
+3. Audit attributed to the **validated authenticated identity only**, recording which identifier kind mismatched (tenant, organization or both). The claimed value is not written to any audit or event stream, and nothing is written to the claimed tenant's stream.
+4. No `RESTORE_ORIGINAL` and no optimization fallback.
+
+**Fallback/Recovery:** None — fail-closed. The request must be resubmitted with a matching pair.
+
+**Safety Implications:** CRITICAL — the direct cross-tenant and cross-organization exposure path if the claim were trusted.
+
+**Failure Classification:** SECURITY
+
+**Observability:**
+- `security.identity.mismatch.count` (proposed)
+- Event type `TENANT_SCOPE_MISMATCH` (proposed)
+- (Metric names and event types here are proposed, not registered; see `interfaces.md` §23.4.)
+
+**Testing Requirements:**
+- Security test: authenticated tenant A with a claimed tenant B is rejected; no content is processed and the claimed tenant's stream receives nothing.
+- Security test: same tenant with a different organization is rejected.
+- Security test: a pair differing only by case, or padded with whitespace, is rejected (no case-folding or trimming).
+
+---
+
+### EC-215: Identity Cannot Be Resolved Before Content Processing
+
+| Field | Value |
+|---|---|
+| Domain | Cross-cutting — Tenant Scope (ARCH §49; INTF §27.3) |
+| Objective | OBJ-014, SEC-003, NFR-004, AC-014 |
+| Severity | CRITICAL |
+| Likelihood | MEDIUM |
+| Reversible | NO |
+
+**Scenario:** No authenticated identity can be established for a request: the identity context is absent, expired, unverifiable, or the resolution step is unavailable. This differs from `EC-001`, where a field is absent from an otherwise authenticated request.
+
+**Trigger:** Expired or missing credentials; an unavailable identity provider; a malformed identity assertion.
+
+**Why It Matters:** Without a trusted pair there is no tenant owner. Any processing, logging or caching would attribute the request to an unverified tenant.
+
+**Detection:** Trusted Identity and Tenant Scope Resolution cannot produce a resolved scope (`security.md` Algorithm A: an explicit resolution failure).
+
+**Expected Behavior:**
+1. Reject the request before content processing; no stage executes and no content is logged.
+2. Record the event with **no tenant attribution**, in the platform security audit capability only (`interfaces.md` §27.4): permitted failure metadata, the detecting responsibility, time, outcome, and a well-formed request identifier if one is available. Claimed identifiers are not recorded as identity, and nothing is written to any tenant's stream.
+3. If the platform security audit capability is itself unavailable, the rejection stands (see `EC-222`).
+
+**Fallback/Recovery:** None — fail-closed. There is no safe default tenant.
+
+**Safety Implications:** CRITICAL — an unattributed request must never reach a cache, retrieval or routing decision.
+
+**Failure Classification:** SECURITY
+
+**Observability:**
+- `security.identity.unresolved.count` (proposed)
+- Event type `IDENTITY_RESOLUTION_FAILED` (proposed)
+- (Metric names and event types here are proposed, not registered; see `interfaces.md` §23.4.)
+
+**Testing Requirements:**
+- Security test: absent, expired and unverifiable identity contexts each cause rejection before any stage runs.
+- Security test: resolver unavailable causes rejection, not admission.
+- Security test: no tenant audit or event stream receives the event; the platform security audit capability does.
+
+---
+
+### EC-216: Mixed-Tenant Collection or Foreign Item Presented to a Context Operation
+
+| Field | Value |
+|---|---|
+| Domain | Cross-cutting — Tenant Scope (ARCH §49; INTF §27.3) |
+| Objective | OBJ-014, SEC-003, NFR-004, AC-014 |
+| Severity | CRITICAL |
+| Likelihood | MEDIUM |
+| Reversible | NO |
+
+**Scenario:** A context operation (retrieval, pruning, deduplication, compression, reordering, dependency-graph build, freshness validation, resume validation) receives a `ContextItem[]` in which one or more items carry a pair that differs from the resolved scope, or carry no valid pair.
+
+**Trigger:** A caller assembles items from several tenants; a store returns an item outside the requesting scope; an item with a blank or absent identity.
+
+**Why It Matters:** Operating on a mixed collection can merge, deduplicate, rank or compress one tenant's content into another's context.
+
+**Detection:** Per-item verification of every input item against the resolved scope before use (`interfaces.md` §27.3 TS-5).
+
+**Expected Behavior:**
+1. Reject the request; return no partial result. A valid subset is not processed.
+2. No `RESTORE_ORIGINAL`: the original is the violating input.
+3. Audit attributed to the validated scope with the operation, the violation class, counts and opaque item references only. No foreign tenant or organization identifier and no content is recorded or returned.
+4. An item that lacks a valid pair is never repaired by restamping.
+
+**Fallback/Recovery:** None — fail-closed.
+
+**Safety Implications:** CRITICAL — direct cross-tenant context leakage.
+
+**Failure Classification:** SECURITY
+
+**Observability:**
+- `security.context_scope.violation.count` (proposed)
+- Event type `CONTEXT_SCOPE_VIOLATION` (proposed)
+- (Metric names and event types here are proposed, not registered; see `interfaces.md` §23.4.)
+
+**Testing Requirements:**
+- Security test: one foreign item among N causes the whole collection to be rejected.
+- Security test: a blank, null or case-different pair is rejected.
+- Security test: deduplication never treats items of different scopes as duplicates.
+
+---
+
+### EC-217: Context Operation Emits an Item With a Missing or Mismatched Identity
+
+| Field | Value |
+|---|---|
+| Domain | Cross-cutting — Tenant Scope (ARCH §49; INTF §27.3) |
+| Objective | OBJ-014, SEC-003, NFR-004, AC-014 |
+| Severity | CRITICAL |
+| Likelihood | LOW |
+| Reversible | NO |
+
+**Scenario:** A derived-item producer (compressor, pruner, deduplicator, reorderer) returns an item whose pair is missing or differs from the common verified pair of its inputs, or a merge combines inputs of different pairs.
+
+**Trigger:** A defect or compromise in a producer; a merge of items that were never verified.
+
+**Why It Matters:** A producer that can emit a foreign-scope item can contaminate the context that is released or persisted.
+
+**Detection:** Per-item verification of every generated output item before release or persistence (`interfaces.md` §27.3 TS-5).
+
+**Expected Behavior:**
+1. Discard the invalid output and reject the request.
+2. The original context is **not** restored by default; restoring it after an output violation requires an explicit human decision.
+3. Audit attributed to the validated scope with the operation, the class and opaque references only.
+
+**Fallback/Recovery:** None — fail-closed. The producer is reported for investigation through the platform's ordinary channels.
+
+**Safety Implications:** CRITICAL — a producing stage has demonstrated that it can cross the isolation boundary.
+
+**Failure Classification:** SECURITY
+
+**Observability:**
+- `security.context_scope.output_violation.count` (proposed)
+- Event type `CONTEXT_SCOPE_VIOLATION` (proposed)
+- (Metric names and event types here are proposed, not registered; see `interfaces.md` §23.4.)
+
+**Testing Requirements:**
+- Security test: a stub compressor emits an item carrying another tenant's pair; the output is discarded and the request is rejected.
+- Security test: merging items of different pairs is rejected.
+
+---
+
+### EC-218: Persisted or Checkpointed Context Restored Under a Different Scope
+
+| Field | Value |
+|---|---|
+| Domain | Cross-cutting — Tenant Scope (ARCH §49; INTF §27.3) |
+| Objective | OBJ-014, SEC-003, NFR-004, AC-014 |
+| Severity | HIGH |
+| Likelihood | LOW |
+| Reversible | NO |
+
+**Scenario:** A resume or restore reads a checkpoint, snapshot, reversibility record or cached context whose stored identity does not match the resolved scope, or an execution whose handle tenant matches while an item's organization differs.
+
+**Trigger:** A mis-keyed store; an execution resumed under a different organization; a corrupted record.
+
+**Why It Matters:** An execution handle carries `tenant_id` only, so a tenant match does not prove the pair. Execution-managed containers carry no organization (`SOURCE-GAP-EXECPLAN-50`).
+
+**Detection:** Stored identity is verified before any item enters an operation; the handle's tenant is used as an additional tenant-only cross-check.
+
+**Expected Behavior:**
+1. Reject the restore; no restamping of stored identity.
+2. The handle's tenant match is never treated as proof of the pair; each item is verified against the explicit resolved scope.
+3. Behavior-bearing execution paths that require container-level organization verification stay blocked until a contractually valid organization binding is defined.
+4. A cache entry follows `EC-028`.
+
+**Fallback/Recovery:** Fail-closed; recovery requires a restore under the correct scope.
+
+**Safety Implications:** HIGH — resume correctness must not depend on an unproven container identity.
+
+**Failure Classification:** SECURITY
+
+**Observability:**
+- `security.context_scope.restore_rejected.count` (proposed)
+- (Metric names and event types here are proposed, not registered; see `interfaces.md` §23.4.)
+
+**Testing Requirements:**
+- Security test: a checkpoint whose items carry another organization is rejected even though the handle tenant matches.
+- Security test: a restored item is never given the current request's pair.
+
+---
+
+### EC-219: Memory Record Without a Verifiable Organization Identity Enters the Context Engine
+
+| Field | Value |
+|---|---|
+| Domain | Cross-cutting — Tenant Scope (ARCH §49; INTF §27.3) |
+| Objective | OBJ-014, SEC-003, NFR-004, AC-014 |
+| Severity | HIGH |
+| Likelihood | MEDIUM |
+| Reversible | NO |
+
+**Scenario:** A memory record, including a legacy record written before `organization_id` existed, lacks a verifiable organization identity and is a candidate for conversion into a context item.
+
+**Trigger:** Records predating the 2026-10-26 `MemoryEntry` contract; a migration that has not yet backfilled a verifiable value.
+
+**Why It Matters:** Defaulting or inferring the organization from the tenant would attribute the record to a scope it may not belong to.
+
+**Detection:** The record's stored pair is verified against the resolved scope before any item is created from it (`interfaces.md` §27.3 TS-7).
+
+**Expected Behavior:**
+1. The record is ineligible and does not enter the Context Engine.
+2. Its organization identity is never defaulted, inferred or restamped.
+3. Audit attributed to the validated scope with a count and opaque reference only.
+
+**Fallback/Recovery:** Excluded until a verifiable identity exists; migration and storage work is a separate dependency (`SOURCE-GAP-EXECPLAN-48`).
+
+**Safety Implications:** HIGH — memory is a persistent cross-session surface.
+
+**Failure Classification:** SECURITY
+
+**Observability:**
+- `security.memory.unverifiable_organization.count` (proposed)
+- (Metric names and event types here are proposed, not registered; see `interfaces.md` §23.4.)
+
+**Testing Requirements:**
+- Security test: a record with no organization is excluded and never converted to an item.
+- Security test: a record whose organization differs from the scope is excluded.
+
+---
+
+### EC-220: Cross-Tenant item_id Collision in a Dependency Graph or Identifier-Keyed Operation
+
+| Field | Value |
+|---|---|
+| Domain | Cross-cutting — Tenant Scope (ARCH §49; INTF §27.3) |
+| Objective | OBJ-014, SEC-003, NFR-004, AC-014 |
+| Severity | HIGH |
+| Likelihood | LOW |
+| Reversible | NO |
+
+**Scenario:** Two scopes use the same `item_id`, and an identifier-keyed operation (`get_dependencies`, `get_dependents`, `impact_of_removal`, `invalidate`, `check_eviction`) or a graph node lookup returns or mutates another scope's item.
+
+**Trigger:** Identifiers assigned independently per tenant; a graph or index shared across scopes.
+
+**Why It Matters:** No source states that `item_id` is globally unique, and `DependencyGraph` nodes are keyed by `item_id` alone.
+
+**Detection:** Identifier-keyed operations take the explicit `scope`; a graph carries its pair and rejects operations with a different scope.
+
+**Expected Behavior:**
+1. `item_id` is unique only within one resolved scope; an operation never resolves an identifier across scopes.
+2. Nodes of different scopes are never merged.
+3. A scope mismatch on a graph operation is rejected and audited like `EC-216`.
+
+**Fallback/Recovery:** Fail-closed.
+
+**Safety Implications:** HIGH — silent cross-scope dependency or eviction decisions.
+
+**Failure Classification:** SECURITY
+
+**Observability:**
+- `security.context_scope.item_id_collision.count` (proposed)
+- (Metric names and event types here are proposed, not registered; see `interfaces.md` §23.4.)
+
+**Testing Requirements:**
+- Test: two scopes with the same `item_id` never see each other's nodes or impact analysis.
+- Test: a graph built under one scope rejects a call under another.
+
+---
+
+### EC-221: Handoff or Tool-Output Items Presented With a Foreign or Missing Identity
+
+| Field | Value |
+|---|---|
+| Domain | Cross-cutting — Tenant Scope (ARCH §49; INTF §27.3) |
+| Objective | OBJ-014, SEC-003, NFR-004, AC-014 |
+| Severity | HIGH |
+| Likelihood | MEDIUM |
+| Reversible | NO |
+
+**Scenario:** A sub-agent handoff (`SubAgentContextHandoff.evidence`) or a tool output reaches the receiving boundary with items whose identity is foreign or missing, or a tool output is materialized into context items before authorization and security checks.
+
+**Trigger:** A parent and child executing under different scopes; a tool result converted without the required checks.
+
+**Why It Matters:** Foreign items would be restamped or trusted by position in a handoff, and unchecked tool output would carry unverified content into the context.
+
+**Detection:** The receiving boundary verifies each existing item against the receiving scope; tool outputs are materialized only after tool authorization and the TMG and CIS checks.
+
+**Expected Behavior:**
+1. Existing handoff items keep their identity and are never restamped; a foreign item causes rejection.
+2. A tool output becomes new context items only after the required authorization and security checks, with the resolved scope as its pair.
+3. A retrieved item's pair identifies the context-processing scope; it is not a claim that the external source belongs to that tenant.
+
+**Fallback/Recovery:** Fail-closed.
+
+**Safety Implications:** HIGH — multi-agent systems are a first-class environment.
+
+**Failure Classification:** SECURITY
+
+**Observability:**
+- `security.context_scope.handoff_rejected.count` (proposed)
+- (Metric names and event types here are proposed, not registered; see `interfaces.md` §23.4.)
+
+**Testing Requirements:**
+- Security test: a handoff with a foreign item is rejected and nothing is restamped.
+- Security test: a tool output is not materialized before authorization.
+
+---
+
+### EC-222: Mandatory Security Audit Write Fails During an Isolation Violation
+
+| Field | Value |
+|---|---|
+| Domain | Cross-cutting — Tenant Scope (ARCH §49; INTF §27.3) |
+| Objective | OBJ-014, SEC-003, NFR-004, AC-014, NFR-010 |
+| Severity | HIGH |
+| Likelihood | LOW |
+| Reversible | NO |
+
+**Scenario:** An isolation violation (`EC-214`–`EC-221`) is detected and the request is rejected, but the audit write for the security event fails (including the platform security audit capability for an unresolved identity).
+
+**Trigger:** Audit store or platform security audit capability unavailable.
+
+**Why It Matters:** A failed audit write must not weaken the rejection or leave the violation unrecorded without trace.
+
+**Detection:** The audit-write failure signal; consistent with `EC-198`'s fail-closed treatment of a required audit write.
+
+**Expected Behavior:**
+1. The rejection stands. The request is never admitted because the event could not be recorded.
+2. No stage processes content and no content is logged.
+3. The failure is reported through operational telemetry that carries no tenant content and no foreign identifier.
+
+**Fallback/Recovery:** Retry the audit write; the request is not retried as admitted.
+
+**Safety Implications:** HIGH — closes the path where an audit outage could be turned into an admission.
+
+**Failure Classification:** SECURITY
+
+**Observability:**
+- `security.audit.write_failure.count` (proposed)
+- (Metric names and event types here are proposed, not registered; see `interfaces.md` §23.4.)
+
+**Testing Requirements:**
+- Security test: with the audit sink down, an isolation violation still results in rejection.
+- Security test: no tenant content appears in the operational telemetry.
+
+---
+
 ## Recovery Priority Matrix
 
 When multiple edge cases occur simultaneously, apply this priority order:
@@ -8071,6 +8443,7 @@ When multiple edge cases occur simultaneously, apply this priority order:
 | Decision explainability and audit (§44.13) | EC-198 – EC-199 | 1 HIGH, 1 LOW |
 | Execution state portability (§44.14) | EC-200 – EC-201 | 2 MEDIUM |
 | Compound hardening interactions (§44.15) | EC-202 – EC-213 | 3 CRITICAL, 8 HIGH, 1 MEDIUM |
+| Tenant scope and identity (§45) | EC-214 – EC-222 | 4 CRITICAL, 5 HIGH |
 
 ---
 
@@ -8291,9 +8664,18 @@ When multiple edge cases occur simultaneously, apply this priority order:
 | EC-211 | Verifier Uncertainty + Model Downgrade | Compound | MEDIUM |
 | EC-212 | Residency Change + Already-Cached Sensitive Data | Compound | HIGH |
 | EC-213 | Security Event During Long-Running Execution | Compound | CRITICAL |
+| EC-214 | Request Tenant Claim Mismatches Authenticated Identity | Cross-cutting | CRITICAL |
+| EC-215 | Identity Cannot Be Resolved Before Content Processing | Cross-cutting | CRITICAL |
+| EC-216 | Mixed-Tenant Collection or Foreign Item in a Context Operation | Cross-cutting | CRITICAL |
+| EC-217 | Context Operation Emits Item With Mismatched Identity | Cross-cutting | CRITICAL |
+| EC-218 | Persisted Context Restored Under a Different Scope | Cross-cutting | HIGH |
+| EC-219 | Memory Record Without Verifiable Organization Identity | Cross-cutting | HIGH |
+| EC-220 | Cross-Tenant item_id Collision in Graph or Id-Keyed Operation | Cross-cutting | HIGH |
+| EC-221 | Handoff or Tool-Output Items With Foreign or Missing Identity | Cross-cutting | HIGH |
+| EC-222 | Mandatory Security Audit Write Fails During Isolation Violation | Cross-cutting | HIGH |
 
-**Total: 213 edge cases**
-**CRITICAL: 48 | HIGH: 125 | MEDIUM: 35 | LOW: 5**
+**Total: 222 edge cases** (213 through Rev 1.2.1, plus EC-214–EC-222 added in Rev 1.3.0)
+**CRITICAL: 52 | HIGH: 130 | MEDIUM: 35 | LOW: 5**
 
 ---
 
@@ -8323,6 +8705,7 @@ An implementation is considered complete for edge case coverage when:
 | New Objectives OBJ-023–035 (SPEC §42, Rev 1.3/1.4 hardening pass, PS §52 H01–H20) | Covered: EC-141–EC-213 (§44) — see §44 subsection traceability lines and the per-component groupings below |
 | All 10 Security Requirements (SEC-001–010) | Covered: EC-015, EC-027–031, EC-034, EC-057–060, EC-078, EC-094, EC-104, EC-106, EC-110, EC-115, EC-133 |
 | New Security Requirements SEC-011–016 | Covered: EC-148, EC-156–161 (SEC-011); EC-166–171 (SEC-012, SEC-013); EC-172–176, EC-187 (SEC-014); EC-177–182 (SEC-015); EC-183–187 (SEC-016) |
+| Tenant-scope correction (ARCH §49; OBJ-014, SEC-003, NFR-004, AC-014) | Covered: EC-001 and EC-028 (amended, Rev 1.3.0); EC-214–EC-222 (§45) |
 | All 13 NFRs (NFR-001–013) | Covered across sections 1–42 |
 | New NFR-014 (Control-Plane Self-Protection) | Covered: EC-147–151, EC-148 (precedence exception) |
 | All 38 Acceptance Criteria (AC-001–038) | Referenced in individual EC entries |

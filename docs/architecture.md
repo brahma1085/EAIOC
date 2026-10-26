@@ -3,7 +3,7 @@
 ---
 
 **Document ID:** EAIOC-ARCH-001
-**Revision:** 1.3 — Final Foundational Document Reconciliation (Section 48)
+**Revision:** 1.4 — Trusted Identity and Tenant Scope Resolution (Section 49)
 **Status:** PRE-IMPLEMENTATION — Pending stakeholder approval
 **Source (authoritative):** `Ent_Agent_LLM_Inference_Opt_Control_Plane_problemstatement.txt` (as hardened 2026-09-15, PS §52; reconciled 2026-09-16, PS §51.13)
 **Engineering Spec cross-reference:** `Ent_Agent_LLM_Inference_Opt_Control_Plane_Engineering_Spec.md` (EAIOC-SPEC-001 Rev 1.4)
@@ -12,8 +12,9 @@
 - 2026-09-10 — Section 46 added: Dynamic Execution Architecture (ESM/CVM/WVM/CPM/RE/CIG/CEC/PRV/DPE/CAR/SRP/SPM/RCO), tracing PS §51 / EAIOC-SPEC-001 §41 (Rev 1.1).
 - 2026-09-15 — Section 47 added: Architecture Hardening Amendment — Operating Model, Governance, and Trust Boundaries, tracing PS §52 (H01–H20) / EAIOC-SPEC-001 §42, OBJ-023–035, SEC-011–016, NFR-014, AC-039–053 (Rev 1.2).
 - 2026-09-16 — Section 48 added: Final Foundational Document Reconciliation. Added Section 1.6 (architectural scope boundary) and Section 44.12 (canonical OBJ-001–035 registry); resolved `SOURCE-GAP-ARCH-03`; verified no stale internal section references exist in this document (Rev 1.3).
+- 2026-10-26 — Section 49 added: Trusted Identity and Tenant Scope Resolution (Rev 1.4). Human-authorized documentation correction for `SOURCE-GAP-EXECPLAN-45` (decisions G1–G9, recorded in `docs/execution-plan.md` v1.1.19 §19.2.9). Adds one logical responsibility and the contract-level responsibilities for context identity; traces existing OBJ-014, SEC-003, NFR-004 and AC-014 and introduces no new objective or requirement. Assigns no runtime owner and authorizes no implementation. Section 8 gains a cross-reference note only; the T0.1–T0.3 definitions (Section 10) are unchanged.
 
-**Consistency Check:** PASSED (14/14 baseline checks per EAIOC-SPEC-001 §40; 10/10 Rev 1.1 checks per §46.6; 20/20 Rev 1.2 checks per §47.17; 8/8 Rev 1.3 checks per §48.3)
+**Consistency Check:** PASSED (14/14 baseline checks per EAIOC-SPEC-001 §40; 10/10 Rev 1.1 checks per §46.6; 20/20 Rev 1.2 checks per §47.17; 8/8 Rev 1.3 checks per §48.3; 6/6 Rev 1.4 checks per §49.10)
 
 ---
 
@@ -74,6 +75,7 @@
 46. [Dynamic Execution Architecture](#46-dynamic-execution-architecture)
 47. [Architecture Hardening Amendment — Operating Model, Governance, and Trust Boundaries (2026-09-15)](#47-architecture-hardening-amendment--operating-model-governance-and-trust-boundaries-2026-09-15)
 48. [Final Foundational Document Reconciliation (2026-09-16)](#48-final-foundational-document-reconciliation-2026-09-16)
+49. [Trusted Identity and Tenant Scope Resolution (2026-10-26)](#49-trusted-identity-and-tenant-scope-resolution-2026-10-26)
 
 ---
 
@@ -573,6 +575,9 @@ Parallel / side-channel components:
 
 > [!NOTE]
 > **2026-09-15 Hardening Pass (H01, PS §52.1):** this diagram is the logical decision sequence for a request requiring the full pipeline. It is not a requirement that every stage execute synchronously in the critical request path for every request. Section 47.5 specifies which stages support synchronous, asynchronous/precomputed, or hybrid evaluation, and treats Control Plane decision latency/overhead itself as part of the optimization problem.
+
+> [!NOTE]
+> **2026-10-26 Tenant-scope correction (Section 49):** one responsibility precedes the first box of this diagram and is not drawn in it: **Trusted Identity and Tenant Scope Resolution** (Section 49.2). It runs before T0.1 and before any stage processes request content. It is not a T0.x stage; T0.1–T0.3 (Section 10) keep their definitions unchanged.
 
 ---
 
@@ -4028,8 +4033,106 @@ A document-wide search for stale/broken subsection references (the pattern that 
 >
 > **Implementation must not begin until this architecture document and EAIOC-SPEC-001 Rev 1.4 have been explicitly approved.**
 
+## 49. Trusted Identity and Tenant Scope Resolution (2026-10-26)
+
+> [!IMPORTANT]
+> **Scope of this amendment.** It is additive. It traces requirements that already exist — OBJ-014, SEC-003, NFR-004 and AC-014 — and introduces no new objective, security requirement or acceptance criterion. It defines one logical responsibility and records the contract-level responsibilities for context identity. It assigns **no runtime owner**, selects no technology, and authorizes no implementation. It is the human-authorized documentation correction for `SOURCE-GAP-EXECPLAN-45` (decisions G1–G9, `docs/execution-plan.md` v1.1.19 §19.2.9). Specifying a behavior here does not mean it is enforced anywhere: no isolation behavior described in this section is implemented, and the units that would implement it are not yet designed or atomized (`SOURCE-GAP-EXECPLAN-46` to `-53`).
+
+### 49.1 Why this amendment exists
+
+Tenant isolation is absolute (OBJ-014, SEC-003, NFR-004, AC-014; root `CLAUDE.md` rule 4). Before this amendment the architecture named no responsibility that binds an authenticated identity to an incoming request, and no responsibility for the tenant association of context items as they are created, passed between operations, cached, persisted or handed off. `interfaces.md` consequently defined `ContextItem` and the context operations without a tenant-scope contract, and conflicted with its own universal tenant-schema rule (§1.12).
+
+### 49.2 Trusted Identity and Tenant Scope Resolution
+
+**Purpose.** Establish, once per request, the trusted `(tenant_id, organization_id)` pair and refuse to process any request whose claimed pair does not match it.
+
+**Position.** Pre-pipeline. It executes before T0.1 (Section 10.1) and before any stage processes request content. It is **not** a T0.x stage. T0.1 Model Router, T0.2 Task/Complexity Analyzer and T0.3 Reasoning Budget Controller (Section 10) keep their definitions; the Section 8 pipeline is unchanged. (Request normalization of raw input remains T1.1 Sanitizer, Section 11.1.)
+
+**Inputs.** The authenticated identity context (`interfaces.md` §21.1) supplied as a **separate input**, and the incoming request. No authentication field is added to the `ControlPlaneRequest` schema.
+
+**Behavior.**
+1. Resolve the trusted `(tenant_id, organization_id)` pair from the authenticated identity context.
+2. Compare the request's claimed pair with the resolved pair; equality is exact and case-sensitive. Nothing is trimmed, normalized, defaulted or inferred, and the organization is never inferred from the tenant. The pair is atomic; no organization hierarchy is defined or assumed.
+3. Reject a missing, unresolvable or mismatched identity **before content processing**.
+4. Emit the resolved scope (`interfaces.md` §21.3 `TenantIsolationContext`) for explicit propagation to every context operation (Section 49.3).
+
+**Failure behavior.** Fail-closed. It is a security responsibility, not an optimization stage, and the load-shedding of Section 47.4.1 (SPC) may not skip it.
+
+**Not an authorization decision.** Resolving who the caller is does not decide what the caller may access. Authorization remains a separate responsibility (`interfaces.md` §21.2); neither substitutes for the other.
+
+**Owner and implementation: not defined.** No existing component is assigned this responsibility. Its concrete runtime form must be separately designed and atomized (`SOURCE-GAP-EXECPLAN-46`). The earlier `conventions.md` description of a "T0.x: Request Normalization & Gateway" stage conflicted with Section 10; Section 10 is authoritative and `conventions.md` was corrected without renaming any component or path (`CONTRA-EXECPLAN-03`).
+
+### 49.3 Scope propagation and verification
+
+| Role | Responsibility defined here | Owner |
+|---|---|---|
+| Authentication and resolution | Produce the trusted pair (49.2) | Not assigned (`-46`) |
+| Propagation | Pass the resolved scope explicitly to every context operation; never derive it from item content, metadata or a caller-supplied field | Not assigned (`-46`, `-40`) |
+| Verification at operation boundaries | Each context operation verifies the identity pair of every input item before use, and of every generated output item before release or persistence | Not assigned (`-53`) |
+| Item ownership validation | Creation-only association and verification of stored identity (49.4) | Not assigned (`-47`) |
+| Audit and reporting | Record isolation violations by identity state (49.8) | Not assigned (`-49`) |
+
+An execution handle's `tenant_id` may serve as an additional tenant-only cross-check where an execution exists (49.6); it is never proof of the pair.
+
+### 49.4 Item creation and provenance
+
+Association is established **only when an item is created**; an existing item is never restamped, repaired, defaulted or overwritten to match the current request. Its stored identity is verified before use. Provenance, authentication and authorization are different properties and none substitutes for another.
+
+- **Request-provided content** is converted into new context items by a scope-aware context-materialization responsibility, after trusted identity resolution.
+- **Retrieved items** are created by the retrieval responsibility after the required scoped access authorization. Their pair identifies the context-processing scope; it is not a claim that the external source itself belongs to that tenant.
+- **Memory-derived items** are ineligible until their source records carry and verify both identity fields (49.5).
+- **Tool outputs** are materialized into new items only after the required tool authorization and security checks (TMG, CIS).
+- **Handoff items** keep their identity; the receiving boundary verifies it against the receiving scope and never restamps foreign items.
+- **Derived items** produced by the compressor (T1.8), pruner (T1.9), deduplicator (T1.10) and reorderer (T1.11) preserve the common verified pair of their inputs. Inputs with different pairs are rejected.
+
+These are logical responsibilities. The concrete owners of context materialization, retrieval creation and tool-result materialization are not established by an authoritative source and require later atomization (`SOURCE-GAP-EXECPLAN-47`). No registry or implementation component is introduced.
+
+### 49.5 Memory identity
+
+`MemoryEntry` and `MemoryRetrievalRequest` carry `organization_id` as well as `tenant_id` (`interfaces.md` §16). A legacy memory record without a verifiable organization identity must not enter the Context Engine; its organization is never defaulted, inferred or restamped. Migration and storage work is a separate implementation dependency (`SOURCE-GAP-EXECPLAN-48`).
+
+### 49.6 Execution-managed context
+
+Every context operation, including those of the Context Version Manager (Section 46.2.2), receives the explicit resolved scope. Where an execution handle exists, its `tenant_id` is an additional **tenant-only** cross-check. The handle does not carry `organization_id`, and this amendment does not add it (that is a frozen Section 46 / `interfaces.md` §42.1 schema). Execution-managed containers (snapshots, mutations, checkpoints) are therefore **nonconformant for organization association** until a contractually valid organization binding is defined (`SOURCE-GAP-EXECPLAN-50`), and behavior-bearing execution paths that need container-level organization verification stay blocked. Items inside those containers still carry and are verified against the pair. `SOURCE-GAP-EXECPLAN-40` (no composition root) remains a dependency wherever a party must hold the resolved scope inside an execution.
+
+### 49.7 Isolation violations are not optimization failures
+
+An isolation violation (missing or unresolvable identity, request/identity mismatch, missing or mismatched item identity, a mixed-tenant collection, a generated item with a missing or mismatched identity, a cache entry with a mismatched identity) is a security failure and fails closed. `RESTORE_ORIGINAL` and every other optimization fallback never apply to an unverified or mixed original context. An ordinary optimization failure keeps its existing fallback (Section 47.4.1; `conventions.md` §16.2) only when the context has already passed every applicable isolation check. A cache mismatch follows `EC-028`: reject the entry, raise the critical security event, and re-execute without the cached content.
+
+### 49.8 Platform security audit capability
+
+Some security events cannot safely be attributed to a tenant (for example, an unresolved identity). The tenant-scoped audit record (`interfaces.md` §19.5) and the tenant event stream are the wrong destination for them. A platform-level security audit capability is therefore required: durable, immutable, access-controlled and **not tenant-queryable**. No such mechanism is assumed to exist, and its design is open (`SOURCE-GAP-EXECPLAN-49`).
+
+| Identity state | Attribution | Content of the record |
+|---|---|---|
+| Unresolved | None | Permitted failure metadata and a well-formed request identifier if available; claimed identifiers are not treated as verified |
+| Authenticated, request claim mismatched | The validated authenticated identity only; nothing is written to the claimed tenant's stream | Permitted metadata |
+| Validated, offending item or collection | The validated scope | Permitted metadata, counts and safe opaque references; never raw content or foreign tenant identifiers |
+
+Failure to record a mandatory security event never turns a rejected request into an admitted one.
+
+### 49.9 What this amendment does not do
+
+- It selects no technology and assigns no runtime owner. No component identifier is allocated.
+- It does not claim end-to-end tenant-isolation enforcement. Behavior-bearing enforcement units are not designed or atomized (`SOURCE-GAP-EXECPLAN-53`).
+- It does not edit the Engineering Specification, `scenario-matrix.md` or `requirements-traceability.md`; downstream alignment is tracked under `SOURCE-GAP-EXECPLAN-52`.
+- It does not close `SOURCE-GAP-EXECPLAN-40`, `-44` or `-45`.
+
+### 49.10 Consistency Check Update (Rev 1.4)
+
+| Check | Status |
+|---|---|
+| No new objective, security requirement, NFR or acceptance criterion introduced; traces OBJ-014, SEC-003, NFR-004, AC-014 | PASS |
+| T0.1–T0.3 (Section 10) and the Section 8 pipeline are unchanged; the new responsibility is pre-pipeline and is not a T0.x stage | PASS |
+| No runtime owner assigned, no technology selected, no component identifier allocated | PASS |
+| Fail-open for optimization and fail-closed for security preserved and sharpened (Sections 47.4.1, 49.7) | PASS |
+| No existing component, plane or requirement removed or contradicted | PASS |
+| Header, table of contents, Section 8 note and footer revision references consistent (Rev 1.4) | PASS |
+
+> **Authoring self-check.** The table records the check made while writing this section; the independent bounded consistency check of the whole correction is recorded in `docs/execution-plan.md` v1.1.19 §19.2.9.
+
 ---
 
-*End of Architecture Document -- EAIOC-ARCH-001 Rev 1.3*
+*End of Architecture Document -- EAIOC-ARCH-001 Rev 1.4*
 *Source authority: `Ent_Agent_LLM_Inference_Opt_Control_Plane_problemstatement.txt` (as hardened 2026-09-15, PS §52; reconciled 2026-09-16, PS §51.13)*
 *Engineering specification cross-reference: EAIOC-SPEC-001 Rev 1.4*

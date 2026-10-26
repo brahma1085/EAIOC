@@ -1,6 +1,8 @@
 # Security
 
-**Status:** PRE-IMPLEMENTATION — Level 0 (RESEARCH). **Version:** 1.0.0. **Generated:** 2026-09-17 (per repository date). **Generation prompt:** `docs/prompts/generate-security.prompt.md` (V2 Consolidated Master Prompt).
+**Status:** PRE-IMPLEMENTATION — Level 0 (RESEARCH). **Version:** 1.1.0. **Generated:** 2026-09-17 (per repository date). **Generation prompt:** `docs/prompts/generate-security.prompt.md` (V2 Consolidated Master Prompt).
+
+**Amendment 2026-10-26 (v1.1.0, tenant-scope alignment):** aligned with the human-authorized tenant-scope correction for `SOURCE-GAP-EXECPLAN-45` (`architecture.md` §49, `interfaces.md` §27.3–27.4, `docs/execution-plan.md` v1.1.19 §19.2.9). Changes: §16 (context identity), §27 (unattributed security events), §28 (`SC-016`–`SC-018`), §29 Algorithm A, Matrix 1/5/7, and `SOURCE-GAP-SECURITY-05`. Every mechanism added is `PROPOSED METHODOLOGY`; none is implemented, and no owner is assigned.
 
 **Position in the documentation chain:** Seventh generated downstream document, following `optimization-catalog.md` → `provider-matrix.md` → `cache-strategy.md` → `agent-optimization.md` → `inference-optimization.md` → `quality-gates.md`. Gated by each of those six documents' own passing readiness verdict. Next in chain: `observability.md` (not generated here, not cascaded into).
 
@@ -371,6 +373,8 @@ Only the permitted state continues
 
 A cross-tenant cache hit is never a security-valid reuse merely because the cached content is semantically similar to the requesting tenant's query — semantic-similarity cache reuse (`SEMANTIC` cache type, `cache-strategy.md` `CACHE-002`, cited not redefined) requires the same tenant scoping as an exact-match lookup; similarity is a relevance signal, not an authorization signal. Tenant isolation is independent of optimization economics — it is never relaxed because doing so would improve a hit rate or reduce cost.
 
+**Context identity (2026-10-26 alignment; `interfaces.md` §27.3; mechanisms `PROPOSED METHODOLOGY`, not implemented).** Context items and collections are tenant-scoped by an explicit per-item `(tenant_id, organization_id)` pair that is verified against a resolved scope at every context-operation boundary, before an input item is used and before a generated item is released or persisted. The pair is set once, when an item is created, and is never restamped to match a request. The resolved scope derives from an authenticated identity that is bound to the request before content processing (Algorithm A). A security violation here is fail-closed and never uses `RESTORE_ORIGINAL`. Execution-managed containers can be cross-checked for tenant only; their organization association is nonconformant (`SOURCE-GAP-EXECPLAN-50`). A carried identifier is a claim, never evidence of identity.
+
 ---
 
 ## 17. Cache Security
@@ -462,6 +466,9 @@ Restated concretely from `GSP-002`/§8: deletion/erasure propagates across every
 
 Cited, not built: `interfaces.md` §19.5's `AuditRecord` and `architecture.md` §47.16's Decision Explainability requirement (H15). Every `GSP-NNN` component's decision (screen/trust/approve/classify/throttle) must be recordable in an `AuditRecord` with `policy_version` and rationale, so that "why was this optimization/action allowed or rejected, which requirement applied, what evidence was used, was it current, what changed, why was escalation/approval triggered" is answerable after the fact. Detailed telemetry/dashboard implementation belongs to `observability.md` (not yet generated) — this document does not build that.
 
+
+**Unattributed security events (2026-10-26 alignment).** A security event whose identity cannot be validated has no valid tenant destination: `AuditRecord` is tenant-attributed and events must not cross tenants. Such events go only to a platform security audit capability (durable, immutable, access-controlled, not tenant-queryable; `interfaces.md` §27.4, `PROPOSED`, not designed — `SOURCE-GAP-EXECPLAN-49`). An authenticated identity with a mismatched claim is attributed to the validated identity only, and the claimed foreign tenant is never written to any audit stream. A failure to record a mandatory security event never turns a rejection into an admission.
+
 ---
 
 ## 28. Security Control Catalog (`SC-NNN`)
@@ -485,6 +492,9 @@ A document-local, non-authoritative catalog distinct from the canonical `SEC-NNN
 | `SC-013` | TMG-CIS independence (dual gate) | `GSP-003` + `GSP-005` | Any tool/MCP result admission | Both checks required; neither substitutes for the other | `SOURCE-DERIVED` |
 | `SC-014` | Cross-tenant cache-reuse denial | All | Every cache lookup | Deny reuse outside requesting tenant | `SOURCE-DERIVED` |
 | `SC-015` | Quality/security dual-gate independence | `GSP-002`/`003`/`005` interacting with quality-gates.md | Any optimization with both gates applicable | Neither `PASS` substitutes for the other | `SOURCE-DERIVED` |
+| `SC-016` | Per-item tenant-scope verification at context-operation boundaries | All | Every context operation; every input item and every generated item | Reject; no partial result; `RESTORE_ORIGINAL` never applies | `SOURCE-DERIVED` (root `CLAUDE.md` rule 4); mechanism `PROPOSED METHODOLOGY` (`interfaces.md` §27.3) |
+| `SC-017` | Trusted identity resolution before content processing | All | Every request | Reject on missing, unresolvable or mismatched identity; never sheddable | `SOURCE-DERIVED` (EC-001, Algorithm A); mechanism `PROPOSED METHODOLOGY` (`architecture.md` §49.2) |
+| `SC-018` | Unattributed security-event isolation | All | Any security event whose identity is unresolved | Platform security audit capability only; never a tenant stream | `PROPOSED METHODOLOGY` (`interfaces.md` §27.4) |
 
 ---
 
@@ -492,7 +502,7 @@ A document-local, non-authoritative catalog distinct from the canonical `SEC-NNN
 
 All algorithms below are Level 0 conceptual decision logic — no implementation classes, APIs, databases, or deployment assumptions.
 
-**Algorithm A — Resolve Security Context.** Resolve identity (`AuthenticationContext`), tenant, and applicable policy (`OptimizationPolicy`) before any further security evaluation proceeds. Output: a resolved security context or an explicit resolution failure (fail-closed).
+**Algorithm A — Resolve Security Context.** Resolve identity (`AuthenticationContext`), tenant, and applicable policy (`OptimizationPolicy`) before any further security evaluation proceeds. Output: a resolved security context or an explicit resolution failure (fail-closed). *2026-10-26 alignment (`PROPOSED METHODOLOGY`, `architecture.md` §49.2):* the trusted `(tenant_id, organization_id)` pair is resolved from the authenticated identity, supplied as a separate input, and compared with the request's claimed pair by exact, case-sensitive equality before any stage processes request content; a missing, unresolvable or unequal pair is rejected (fail-closed, never sheddable). The resolver's owner is not assigned (`SOURCE-GAP-EXECPLAN-46`).
 
 **Algorithm B — Classify Data Before Optimization.** For content entering T0/T1: call DGE `classify()`; on success, gate caching/compression/retrieval eligibility per `SensitivityClassificationResult`; on failure, default `SENSITIVE` (§8).
 
@@ -522,7 +532,7 @@ All algorithms below are Level 0 conceptual decision logic — no implementation
 
 ### Matrix 1 — Security Control Catalog
 
-See §28 (`SC-001`–`015`).
+See §28 (`SC-001`–`018`).
 
 ### Matrix 2 — Threat × Security Control
 
@@ -578,6 +588,9 @@ See §28 (`SC-001`–`015`).
 | TMG identity/schema failure | `authenticate_identity`/`validate_schema` failure | `QUARANTINED` | Re-authenticate; re-validate schema; no fallback execution |
 | HAG unavailable | Approval mechanism unreachable | Block gated action | Retry; escalate to alternate approver per policy |
 | CIS unavailable | `screen()` timeout/error | `REJECT`/`QUARANTINE` | Retry; proceed without optional content, reject request if content mandatory |
+| Identity unresolved or mismatched | Trusted identity resolution cannot resolve the pair, or the claimed pair differs | Reject before content processing | Caller re-submits with a valid authenticated identity; no fallback |
+| Tenant-scope violation in a context operation | An input item, collection or generated item has a missing or different pair | Reject; no partial result; no `RESTORE_ORIGINAL` | None for the violating context; review via the platform security audit capability |
+| Security audit record cannot be written | Platform security audit capability unavailable | The rejection stands; it is never converted into an admission | Retry; operational telemetry carries no tenant content |
 | Stale security state at resume | Version mismatch detected (Algorithm H) | Revalidate before honoring prior decision | Re-run applicable Algorithm A–G subset |
 | Policy change mid-flight | Policy-version mismatch | Re-evaluate against new policy version | Apply new policy; do not grandfather the in-flight decision |
 | Authorization revocation mid-flight | Revocation event | Invalidate dependent cached/approved decisions | Re-authorize before continuing |
@@ -603,11 +616,13 @@ See §28 (`SC-001`–`015`).
 
 | Artifact | Isolation requirement |
 |---|---|
-| Context/retrieval results | `tenant_id`-scoped lookup, never cross-tenant blending |
+| Context/retrieval results | `tenant_id`-scoped lookup, never cross-tenant blending; per-item `(tenant_id, organization_id)` verification against the resolved scope at every context-operation boundary (`interfaces.md` §27.3; mechanism `PROPOSED`) |
 | Cache (all 7 types) | `tenant_id` first namespace component (root `CLAUDE.md` rule 4) |
 | Agent/session memory | Never retrieved cross-tenant |
 | Tool/provider credentials | Isolated per tenant where supported |
 | Checkpoints | Scoped per tenant/execution |
+| Execution-managed containers | Tenant by cross-check only; organization association is nonconformant until a valid binding is defined (`SOURCE-GAP-EXECPLAN-50`) |
+| Unresolved-identity security events | Never written to any tenant stream; platform security audit capability only (`interfaces.md` §27.4) |
 | Logs/metrics/audit | Segmented by `tenant_id`; no cross-tenant aggregation |
 | Evidence (quality/security) | Never reused across tenants without explicit, policy-permitted sharing (not asserted to exist by default) |
 
@@ -706,6 +721,7 @@ Because this document is Level 0 — RESEARCH/PRE-IMPLEMENTATION, validation her
 | `SOURCE-GAP-SECURITY-02` | TMG's `revalidation_interval_s` (staleness check) has no source-specified default value; no workload-derived number is proposed here since none could be validated locally (§13.3). | §13.3 | Non-blocking — the field remains policy-configurable with no universal default |
 | `SOURCE-GAP-SECURITY-03` | No source specifies an exhaustive rule for which content-rewriting transformations require CIS re-screening beyond the truncation/pruning-vs-compression/summarization distinction in §12.5; ambiguous cases (e.g., aggressive reordering) are handled by defaulting to re-screening, but this default itself is `PROPOSED METHODOLOGY`, not source-derived. | §12.5 | Non-blocking |
 | `SOURCE-GAP-SECURITY-04` (inherited) | `SOURCE-GAP-ARCH-01` (no specific regulatory regime asserted) is inherited, not re-opened — this document's data-classification treatment (§8, Matrix 4) deliberately does not assert GDPR/HIPAA/PCI-DSS applicability, consistent with the upstream gap's disposition. | §8, Matrix 4 | Non-blocking, inherited |
+| `SOURCE-GAP-SECURITY-05` | The tenant-scope mechanisms added 2026-10-26 (§16 context identity, Algorithm A comparison, `SC-016`–`SC-018`, Matrix 5/7) are `PROPOSED METHODOLOGY`: no owner, runtime design or implementation exists for trusted identity resolution, per-item verification or the platform security audit capability (`SOURCE-GAP-EXECPLAN-46`, `-47`, `-49`, `-53`). | §16, §28, §29, Matrices 5 and 7 | Non-blocking for this document's readiness; blocking for any claim that tenant isolation of context is enforced |
 
 ### Source Contradictions (`CONTRA-SECURITY-NN`)
 

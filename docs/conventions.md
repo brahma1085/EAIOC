@@ -2,17 +2,18 @@
 ## Enterprise Agent & LLM Inference Optimization Control Plane
 
 **Document ID:** EAIOC-CONV-001  
-**Revision:** 1.1.0 — Hardening Conventions Propagated (2026-09-15 amendment)  
+**Revision:** 1.2.0 — Tenant Scope Conventions (2026-10-26 amendment)  
 **Status:** Authoritative — PRE-IMPLEMENTATION (foundational documents remain PRE-APPROVAL; see below)  
 **Authoritative Sources (in order of authority):**
 - `Ent_Agent_LLM_Inference_Opt_Control_Plane_problemstatement.txt` (as hardened 2026-09-15, PS §52; reconciled 2026-09-16, PS §51.13) — highest authority
 - `Ent_Agent_LLM_Inference_Opt_Control_Plane_Engineering_Spec.md` (EAIOC-SPEC-001 Rev 1.4)
-- `architecture.md` (EAIOC-ARCH-001 Rev 1.3)
-- `interfaces.md` (EAIOC-INTF-001 v1.2.0)
+- `architecture.md` (EAIOC-ARCH-001 Rev 1.4)
+- `interfaces.md` (EAIOC-INTF-001 v1.4.0)
 
 **Amendment history:**
 - 1.0.0 (2026-09-08 baseline, extended 2026-09-10) — Baseline conventions across §1–27, including the Dynamic Execution package structure (`execution/`: ESM, CVM, WVM, CPM, RE, CIG, CEC, PRV, DPE, CAR, SRP, SPM, RCO — ARCH §46; INTF §42).
 - 1.1.0 (2026-09-16) — Hardening conventions propagated for ARCH §47 / INTF §43 / PS §52 (H01–H20): new `governance/` package (SGE, DGE, TMG, HAG, CIS), `execution/cross_execution/` (XEC), `intelligence/self_protection/` (SPC), `intelligence/verifier_calibration/` (VCL), `providers/feasibility_tier/` (FTR); operating-mode, decision-ownership, net-economics, spend-governance, data-governance, tool/MCP-trust, human-approval, content-integrity, memory-authority, and cross-execution-concurrency conventions added to the relevant topical sections (§7, §12, §13, §16, §22, §23, §24, §27). Corrected: the Engineering Specification (EAIOC-SPEC-001) was previously absent from the Authoritative Sources list and the Problem Statement was mislabeled with the Engineering Specification's document ID; both are corrected above.
+- 1.2.0 (2026-10-26) — Tenant-scope conventions for `SOURCE-GAP-EXECPLAN-45`, human-authorized (decisions G1–G9, `docs/execution-plan.md` v1.1.19 §19.2.9), propagating ARCH §49 / INTF §27.3–27.4: §4.4 propagation rows; §5.1 context-operation extension; new §13.11; §16.2 rows for pre-pipeline identity resolution and tenant-scope verification; §17.4 unattributed-event rule. **T0 documentary correction:** the earlier descriptions of `T0.x` as "Request Normalization & Gateway" / "Normalization" (§2.1, §3.1, §16.2, §19 latency budget) conflicted with `architecture.md` §10, where T0.1–T0.3 are the Model Router, Task/Complexity Analyzer and Reasoning Budget Controller and request normalization is T1.1 Sanitizer; `architecture.md` is authoritative (documented precedence) and the labels were corrected. No component, directory name or implementation path was renamed or changed (`CONTRA-EXECPLAN-03`). Other `T<n>.<N>` example identifiers in §3.1 that also differ from `architecture.md` are not corrected here (`SOURCE-GAP-EXECPLAN-52`). Nothing described is implemented.
 
 > [!IMPORTANT]
 > This document defines the engineering conventions that ALL future implementation must follow.
@@ -165,7 +166,7 @@ control_plane/
 │   └── verifier_calibration/ # VCL — Verifier Calibration Layer (ARCH §47.4.3; INTF-071)
 │
 ├── pipeline/                # T0.x → T3.x stages (ARCH §11–13)
-│   ├── t0_normalization/    # T0.x: Request Normalization & Gateway
+│   ├── t0_normalization/    # T0.x: pre-context request-level stages (ARCH §10.1–10.3); directory name retained as a documentary label only — see §13.11
 │   ├── t1_context/          # T1.x: Context Operations
 │   │   ├── sanitizer/
 │   │   ├── pruner/
@@ -286,7 +287,7 @@ Every component has a canonical ID that appears in logs, spans, metrics, and err
 
 | Component | ID Pattern | Example |
 |---|---|---|
-| T0 — Request Normalization | `T0.{N}-{NAME}` | `T0.1-NORMALIZER` |
+| T0 — Pre-context request-level stages (ARCH §10.1–10.3) | `T0.{N}-{NAME}` | `T0.2-TASK-ANALYZER` |
 | T1 — Context Ops | `T1.{N}-{NAME}` | `T1.3-CONTEXT-PRUNER` |
 | T2 — Cache | `T2.{N}-{NAME}` | `T2.1-EXACT-CACHE` |
 | T3 — Inference | `T3.{N}-{NAME}` | `T3.1-MODEL-ROUTER` |
@@ -395,6 +396,8 @@ Every schema that crosses a component boundary must carry `schema_version` in `M
 |---|---|
 | `request_id` | Propagated from incoming request to every downstream response, span, log entry, audit record, and cost ledger entry without modification |
 | `tenant_id` | Propagated from incoming request to every data access, cache operation, memory operation, cost record, and audit record |
+| `organization_id` | Travels with `tenant_id` as one atomic pair; compared by exact, case-sensitive equality; never inferred from `tenant_id` (INTF §27.3 TS-2) |
+| resolved scope (`TenantIsolationContext`, INTF §21.3) | Produced once per request by Trusted Identity and Tenant Scope Resolution (ARCH §49.2) from the authenticated identity; passed explicitly as `scope` to every context operation (INTF §27.3 TS-3); never derived from item content, metadata or a caller-supplied field. An execution handle's `tenant_id` is a tenant-only cross-check, never proof of the pair |
 | `schema_version` | The producing component sets this; the consuming component must validate it before processing |
 | `correlation_id` | Propagated to all outbound calls (provider APIs, tool calls, sub-agents) |
 
@@ -442,6 +445,8 @@ request_id:     (unchanged from request)
 schema_version: (producing component's version)
 timestamp:      ISO8601 string (processing completion time)
 ```
+
+**Context-operation extension (2026-10-26, INTF §27.3).** Request schemas of context operations additionally carry `organization_id`, and their result schemas echo `request_id`, `tenant_id` and `organization_id`. **Deferred, not claimed:** `schema_version`, `timestamp` and the tracing fields (INTF §1.10) remain absent from those schemas (`SOURCE-GAP-EXECPLAN-51`). Partial identity conformance is not full schema conformance.
 
 ### 5.2 Token Count Types
 
@@ -1018,6 +1023,27 @@ The designated-action list requiring human approval is a policy decision, config
 
 ---
 
+### 13.11 Tenant Scope Verification, Item Identity and Isolation Failures (2026-10-26)
+
+*Traceability: ARCH §49; INTF §27.3, §27.4; OBJ-014, SEC-003, NFR-004, AC-014; EC-001, EC-028, EC-214–EC-222; `SOURCE-GAP-EXECPLAN-45`.*
+
+These conventions state what an implementation must satisfy. None is implemented yet, and no owner is assigned to any role (`SOURCE-GAP-EXECPLAN-46` to `-53`).
+
+**Roles, kept distinct:** (1) authentication and resolution of the trusted `(tenant_id, organization_id)` pair, a pre-pipeline responsibility that is not a `T0.x` stage and may not be shed; (2) propagation of the resolved scope; (3) verification of scope at context-operation boundaries; (4) validation of tenant ownership of individual items, collections and persisted context; (5) auditing and reporting of isolation violations.
+
+**Rules**
+- A request's claimed pair is compared with the resolved pair before any stage processes content; missing, unresolvable or mismatched identity is rejected. Equality is exact and case-sensitive; nothing is trimmed, normalized, defaulted or inferred; the organization is never inferred from the tenant.
+- Every context operation receives the resolved scope explicitly. An execution handle's `tenant_id` is only an additional tenant-only cross-check.
+- An item's pair is set once, at creation, from the resolved scope or the common verified pair of the item's inputs. It is never restamped, repaired, defaulted or overwritten to match the current request. Stored identity is verified before an item enters an operation, and generated output is verified before release or persistence.
+- A memory-derived item requires a source record that carries and verifies both identifiers. A legacy record without a verifiable organization identity never enters the Context Engine.
+- `item_id` is unique only within one resolved scope; operations addressed by `item_id` are scope-bound.
+
+**Security failure versus optimization failure.** An isolation violation fails closed. `RESTORE_ORIGINAL` and every optimization fallback never apply when the original context is unverified or mixed-tenant. The §16.2 fallback for an ordinary optimization failure applies only to a context that has already passed every applicable scope check.
+
+**Audit by identity state.** Unresolved identity: no tenant attribution, platform security audit capability only. Authenticated identity with a mismatched claim: the validated identity only; the claimed foreign tenant is never written to any audit stream. Validated identity with an offending item or collection: the validated scope, with permitted metadata, counts and opaque references only. A failure to record a mandatory security event never turns a rejection into an admission.
+
+**Anti-patterns:** restamping an existing item to match the request; treating a caller-supplied or item-carried tenant as identity; treating an execution handle's tenant as proof of the pair; using `RESTORE_ORIGINAL` for an isolation violation; writing an unresolved-identity event to any tenant's stream; recording a foreign tenant's identifier in another tenant's log or audit stream.
+
 ## 14. Token and Cost Accounting Conventions
 
 *Traceability: ARCH §27; INTF §28; PS §46*
@@ -1165,8 +1191,9 @@ Candidate verifiers: unit tests, schema validation, type checking, static analys
 
 | Stage | Mode |
 |---|---|
-| T0.x — Normalization (always required) | Fail-closed: REJECT |
-| T1.x — Context ops | Fail-open: RESTORE_ORIGINAL |
+| Request schema validation and Trusted Identity and Tenant Scope Resolution (pre-pipeline, ARCH §49.2; always required) | Fail-closed: REJECT before content processing; never sheddable |
+| Tenant scope verification (any context operation, INTF §27.3) | Fail-closed: REJECT. `RESTORE_ORIGINAL` never applies to an isolation violation (§13.11) |
+| T1.x — Context ops | Fail-open: RESTORE_ORIGINAL — for an ordinary optimization failure only, and only on a context that has already passed tenant-scope verification (§13.11) |
 | T2.x — Cache lookup | Fail-open: MISS, proceed |
 | T3.x — Model routing | Fail-open: use default model |
 | OI.x — Decision | Fail-open: PROCEED_WITHOUT_OPTIMIZATION |
@@ -1235,7 +1262,7 @@ Every log entry must carry: `timestamp`, `level`, `request_id`, `correlation_id`
 
 ### 17.4 Event Bus Requirements (INTF §23.3)
 
-AUDIT and POLICY_VIOLATION events must be durably written. Audit events must be replayable. Events must not be delivered across `tenant_id` boundaries. Event payloads must not contain raw PII.
+AUDIT and POLICY_VIOLATION events must be durably written. Audit events must be replayable. Events must not be delivered across `tenant_id` boundaries. Event payloads must not contain raw PII. A security event whose identity cannot be validated is not delivered on any tenant event stream or written to any tenant's audit stream; it goes only to the platform security audit capability (INTF §27.4).
 
 ---
 
@@ -1631,7 +1658,7 @@ Every implementation artifact must be traceable to at least one authoritative re
 
 | Stage Class | Max Overhead Latency | Max Overhead Tokens |
 |---|---|---|
-| T0.x — Normalization | < 10 ms | 0 |
+| Request schema validation and identity/scope resolution (pre-pipeline; budget carried over unchanged from the former `T0.x — Normalization` label, not re-derived) | < 10 ms | 0 |
 | T1.x — Context Ops | < 50 ms | < 500 |
 | T2.x — Cache Lookup (exact) | < 20 ms | 0 |
 | T2.x — Semantic Cache | < 100 ms | 0 |

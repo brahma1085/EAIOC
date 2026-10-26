@@ -2,7 +2,9 @@
 ## Enterprise Agent & LLM Inference Optimization Control Plane
 
 **Document ID:** EAIOC-OPTCAT-001
-**Revision:** 1.0.0 (initial generation)
+**Revision:** 1.0.1 (tenant-scope alignment, 2026-10-26; initial generation 1.0.0)
+
+**Amendment (2026-10-26, 1.0.1):** the `TECH-004` Data Governance row and the batching Security row were aligned with the human-authorized tenant-scope correction for `SOURCE-GAP-EXECPLAN-45` (`architecture.md` §49, `interfaces.md` §27.3). The change adds enforcement wording only (per-item pair verification before comparison); no technique, ROI, applicability or ordering content changed, and the wording describes a `PROPOSED` mechanism that is not implemented.
 **Status:** PRE-IMPLEMENTATION — companion to `architecture.md` (EAIOC-ARCH-001 Rev 1.3), `interfaces.md` (EAIOC-INTF-001 v1.2.0), `conventions.md` (EAIOC-CONV-001 Rev 1.1.0), `edge-cases.md` (EAIOC-EDGE-001 v1.2.0), and `scenario-matrix.md`. This document does not modify any of those five files, the Problem Statement, or the Engineering Specification.
 
 **Authoritative Sources (in order of authority):**
@@ -221,7 +223,7 @@ Assigned in the exact order the 20 techniques appear in `architecture.md` §23. 
 | **State Dependencies** | Operating mode: `SYNC`. Increments `context_version` on every successful mutation (CVM, ARCH §46.2.2). |
 | **Invalidation / Revalidation** | A deduplication decision is version-stamped; if a subsequent stage (e.g., compression) fails after deduplication succeeds, the deduplication result is retained independently — stage outcomes are not all-or-nothing (`SCN-OPT-003`) |
 | **Security / Authorization / Policy Constraints** | Must not deduplicate away a security-classified instruction merely because a near-identical copy exists elsewhere (root `CLAUDE.md` rule 6) |
-| **Data Governance Constraints** | DGE classification precedes admission; deduplication across tenant boundaries is unconditionally prohibited (CONV §13.2) — a "duplicate" is only ever computed within one `tenant_id` |
+| **Data Governance Constraints** | DGE classification precedes admission; deduplication across tenant boundaries is unconditionally prohibited (CONV §13.2) — a "duplicate" is only ever computed within one `tenant_id`. Mechanism (`PROPOSED`, `interfaces.md` §27.3 TS-5; not implemented): every input item's `(tenant_id, organization_id)` pair is verified against the resolved scope before any comparison; items of different pairs are never compared, merged or deduplicated against each other, and a collection containing one such item is rejected as a whole; a canonical copy preserves the pair of the items it represents and is never restamped |
 | **Provider / Model / Tool Dependencies** | N/A — not applicable to this entry |
 | **Composition / Ordering / Conflicts** | Stage 11 of 24 (CONV §6.1), immediately after pruning; composes cleanly with TECH-003 (its predecessor) and TECH-007 (its successor, Context Compression) — `SCN-OPT-003` is the canonical example of this composition's partial-failure handling |
 | **Reversibility / Side Effects** | Reversible; the removed copy's `ReversibilityRecord` references the retained canonical copy (CL-004) |
@@ -667,7 +669,7 @@ Assigned in the exact order the 20 techniques appear in `architecture.md` §23. 
 | **Anti-Pattern Check** | Directly guards against classifying an interactive request as batch-eligible (EC-056; `SCN-NOPT-004`) |
 | **State Dependencies** | Operating mode: `ASYNC` for the batch execution itself; `SYNC` for the eligibility classification |
 | **Invalidation / Revalidation** | N/A — not applicable to this entry (eligibility is decided once per request, not revalidated mid-flight) |
-| **Security / Authorization / Policy Constraints** | Same tenant-isolation rules apply within a batch as within any single request — a batch must never mix `tenant_id` scopes in a way that blends cost/context |
+| **Security / Authorization / Policy Constraints** | Same tenant-isolation rules apply within a batch as within any single request — a batch must never mix `tenant_id` scopes in a way that blends cost/context. Mechanism (`PROPOSED`, `interfaces.md` §27.3; not implemented): each item and request in a batch is verified against the resolved scope, and a batch containing any item outside it is rejected as a whole |
 | **Data Governance Constraints** | N/A — not applicable to this entry beyond standard per-item classification |
 | **Provider / Model / Tool Dependencies** | Provider-specific batch API/pricing (`ModelProfile.batch_support`) |
 | **Composition / Ordering / Conflicts** | Measurement-separate from Layer 3's P5 index capabilities (this is Control-Plane-owned batching policy, not the provider's own continuous-batching infrastructure — H18, ARCH §47.9) |
