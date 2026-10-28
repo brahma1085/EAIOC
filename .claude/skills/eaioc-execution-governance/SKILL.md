@@ -564,7 +564,7 @@ the Verifier always runs at a Capability Gate; AUTHORITATIVE-DOC changes route A
 independent agents run in parallel with no shared conclusions; agent verdicts are evidence for the
 §18.12 AI Verification, never a substitute for it, never approval; a `BLOCKED`/`FAIL`/`SOURCE-CONFLICT`
 stops the unit. For a pre-commit review of a *documentation* correction, give the agents the exact change
-set, the operator's decisions and the checks to re-derive; re-run them after every fix round.
+set, the operator's decisions and the checks to re-derive; after a fix round the agent that raised a finding re-reviews in delta mode (`eaioc-agent-orchestration` §6a: at most two rounds, then human escalation), and the checks are re-run on the corrected state only as §6b requires (a correction that changes no build/test input needs no test re-run).
 
 **Escalation under an open path (§18.20.K.11).** This routing, and `governance-matrix.yaml`'s existing
 `consolidation`/`unit_verdict_mapping` rules mapping an `ESCALATED`/`PENDING` finding to
@@ -595,8 +595,10 @@ four verdicts above; the continuation footer only changes what happens *after* t
 vs. stop for approval), per §18.20.F/R. This skill adds only: every line carries an evidence label (§24);
 documentation-only units are verified by
 re-deriving counts, scope, historical integrity and cross-file consistency with commands, not by reading
-a summary. Tests: run `mvn clean test` from `control_plane/` when code is in scope and report the exact
-result line; never claim a pass without running it. AI PASS is never human approval.
+a summary. Tests: when code is in scope the main session runs `mvn clean test` from `control_plane/` once as the
+designated runner, records it as a TEST EVIDENCE block (`eaioc-agent-orchestration` §6b) and reports the
+exact result line; it re-runs only when §6b makes that evidence non-reusable for the current state
+(never merely because it recorded a valid failure). Never claim a pass without a run or a valid record. AI PASS is never human approval.
 
 **`UNKNOWN` versus `BLOCKED`.** `UNKNOWN` is an evidence-gathering state (required evidence not yet
 obtained); `BLOCKED` is one of the plan's own final verdicts. This skill does **not** state or imply

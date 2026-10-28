@@ -260,10 +260,20 @@ exact path the plan designates it for.
    No scope expansion, no future-unit work, no unrelated fixes (record unrelated issues separately;
    stop if one blocks this unit). Never create a `core/` type in a consumer unit (§18.13).
 4. **Tests:** `mvn clean test` from `control_plane/` (clean, to avoid stale IDE-compiled classes),
-   including the row's failure-path test. Report the exact result line.
+   including the row's failure-path test. Report the exact result line. You are the designated runner
+   (`eaioc-agent-orchestration` §6b): run once, record the TEST EVIDENCE block (state identity
+   before and after, real exit code, the tool's own summary), and use that single run for §18.12.1 E/F,
+   the report and the agents' inputs. That holds when you are the main session agent; run as a
+   delegated subagent, your record is delegated evidence that does not by itself satisfy E/F (§6b).
+   Do not run it again to consolidate or to write the report. A
+   valid failing result is recorded as FAILED and is not re-run on the same state; re-run only when §6b
+   makes the evidence non-reusable (a build/test input changed, or the execution was invalid or
+   inconclusive).
 5. **Final classification** from the actual diff; escalate (never de-escalate) per the skill; run the
-   required `eaioc-code-reviewer` / `eaioc-code-verifier` (in parallel, independent). Agent reports are
-   evidence only. Fix `FAIL` findings only inside the unit's authorized files and re-run; otherwise
+   required `eaioc-code-reviewer` / `eaioc-code-verifier` (in parallel, independent), giving each the
+   TEST EVIDENCE block. Agent reports are evidence only. Fix `FAIL` findings only inside the unit's
+   authorized files; re-run the checks on the corrected state where §6b requires, then the raising
+   agent re-reviews in delta mode (§6a: at most two rounds, then human escalation); otherwise
    BLOCKED.
 6. **Documentation-vs-implementation check:** compare docs, code, tests, config and interfaces;
    classify each finding `PASS`, `WARNING`, `SOURCE-GAP`, `CONTRADICTION`, `IMPLEMENTATION-GAP`,
@@ -408,7 +418,8 @@ After unit H's approval (or, under §18.20, unit H's `CONTINUING`/`CONTINUING (N
 within the still-open path), the Gate is the next checkpoint, run only on `Review CAPABILITY-GATE P0.<n>`
 (§18.10, §18.11.6): answer the §18.10 question set against the B–H evidence, run
 `eaioc-code-verifier` over the whole capability (always) and the Reviewer over capability-level-deferred
-changes (skill rules). `BLOCKED` → stop; the next capability may not start; if a path is open, it stops
+changes (skill rules). Run any full-suite or targeted check the Gate needs once yourself, on the Gate
+state, and record it (§6b); the agents consume it. `BLOCKED` → stop; the next capability may not start; if a path is open, it stops
 here too (§18.20.K.9) and path state (§3a) is preserved. `PASS` → request `Approve CAPABILITY-GATE
 P0.<n>`; where a §18.20 path ran through H, this request **is** that path's boundary approval and must
 enumerate every path-internal unit the path covers, naming each one's continuation state (§5a step 5,

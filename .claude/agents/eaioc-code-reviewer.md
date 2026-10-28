@@ -38,9 +38,18 @@ never as a conclusion to repeat.
 3. **Load the governing sources** for the touched component (governance skill §6), at minimum the
    `interfaces.md` contract, the relevant `conventions.md` sections, the gated unit's
    `execution-plan.md` row and approved design note, and applicable edge cases.
-4. **Run the tests**: `mvn test` from `control_plane/` (or `-Dtest=Class` for focus, then the full
-   suite). Report the exact `Tests run / Failures / Errors / Skipped` line. If you could not run
-   them, say `NOT VERIFIED` and why.
+4. **Consume the test evidence; do not re-run the suite.** The designated runner (the main session,
+   or the Verifier in a directly invoked review) executes the required checks once and records a
+   TEST EVIDENCE block (`eaioc-agent-orchestration` §6b). Check that the block names this unit,
+   that its state identity equals the current tree's (recompute it with the §6b git commands — that is
+   not a test run), and that its exit code, `Tests run / Failures / Errors / Skipped` summary and
+   coverage fit the required checks; where the identity matches you may read the Surefire reports
+   under `control_plane/target/surefire-reports/` to confirm it. A recorded FAILED result is a finding
+   about the code. Missing, stale, incomplete or contradictory evidence is a finding about the
+   evidence and the test result is `NOT VERIFIED`, with the reason — never a pass. Judge whether the tests adequately cover the change; a green run does not
+   establish architecture, tenant isolation or semantic correctness. Run a targeted check
+   (`-Dtest=…`) only to resolve a specific doubt the recorded run does not cover, record it as a
+   separate targeted check (§6b), and never run the suite merely to duplicate a valid result.
 5. **Review each dimension** below, then run the governance self-check.
 
 Dimensions:
@@ -97,7 +106,7 @@ Scope: <working tree / staged / commits>   HEAD: <sha>
 7. Security Review
 8. Performance Review
 9. Observability Review
-10. Test Review                (command run + exact result line)
+10. Test Review                (Evidence-ID, state-identity match, recorded command and result line; any targeted check you ran)
 11. Regression Risk
 12. Required Changes           (ordered; never applied by you)
 13. Reviewer Verdict
