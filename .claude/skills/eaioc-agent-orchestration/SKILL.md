@@ -64,9 +64,11 @@ Read the live plan, never a cached assumption:
 1. **Tier/phase.** Implementation priority tiers **P0–P5** are defined (`conventions.md` §25,
    `implementation-plan.md` §8–§13). **No P6 / "Phase 6" exists anywhere in the corpus** — if one is
    named, report it as undefined; do not invent it.
-2. **Unit.** Only units defined in `execution-plan.md` exist. Today that is P0 only
-   (`EXE-P0.<n>.<letter>`, `REM-P0.<n>.<letter>-NN`, 6 Capability Gates). P1+ are sequenced in
-   `implementation-plan.md` but explicitly not atomized (`execution-plan.md` §19 onward). A command
+2. **Unit.** Only units defined in `execution-plan.md` exist. Today that is P0
+   (`EXE-P0.<n>.<letter>`, `REM-P0.<n>.<letter>-NN`, 6 Capability Gates), plus exactly two P1 units,
+   `EXE-P1.1.A` and `EXE-P1.1.B`, defined by `docs/execution-plan.md` §19.2 and executed strict
+   per-unit with no Gate (§19.2.4). All other P1+ units are not atomized. The P0 orchestrator and
+   `eaioc-execution-governance` are not extended to P1 (D2). A command
    naming a unit the plan does not define is not executable — ask for the canonical ID (§18.11.9).
 3. **Capability + sub-phase.** From the unit ID and its §18.4–§18.9 row (or §18.14 remediation table):
    capability, lifecycle sub-phase (A–H per `implementation-plan.md` §6), deliverable, files/modules,
@@ -238,7 +240,7 @@ trailers (§9), the Gate reviews, and `git log`.
 
 This section governs how many times, and in what form, a review that returned a required finding may
 be repeated automatically. It changes review-loop behavior only. It does not change what any agent
-reviews or verifies, which tests run, who approves, or §2's unit resolution (P0 only today); it grants
+reviews or verifies, which tests run, who approves, or §2's unit resolution (per §2 item 2 above); it grants
 no authority for any unit that §2 does not resolve.
 
 **Scope of the count.** One *review object* is one unit, one remediation unit, or one Capability Gate
