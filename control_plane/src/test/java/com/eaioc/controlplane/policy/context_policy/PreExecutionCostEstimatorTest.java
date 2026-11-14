@@ -438,6 +438,59 @@ class PreExecutionCostEstimatorTest {
         assertEquals(AssemblyPhase.POST_ASSEMBLY, e.estimate(PROVIDER, MODEL, post, 5, null, null).phase());
     }
 
+    // ------------------------------------------------------------------ cached-input rate never lowers the bound
+
+    private static PricingDefinition pricingWithCached(String cachedRate) {
+        return new PricingDefinition(PROVIDER, MODEL, "pv-1", "USD", "0.003", "0.015", cachedRate, null, false,
+            null, "test-config-v1");
+    }
+
+    @Test
+    void aCachedInputRateNeverLowersTheWorstCaseBound() {
+        var tokenizer = fixedTokenizer(1000, TokenBoundClass.CERTIFIED_UPPER_BOUND);
+        // the cached rate is ten times lower than the uncached input rate
+        CostEstimate withCached = estimate(estimator(pricingWithCached("0.0003"), tokenizer), 500, null, null);
+        CostEstimate without = estimate(estimator(plainPricing(), tokenizer), 500, null, null);
+
+        assertEquals(CostEstimate.Status.ESTABLISHED, withCached.status());
+        assertCost("0.003", withCached.inputCost());   // 1000 x 0.003/1k, not 1000 x 0.0003/1k
+        assertCost("0.0105", withCached.totalUsd());
+        assertEquals(0, without.totalUsd().compareTo(withCached.totalUsd()), "a supplied cached rate must not change the estimate");
+        assertEquals(0, without.inputCost().compareTo(withCached.inputCost()));
+        assertEquals(0, without.outputCost().compareTo(withCached.outputCost()));
+    }
+
+    @Test
+    void aCachedRateOfZeroOrAboveTheInputRateIsAlsoIgnoredByTheBound() {
+        var tokenizer = fixedTokenizer(1000, TokenBoundClass.CERTIFIED_UPPER_BOUND);
+        for (String cached : new String[] {"0", "0.003", "0.5"}) {
+            CostEstimate est = estimate(estimator(pricingWithCached(cached), tokenizer), 500, null, null);
+            assertCost("0.0105", est.totalUsd());
+        }
+    }
+
+    @Test
+    void theEstimatorHasNoCacheHitInputAndTheEstimateCarriesNoCachedFigure() {
+        // Pin the whole signature, so that adding any extra input (for example a cache-hit token count,
+        // whose type name would not mention "cache") fails here and forces a conscious decision.
+        java.lang.reflect.Method estimate = null;
+        for (java.lang.reflect.Method m : PreExecutionCostEstimator.class.getDeclaredMethods()) {
+            if (java.lang.reflect.Modifier.isPublic(m.getModifiers()) && m.getName().equals("estimate")) {
+                assertNull(estimate, "exactly one public estimate(...) overload is expected");
+                estimate = m;
+            }
+        }
+        org.junit.jupiter.api.Assertions.assertNotNull(estimate);
+        assertEquals(
+            List.of(String.class, String.class, ProviderBoundInput.class, Integer.class, Integer.class, Integer.class),
+            List.of(estimate.getParameterTypes()),
+            "estimate(provider, model, input, requestMaxOutput, policyMaxOutput, requestMaxReasoning) only");
+        for (java.lang.reflect.RecordComponent c : CostEstimate.class.getRecordComponents()) {
+            assertFalse(c.getName().toLowerCase().contains("cache"),
+                "the estimate must not carry a cached figure: " + c.getName());
+        }
+    }
+
     @Test
     void aPriceReturnedForAnotherModelOrProviderIsRejectedNotUsed() {
         for (String[] ids : new String[][] {{PROVIDER, "some-other-model"}, {"some-other-provider", MODEL}}) {

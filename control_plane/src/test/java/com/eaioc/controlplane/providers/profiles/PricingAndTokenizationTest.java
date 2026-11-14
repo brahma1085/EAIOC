@@ -283,6 +283,67 @@ class PricingAndTokenizationTest {
         }
     }
 
+    // ------------------------------------------------------------------ cached-input rate (optional)
+
+    private static PricingDefinition withCached(String cached) {
+        return new PricingDefinition("p", "m", "pv-9", "USD", "0.003", "0.015", cached, null, false, null, "cfg-C");
+    }
+
+    @Test
+    void aSuppliedCachedInputRateIsCarriedWithIdentityVersionCurrencyAndProvenance() {
+        PricingResolution r = resolve(withCached("0.0003"));
+
+        assertEquals(PricingResolution.Status.FOUND, r.status());
+        ModelPricing p = r.pricing();
+        assertEquals(0, new BigDecimal("0.0003").compareTo(p.cachedInputPricePer1k()));
+        assertEquals("p", p.providerId());
+        assertEquals("m", p.modelId());
+        assertEquals("pv-9", p.pricingVersion());
+        assertEquals("USD", p.currency());
+        assertEquals("cfg-C", p.provenance());
+        // the other rates are untouched by the new field
+        assertEquals(0, new BigDecimal("0.003").compareTo(p.inputPricePer1k()));
+        assertEquals(0, new BigDecimal("0.015").compareTo(p.outputPricePer1k()));
+        assertNull(p.reasoningPricePer1k());
+    }
+
+    @Test
+    void anOmittedCachedInputRateStaysAbsentAndIsNeverZero() {
+        ModelPricing viaNull = resolve(withCached(null)).pricing();
+        ModelPricing viaCompatibilityConstructor = resolve(def("0.003", "0.015", null, false)).pricing();
+
+        assertNull(viaNull.cachedInputPricePer1k());
+        assertNull(viaCompatibilityConstructor.cachedInputPricePer1k());
+    }
+
+    @Test
+    void aValidCachedInputRateIncludingAnExplicitZeroIsAccepted() {
+        for (String ok : new String[] {"0", "0.0003", "1e-3", "1E-24", "12345678901234567890.123456789"}) {
+            assertEquals(PricingResolution.Status.FOUND, resolve(withCached(ok)).status(), ok);
+        }
+    }
+
+    @Test
+    void anInvalidOrNegativeCachedInputRateMakesThePricingInvalidNotZero() {
+        for (String bad : new String[] {"-0.0003", "-1", "NaN", "Infinity", "-Infinity", "abc", "", "  "}) {
+            PricingResolution r = resolve(withCached(bad));
+            assertEquals(PricingResolution.Status.INVALID, r.status(), "'" + bad + "'");
+            assertNull(r.pricing(), "'" + bad + "'");
+        }
+    }
+
+    @Test
+    void theCachedInputRateIsBoundByTheSameMagnitudeAndPrecisionLimits() {
+        for (String bad : new String[] {"1E999999999", "1e-999999999", "1E100", "1e-25",
+                "123456789012345678901234567890", "1E2147483648"}) {
+            assertEquals(PricingResolution.Status.INVALID, resolve(withCached(bad)).status(), bad);
+        }
+        for (BigDecimal bad : List.of(new BigDecimal("1E999999999"), new BigDecimal("1E-999999999"), new BigDecimal("-0.1"))) {
+            assertThrows(IllegalArgumentException.class, () -> new ModelPricing(
+                "p", "m", "pv-1", "USD", BigDecimal.ONE, BigDecimal.ONE, bad, null, false, null, "cfg"));
+        }
+    }
+
     @Test
     void ordinaryExponentNotationWithinTheBoundsIsStillAccepted() {
         for (String ok : new String[] {"1e3", "1E-3", "1E-24", "0.003", "12345678901234567890.123456789", "0"}) {

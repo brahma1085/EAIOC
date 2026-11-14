@@ -51,11 +51,13 @@ public final class ConfiguredPricingSource implements PricingSource {
         try {
             BigDecimal input = parseRate(d.inputPricePer1k(), "inputPricePer1k");
             BigDecimal output = parseRate(d.outputPricePer1k(), "outputPricePer1k");
+            BigDecimal cachedInput = d.cachedInputPricePer1k() == null
+                ? null : parseRate(d.cachedInputPricePer1k(), "cachedInputPricePer1k");
             BigDecimal reasoning = d.reasoningPricePer1k() == null
                 ? null : parseRate(d.reasoningPricePer1k(), "reasoningPricePer1k");
             return PricingResolution.found(new ModelPricing(
                 d.providerId(), d.modelId(), d.pricingVersion(), d.currency(),
-                input, output, reasoning, d.supportsReasoningControls(),
+                input, output, cachedInput, reasoning, d.supportsReasoningControls(),
                 d.outputLimitTokens(), d.provenance()));
         } catch (IllegalArgumentException | NullPointerException invalid) {
             return PricingResolution.invalid(String.valueOf(invalid.getMessage()));

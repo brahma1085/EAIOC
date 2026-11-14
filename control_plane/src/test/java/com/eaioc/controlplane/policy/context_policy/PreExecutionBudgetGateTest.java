@@ -746,6 +746,20 @@ class PreExecutionBudgetGateTest {
     }
 
     @Test
+    void aCostCapBetweenTheCachedAndUncachedFiguresStillBlocksBecauseNoCacheHitIsAssumed() {
+        PricingDefinition withCached = new PricingDefinition(PROVIDER, MODEL, "pv-1", "USD", "0.003", "0.015",
+            "0.0003", null, false, null, "test-config-v1");
+        PreExecutionBudgetGate g = gate(pricingSource(withCached), fixedTokenizer(1000, TokenBoundClass.CERTIFIED_UPPER_BOUND));
+
+        // uncached worst case 0.0105; a (forbidden) cache-hit assumption would give 0.0078
+        PreExecutionBudgetDecision d = evaluate(g, request(budget(null, 500, 0.009, null)), policy(null, null, null));
+
+        assertEquals(PreExecutionBudgetDecision.Outcome.BLOCK, d.outcome());
+        assertTrue(hasBlock(d, "COST_CAP_EXCEEDED"));
+        assertEquals(0, new BigDecimal("0.0105").compareTo(d.estimate().totalUsd()));
+    }
+
+    @Test
     void anAllowWithoutAnEstablishedEstimateIsNeverReportedAsACompleteBound() {
         PreExecutionBudgetGate noPricing = gate(pricingSource(), fixedTokenizer(100, TokenBoundClass.CERTIFIED_UPPER_BOUND));
         ProviderBoundInput post = new ProviderBoundInput(AssemblyPhase.POST_ASSEMBLY, "", "", "hello", "ctx", List.of(), 0);

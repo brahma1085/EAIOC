@@ -12,6 +12,13 @@ import java.util.Objects;
  * <p>Rates are per 1,000 tokens in {@link #currency()}. Zero is a valid configured rate (an explicit
  * free tier), a missing or negative rate is not. The currency check is format only (three upper-case
  * letters), not an ISO 4217 membership check.
+ *
+ * <p>{@code cachedInputPricePer1k} is optional configuration ({@code interfaces.md} §8.1
+ * {@code cached_input_price_per_1k}). It is validated like every other rate (non-negative, bounded
+ * magnitude and precision) but <strong>the pre-execution worst-case bound never uses it</strong>: a
+ * cache hit is not guaranteed, so the bound always prices input at {@link #inputPricePer1k()}. It may
+ * lower an estimate only under a future contract that establishes the cache-hit quantity and pricing
+ * semantics from trusted evidence; no such contract exists in P0.
  */
 public record ModelPricing(
     String providerId,
@@ -20,11 +27,28 @@ public record ModelPricing(
     String currency,
     BigDecimal inputPricePer1k,
     BigDecimal outputPricePer1k,
+    BigDecimal cachedInputPricePer1k,     // nullable; never used for the worst-case bound
     BigDecimal reasoningPricePer1k,       // nullable
     boolean supportsReasoningControls,
     Long outputLimitTokens,               // nullable; at least 1 when present
     String provenance
 ) {
+
+    /** Pricing that supplies no cached-input rate. */
+    public ModelPricing(
+            String providerId,
+            String modelId,
+            String pricingVersion,
+            String currency,
+            BigDecimal inputPricePer1k,
+            BigDecimal outputPricePer1k,
+            BigDecimal reasoningPricePer1k,
+            boolean supportsReasoningControls,
+            Long outputLimitTokens,
+            String provenance) {
+        this(providerId, modelId, pricingVersion, currency, inputPricePer1k, outputPricePer1k, null,
+            reasoningPricePer1k, supportsReasoningControls, outputLimitTokens, provenance);
+    }
 
     public ModelPricing {
         requireText(providerId, "providerId");
@@ -37,6 +61,9 @@ public record ModelPricing(
         }
         requireRate(inputPricePer1k, "inputPricePer1k");
         requireRate(outputPricePer1k, "outputPricePer1k");
+        if (cachedInputPricePer1k != null) {
+            requireRate(cachedInputPricePer1k, "cachedInputPricePer1k");
+        }
         if (reasoningPricePer1k != null) {
             requireRate(reasoningPricePer1k, "reasoningPricePer1k");
         }

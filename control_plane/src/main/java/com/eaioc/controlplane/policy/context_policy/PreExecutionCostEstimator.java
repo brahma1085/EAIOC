@@ -181,6 +181,8 @@ public final class PreExecutionCostEstimator {
         BigDecimal total = null;
         BigDecimal totalUsd = null;
         if (complete) {
+            // Worst case: every input token at the uncached rate. A cache hit is not guaranteed, so
+            // pricing.cachedInputPricePer1k() is deliberately never used to lower this bound.
             inputCost = cost(inputTokens, pricing.inputPricePer1k());
             outputCost = cost(outputCap, pricing.outputPricePer1k());
             BigDecimal reasoningRate = pricing.reasoningPricePer1k();
