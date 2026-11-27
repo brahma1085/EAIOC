@@ -1,0 +1,104 @@
+package com.eaioc.controlplane.application;
+
+import com.eaioc.controlplane.accounting.measurement.ExecutionLedgerWriter;
+import com.eaioc.controlplane.accounting.measurement.ExecutionMeasurementStore;
+import com.eaioc.controlplane.accounting.producer.ExecutionEntryProducer;
+import com.eaioc.controlplane.output_controls.OutputController;
+import com.eaioc.controlplane.pipeline.t1_context.sanitizer.Sanitizer;
+import com.eaioc.controlplane.policy.context_policy.CostReconciler;
+import com.eaioc.controlplane.policy.context_policy.PreExecutionBudgetGate;
+import com.eaioc.controlplane.policy.context_policy.PreExecutionCostEstimator;
+import com.eaioc.controlplane.prompt_assembler.PromptAssembler;
+import com.eaioc.controlplane.providers.adapters.ExecutionPort;
+import com.eaioc.controlplane.providers.profiles.ConfiguredConversionSource;
+import com.eaioc.controlplane.providers.profiles.ConfiguredPricingSource;
+import com.eaioc.controlplane.providers.profiles.ConversionSource;
+import com.eaioc.controlplane.providers.profiles.PricingSource;
+import com.eaioc.controlplane.providers.profiles.TokenizerSource;
+import com.eaioc.controlplane.providers.profiles.TokenizerSources;
+import java.time.Clock;
+import java.util.List;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+/**
+ * Explicit production wiring of the approved P0 components ({@code REM-P0.6.C-01}, Q6). Registers
+ * the plain classes that carry no {@code @Component} as beans without modifying them. The six
+ * {@code @Component} classes are imported by {@link EaiocApplication}.
+ *
+ * <p><b>Production defaults are honest, not convenient (Requests A and B stay OPEN).</b> No
+ * production property schema, currency basis, tokenizer or overhead figure is invented:
+ * <ul>
+ *   <li>pricing and conversion default to <em>empty</em> configured sources (missing price fails
+ *       closed);
+ *   <li>the tokenizer defaults to {@link TokenizerSources#none()} (every hard-constrained request
+ *       fails closed, Q5);
+ *   <li>there is no {@link AssemblyOverhead} (unestablished, the layer fails closed);
+ *   <li>there is no {@link ExecutionPort} (the application starts and refuses execution fail closed).
+ * </ul>
+ * Each is an override seam: a later configuration unit, or a labelled test configuration in
+ * {@code src/test}, supplies a bean of the corresponding type; nothing test-only exists in
+ * {@code src/main}.
+ */
+@Configuration(proxyBeanMethods = false)
+public class ControlPlaneConfiguration {
+
+    /** Stateless empty production default: no price is configured, so a missing price fails closed. */
+    private static final PricingSource EMPTY_PRICING = new ConfiguredPricingSource(List.of());
+
+    @Bean
+    Sanitizer sanitizer() {
+        return new Sanitizer();
+    }
+
+    @Bean
+    PromptAssembler promptAssembler() {
+        return new PromptAssembler();
+    }
+
+    @Bean
+    OutputController outputController() {
+        return new OutputController();
+    }
+
+    @Bean
+    CostReconciler costReconciler() {
+        return new CostReconciler();
+    }
+
+    @Bean
+    ExecutionEntryProducer executionEntryProducer(ExecutionLedgerWriter writer, ExecutionMeasurementStore store) {
+        return new ExecutionEntryProducer(writer, store);
+    }
+
+    @Bean
+    PreExecutionBudgetGate preExecutionBudgetGate(
+            ObjectProvider<PricingSource> pricing,
+            ObjectProvider<ConversionSource> conversion,
+            ObjectProvider<TokenizerSource> tokenizer,
+            ObjectProvider<Clock> clock) {
+        PreExecutionCostEstimator estimator = new PreExecutionCostEstimator(
+            pricing.getIfAvailable(() -> EMPTY_PRICING),
+            conversion.getIfAvailable(() -> new ConfiguredConversionSource(List.of())),
+            tokenizer.getIfAvailable(TokenizerSources::none));
+        return new PreExecutionBudgetGate(estimator, clock.getIfAvailable(Clock::systemUTC));
+    }
+
+    @Bean
+    CentralExecutionLayer centralExecutionLayer(
+            Sanitizer sanitizer,
+            PreExecutionBudgetGate gate,
+            PromptAssembler assembler,
+            OutputController outputController,
+            ExecutionEntryProducer producer,
+            ExecutionLedgerWriter ledgerWriter,
+            CostReconciler reconciler,
+            ObjectProvider<PricingSource> pricing,
+            ObjectProvider<Clock> clock,
+            ObjectProvider<AssemblyOverhead> overhead,
+            ObjectProvider<ExecutionPort> port) {
+        return new CentralExecutionLayer(sanitizer, gate, assembler, outputController, producer, ledgerWriter,
+            reconciler, pricing.getIfAvailable(() -> EMPTY_PRICING), clock.getIfAvailable(Clock::systemUTC), overhead.getIfAvailable(), port.getIfAvailable());
+    }
+}
