@@ -11,6 +11,7 @@ import com.eaioc.controlplane.providers.profiles.PricingSource;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
@@ -46,7 +47,9 @@ class RealProviderDemo {
 
         AnnotationConfigApplicationContext ctx = new AnnotationConfigApplicationContext();
         ctx.register(EaiocApplication.class);
-        ctx.registerBean("demoPort", ExecutionPort.class, () -> AnthropicMessagesExecutionPort.withJdkTransport(config));
+        AtomicReference<AnthropicMessagesExecutionPort.Observation> observed = new AtomicReference<>();
+        ctx.registerBean("demoPort", ExecutionPort.class,
+            () -> AnthropicMessagesExecutionPort.withJdkTransport(config, observed::set));
         ctx.registerBean("demoOverhead", AssemblyOverhead.class, () -> new AssemblyOverhead(overhead));
         ctx.registerBean("demoPricing", PricingSource.class, () -> pricing);
         ctx.refresh();
@@ -55,31 +58,18 @@ class RealProviderDemo {
             ExecutionCommand command = new ExecutionCommand(request, AnthropicMessagesExecutionPort.PROVIDER_ID, model,
                 30_000, ExecutionTestSupport.policy("demo-tenant"), new OutputSchema(List.of()), null);
             ExecutionOutcome o = ctx.getBean(CentralExecutionLayer.class).execute(command);
-            print(o, model);
+            print(o, observed.get(), model, config.apiVersion());
         }
     }
 
-    private static void print(ExecutionOutcome o, String model) {
+    /** Labelled evidence lines (see {@link DemoEvidenceReport}); a placeholder is never printed as a measurement. */
+    private static void print(ExecutionOutcome o, AnthropicMessagesExecutionPort.Observation obs, String model, String apiVersion) {
         System.out.println("=== EAIOC real-provider demo ===");
-        System.out.println("provider/model : " + AnthropicMessagesExecutionPort.PROVIDER_ID + " / " + model);
-        System.out.println("status         : " + o.status() + " reasons=" + o.reasonCodes());
-        System.out.println("provider called: " + o.providerInvoked());
+        DemoEvidenceReport.render(o, obs, AnthropicMessagesExecutionPort.PROVIDER_ID, model, apiVersion)
+            .forEach(System.out::println);
         if (o.output() != null) {
-            System.out.println("response       : " + o.output().content());
+            System.out.println("response (operator console only)    : " + o.output().content());
         }
-        if (o.producedEntry() != null) {
-            var e = o.producedEntry().entry();
-            var prov = o.producedEntry().fieldProvenance();
-            System.out.println("usage (provider-reported): input=" + e.actualInputTokens() + " output=" + e.actualOutputTokens());
-            boolean derived = prov.get("retained.actual_cost") == com.eaioc.controlplane.accounting.measurement.Measurement.Provenance.DERIVED;
-            System.out.println("cost           : " + (derived ? e.actualCost() + " " + e.currency() + " (DERIVED from provider usage x operator-configured pricing "
-                + e.pricingVersion() + ")" : "NOT MEASURED (no usable pricing or incomplete usage)"));
-            System.out.println("ledger entry   : request=" + e.requestId() + " verified=" + e.verified()
-                + "  (verified=false: P0 cannot measure all 58 canonical members; usage/cost above are unverified evidence)");
-            System.out.println("unmeasured members: " + o.producedEntry().unmeasuredMembers().size());
-        }
-        System.out.println("warnings       : " + o.warnings().size());
-        System.out.println("reconciliation : " + (o.reconciliation() == null ? "none" : o.reconciliation().status()));
     }
 
     private static PricingSource pricingFrom(Map<String, String> env, String model) {

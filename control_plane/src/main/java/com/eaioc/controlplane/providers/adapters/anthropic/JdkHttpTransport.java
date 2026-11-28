@@ -77,7 +77,8 @@ public final class JdkHttpTransport implements HttpTransport {
                 if (bytes.length > maxBodyBytes) {
                     throw new CompletionException(new ResponseTooLargeException());
                 }
-                return new Response(response.statusCode(), new String(bytes, StandardCharsets.UTF_8));
+                return new Response(response.statusCode(), new String(bytes, StandardCharsets.UTF_8),
+                    response.headers().firstValue("request-id").orElse(null));
             } catch (IOException e) {
                 throw new CompletionException(e);
             }

@@ -13,8 +13,18 @@ public interface HttpTransport {
 
     Response post(URI uri, Map<String, String> headers, String body, int timeoutMs) throws IOException;
 
-    /** Status and raw body. The body may contain provider content and is never logged. */
-    record Response(int status, String body) {
+    /**
+     * Status, raw body and the provider's own request identifier (the {@code request-id} response header),
+     * or {@code null} when the header was absent. The body may contain provider content and is never logged;
+     * the identifier is an opaque diagnostic id, not content or a credential, but it is still treated as
+     * untrusted text by the adapter before it is surfaced.
+     */
+    record Response(int status, String body, String providerRequestId) {
+        /** A response without a captured provider request id (the id is {@code null}, never invented). */
+        public Response(int status, String body) {
+            this(status, body, null);
+        }
+
         @Override
         public String toString() {
             return "Response[status=" + status + ", body=<redacted>]";

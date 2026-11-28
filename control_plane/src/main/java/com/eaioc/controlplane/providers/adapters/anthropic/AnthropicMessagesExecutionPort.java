@@ -12,6 +12,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.function.Consumer;
+import java.util.regex.Pattern;
 import tools.jackson.core.JacksonException;
 import tools.jackson.core.StreamReadFeature;
 import tools.jackson.databind.DeserializationFeature;
@@ -67,14 +69,71 @@ public final class AnthropicMessagesExecutionPort implements ExecutionPort {
         .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
         .build();
 
+    /** Provider-supplied text surfaced to an observer must be a short, plain identifier (never free text). */
+    private static final Pattern SAFE_TOKEN = Pattern.compile("[A-Za-z0-9._:\\-]{1,128}");
+
+    /**
+     * A content-free, per-attempt observation for diagnostics and evidence ({@code REM-P0.6.C-04C}). It exists
+     * so an operator can see what the exchange actually produced without any of it being invented: every
+     * member that the exchange did not yield is {@code null} (not captured), never a default.
+     *
+     * <p>Never carries the prompt, the response content, the credential or a raw body. {@code outcome} is one
+     * of {@code SUCCESS}, {@code TIMEOUT}, {@code CONNECTION_FAILED}, {@code RESPONSE_TOO_LARGE},
+     * {@code TRANSPORT_DEFECT}, {@code HTTP_ERROR}, {@code RESPONSE_INVALID}, {@code PROVIDER_ID_MISMATCH}.
+     * {@code httpStatus} is {@code null} when no HTTP response was obtained. {@code providerRequestId} and
+     * {@code providerStopReason} are the provider's own strings, surfaced only when they are short plain
+     * identifiers (otherwise {@code null}). {@code latencyMs} is the adapter-measured wall-clock time of the
+     * single attempt (end-to-end of the exchange, not time-to-first-token). The cache counts are the
+     * provider-reported usage members, {@code null} when absent.
+     */
+    public record Observation(
+        String outcome, Integer httpStatus, String providerRequestId, String providerStopReason,
+        Long latencyMs, Long cacheReadInputTokens, Long cacheCreationInputTokens) {
+    }
+
     private final AnthropicConfig config;
     private final HttpTransport transport;
     private final URI endpoint;
+    private final Consumer<Observation> observer;   // nullable: no observer
 
     public AnthropicMessagesExecutionPort(AnthropicConfig config, HttpTransport transport) {
+        this(config, transport, null);
+    }
+
+    /**
+     * @param observer optional; called exactly once per {@link #invoke} that reaches the provider-id check, the
+     *     transport or response parsing (success and every typed failure on those paths) with a content-free
+     *     {@link Observation}. <b>Not covered:</b> an unchecked failure while building the request body
+     *     (pre-existing, before the transport) and any non-typed unchecked failure from response parsing
+     *     propagate unobserved. An observer that throws never changes the attempt's behavior or outcome.
+     */
+    public AnthropicMessagesExecutionPort(AnthropicConfig config, HttpTransport transport, Consumer<Observation> observer) {
         this.config = Objects.requireNonNull(config, "config");
         this.transport = Objects.requireNonNull(transport, "transport");
         this.endpoint = config.baseUrl().resolve("/v1/messages");
+        this.observer = observer;
+    }
+
+    /** Production convenience with an observer. */
+    public static AnthropicMessagesExecutionPort withJdkTransport(AnthropicConfig config, Consumer<Observation> observer) {
+        return new AnthropicMessagesExecutionPort(config, new JdkHttpTransport(config.connectTimeoutMs()), observer);
+    }
+
+    private void observe(String outcome, Integer status, String requestId, String stopReason, Long latencyMs,
+            Long cacheRead, Long cacheCreation) {
+        if (observer == null) {
+            return;
+        }
+        try {
+            observer.accept(new Observation(outcome, status, safe(requestId), safe(stopReason), latencyMs,
+                cacheRead, cacheCreation));
+        } catch (RuntimeException ignored) {
+            // an observer must never change a billable attempt's behavior or outcome
+        }
+    }
+
+    private static String safe(String providerText) {
+        return providerText != null && SAFE_TOKEN.matcher(providerText).matches() ? providerText : null;
     }
 
     /** Production convenience: the JDK transport. */
@@ -88,6 +147,7 @@ public final class AnthropicMessagesExecutionPort implements ExecutionPort {
         if (!PROVIDER_ID.equals(request.providerId())) {
             // a mis-routed request must never be served and attributed to another provider
             log("PROVIDER_ID_MISMATCH", request, null, 0L);
+            observe("PROVIDER_ID_MISMATCH", null, null, null, null, null, null);
             throw new ExecutionProviderException(request.requestId(), request.tenantId());
         }
         String body = buildBody(request);
@@ -102,12 +162,15 @@ public final class AnthropicMessagesExecutionPort implements ExecutionPort {
             response = transport.post(endpoint, headers, body, request.timeoutMs());
         } catch (HttpTransport.TransportTimeoutException e) {
             log("PROVIDER_TIMEOUT", request, null, elapsedMs(start));
+            observe("TIMEOUT", null, null, null, elapsedMs(start), null, null);
             throw new ExecutionTimeoutException(request.requestId(), request.tenantId(), request.timeoutMs());
         } catch (HttpTransport.ResponseTooLargeException e) {
             log("PROVIDER_RESPONSE_TOO_LARGE", request, null, elapsedMs(start));
+            observe("RESPONSE_TOO_LARGE", null, null, null, elapsedMs(start), null, null);
             throw new ExecutionProviderException(request.requestId(), request.tenantId());
         } catch (IOException e) {
             log("PROVIDER_CONNECTION_FAILED", request, null, elapsedMs(start));
+            observe("CONNECTION_FAILED", null, null, null, elapsedMs(start), null, null);
             throw new ExecutionProviderException(request.requestId(), request.tenantId());
         } catch (RuntimeException e) {
             // An unchecked failure from a transport is not a network condition: it is a defect (or a hostile
@@ -117,19 +180,36 @@ public final class AnthropicMessagesExecutionPort implements ExecutionPort {
             log("PROVIDER_TRANSPORT_DEFECT", request, null, elapsedMs(start));
             LOG.error("event_type=PROVIDER_TRANSPORT_DEFECT component_id=PROVIDER-ADAPTER exception_class={} "
                 + "tenant_id={} request_id={}", e.getClass().getName(), request.tenantId(), request.requestId());
+            observe("TRANSPORT_DEFECT", null, null, null, elapsedMs(start), null, null);
             throw new ExecutionProviderException(request.requestId(), request.tenantId());
         }
         long latencyMs = elapsedMs(start);
 
         if (response == null || response.status() != 200 || response.body() == null) {
             log("PROVIDER_HTTP_ERROR", request, response == null ? null : response.status(), latencyMs);
+            observe("HTTP_ERROR", response == null ? null : response.status(),
+                response == null ? null : response.providerRequestId(), null, latencyMs, null, null);
             throw new ExecutionProviderException(request.requestId(), request.tenantId());
         }
+        ExecutionResult result;
         try {
-            return parse(request, response.body(), latencyMs);
+            result = parse(request, response.body(), latencyMs);
         } catch (ExecutionProviderException e) {
             log("PROVIDER_RESPONSE_INVALID", request, response.status(), latencyMs);
+            observe("RESPONSE_INVALID", response.status(), response.providerRequestId(), null, latencyMs, null, null);
             throw e;
+        }
+        observe("SUCCESS", response.status(), response.providerRequestId(), rawStopReason(response.body()), latencyMs,
+            result.cacheReadTokens(), result.cacheWriteTokens());
+        return result;
+    }
+
+    /** The provider's own {@code stop_reason} string from an already-validated body (null when absent). */
+    private static String rawStopReason(String body) {
+        try {
+            return stringOrNull(MAPPER.readTree(body).path("stop_reason"));
+        } catch (RuntimeException e) {
+            return null;
         }
     }
 
