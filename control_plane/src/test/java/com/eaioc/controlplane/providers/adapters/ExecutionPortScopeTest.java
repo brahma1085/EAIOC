@@ -36,6 +36,8 @@ class ExecutionPortScopeTest {
     private static final Path MAIN_ROOT = Path.of("src", "main", "java");
     private static final Path PACKAGE_DIR =
         MAIN_ROOT.resolve(Path.of("com", "eaioc", "controlplane", "providers", "adapters"));
+    /** The single package sanctioned (by explicit operator decision) to import the JDK HTTP client. */
+    private static final String SANCTIONED_ADAPTER_DIR = "/controlplane/providers/adapters/anthropic/";
     private static final Path CORE_DIR = MAIN_ROOT.resolve(Path.of("com", "eaioc", "controlplane", "core"));
 
     private static final Pattern IMPORT = Pattern.compile("^import\\s+(?:static\\s+)?([\\w.]+)", Pattern.MULTILINE);
@@ -239,7 +241,13 @@ class ExecutionPortScopeTest {
     void theWholeMainTreeImportsNoHttpClientOrProviderSdk_importOnlyCheck() throws IOException {
         try (Stream<Path> s = Files.walk(MAIN_ROOT)) {
             for (Path file : s.filter(p -> p.toString().endsWith(".java")).toList()) {
+                boolean inSanctionedAdapter = file.toString().replace('\\', '/').contains(SANCTIONED_ADAPTER_DIR);
                 for (String imported : imports(file)) {
+                    // Operator decision (real-provider MVP slice): exactly one adapter package may use the JDK
+                    // HTTP client. Every other ban (SDKs, other HTTP stacks, web starters) still applies to it.
+                    if (inSanctionedAdapter && imported.startsWith("java.net.http")) {
+                        continue;
+                    }
                     assertThat(BANNED_TREE_IMPORT_PREFIXES.stream().noneMatch(imported::startsWith))
                         .as("%s must not import %s", file, imported).isTrue();
                 }
