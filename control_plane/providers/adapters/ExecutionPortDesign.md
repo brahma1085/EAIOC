@@ -46,6 +46,7 @@ Test side (`src/test`, same package path): `ScriptedExecutionPort` (public, reus
 * **No logging in this package, and no content anywhere in a message or `toString`.** `ExecutionRequest.toString()` redacts the prompt and the hint values; `ExecutionResult.toString()` redacts the content. The Architect and Reviewer conditions are enforced by tests, including a scope test that bans loggers, Spring annotations and credential/endpoint vocabulary in the package. No credentials, no endpoint, no live call.
 * **Tenant first:** `tenantId` is required on every request and carried on every failure; the same `requestId` under two tenants stays two tenant-carrying requests (tested).
 * A provider attempt is not a logical request: one `invoke` is one attempt and performs no retry.
+* **Failure classification (operator-authorized U1, later than this unit's approval):** `ExecutionFailureException` carries a `Classification` — `DEFINITELY_NOT_EXECUTED` (the adapter holds evidence nothing was transmitted), `OUTCOME_UNCERTAIN` (may have executed; the conservative default for every unproven or unclassified failure) or `NON_RETRYABLE` (a definitive rejection; says nothing about execution or cost). It is evidence for the composing layer, **not a retry hint or policy**: nothing retries, and the earlier statement that no classification exists is superseded for this one purpose. The two-arg constructors keep the old behavior (`OUTCOME_UNCERTAIN`).
 
 ## 6. Relationship to the other P0 remediation units (nothing is touched)
 

@@ -27,7 +27,11 @@ import java.util.List;
 public final class ScriptedExecutionPort implements ExecutionPort {
 
     /** One scripted behavior of one call. */
-    public sealed interface Step permits Respond, FailProvider, FailTimeout {
+    public sealed interface Step permits Respond, FailProvider, FailTimeout, FailClassified {
+    }
+
+    /** Throw {@link ExecutionProviderException} carrying exactly this classification. */
+    public record FailClassified(ExecutionFailureException.Classification classification) implements Step {
     }
 
     /** Return a result built from exactly these scripted values. */
@@ -75,6 +79,10 @@ public final class ScriptedExecutionPort implements ExecutionPort {
         return new FailTimeout();
     }
 
+    public static FailClassified failClassified(ExecutionFailureException.Classification classification) {
+        return new FailClassified(classification);
+    }
+
     @Override
     public synchronized ExecutionResult invoke(ExecutionRequest request) {
         calls++;
@@ -89,6 +97,8 @@ public final class ScriptedExecutionPort implements ExecutionPort {
                 r.content(), r.finishReason(), r.usage(), r.latencyMs(),
                 r.timeToFirstTokenMs(), r.cacheReadTokens(), r.cacheWriteTokens());
             case FailProvider f -> throw new ExecutionProviderException(request.requestId(), request.tenantId());
+            case FailClassified c -> throw new ExecutionProviderException(
+                request.requestId(), request.tenantId(), c.classification());
             case FailTimeout t -> throw new ExecutionTimeoutException(
                 request.requestId(), request.tenantId(), request.timeoutMs());
         };

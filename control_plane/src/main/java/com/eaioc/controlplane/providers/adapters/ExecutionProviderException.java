@@ -13,8 +13,15 @@ public final class ExecutionProviderException extends ExecutionFailureException 
 
     private static final long serialVersionUID = 1L;
 
+    /** An unclassified provider failure: {@link Classification#OUTCOME_UNCERTAIN} (the conservative default). */
     public ExecutionProviderException(String requestId, String tenantId) {
+        this(requestId, tenantId, Classification.OUTCOME_UNCERTAIN);
+    }
+
+    /** A provider failure whose execution status the adapter can establish as {@code classification}. */
+    public ExecutionProviderException(String requestId, String tenantId, Classification classification) {
         super(requestId, tenantId,
-            "provider execution failed; no result obtained (request_id=" + requestId + ", tenant_id=" + tenantId + ")");
+            "provider execution failed; no result obtained (request_id=" + requestId + ", tenant_id=" + tenantId + ")",
+            classification);
     }
 }

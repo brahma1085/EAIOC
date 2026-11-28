@@ -75,10 +75,15 @@ import org.slf4j.LoggerFactory;
  *       never filtered or truncated, so security-classified instructions are never dropped (rule 6).
  *   <li>The flattening of the assembler's three regions into one prompt (newline-joined, empty
  *       regions skipped) is an interim, unit-local choice; the corpus has no rule for it.
- *   <li>A ledger entry is written for any execution that reached the provider, including a provider
- *       failure (unverified, no usage). Because Q9 allows one entry per (tenant, request) and rejects
- *       a duplicate, <b>a failed first execution permanently consumes its request id</b> (no retry or
- *       reset mechanism is built). A BLOCKed request writes no entry and is resubmittable.
+ *   <li>A ledger entry is written for any execution that <em>may have reached</em> the provider,
+ *       including a provider failure (unverified, usage NOT MEASURED, never zero). Because Q9 allows one
+ *       entry per (tenant, request) and rejects a duplicate, <b>an uncertain, non-retryable or completed
+ *       first execution consumes its request id</b>. <b>Exception (operator-authorized U1+U2):</b> a provider
+ *       failure the adapter classifies {@code DEFINITELY_NOT_EXECUTED} (evidence that nothing was
+ *       transmitted) writes no entry and no attempt, leaves the id unconsumed and is reported as
+ *       {@link ExecutionOutcome#resubmittable()}; nothing retries automatically. A failure the adapter
+ *       does not classify is {@code OUTCOME_UNCERTAIN}. A BLOCKed request writes no entry and is
+ *       resubmittable. Completed-duplicate behavior (reject) is unchanged.
  *   <li>The duplicate check is best-effort and not atomic (concurrent resubmission is the residual
  *       recorded under {@code REM-P0.1.B-03}).
  *   <li>No provider cache write is requested (the worst-case bound assumes none).
@@ -231,8 +236,19 @@ public final class CentralExecutionLayer {
                 : failure instanceof ExecutionProviderException ? "PROVIDER_ERROR"
                 : failure instanceof ExecutionFailureException ? "PROVIDER_FAILURE"
                 : "PROVIDER_PORT_FAILURE";
+            // What the adapter could establish about execution. Anything it did not classify (an untyped port
+            // failure included) is OUTCOME_UNCERTAIN: never assumed not-executed, never assumed zero cost.
+            ExecutionFailureException.Classification failureClass = failure instanceof ExecutionFailureException f
+                ? f.classification() : ExecutionFailureException.Classification.OUTCOME_UNCERTAIN;
+            if (failureClass == ExecutionFailureException.Classification.DEFINITELY_NOT_EXECUTED) {
+                // The provider provably did not execute: no usage or cost exists, so no ledger entry and no
+                // measurement attempt is recorded and the (tenant, request) id is NOT consumed. Observability is
+                // the central WARNING line (provider_failure_class) plus the adapter's own diagnostic.
+                return new ExecutionOutcome(ExecutionOutcome.Status.PROVIDER_FAILED, request.requestId(),
+                    request.tenantId(), List.of(reason), warnings, null, null, null, false, null, failureClass);
+            }
             return recordAndFinish(command, request, providerRequest, sanitized, null, null, post, warnings,
-                ExecutionOutcome.Status.PROVIDER_FAILED, reason, started);
+                ExecutionOutcome.Status.PROVIDER_FAILED, reason, started, failureClass);
         }
 
         // 9. output controls: validate against the schema, enforce the effective output limit.
@@ -253,7 +269,7 @@ public final class CentralExecutionLayer {
         ExecutionOutcome.Status status =
             validated != null ? ExecutionOutcome.Status.COMPLETED : ExecutionOutcome.Status.OUTPUT_REJECTED;
         return recordAndFinish(command, request, providerRequest, sanitized, result, validated, post, warnings,
-            status, outputReason, started);
+            status, outputReason, started, null);
     }
 
     // ------------------------------------------------------------------------------------------------
@@ -262,7 +278,8 @@ public final class CentralExecutionLayer {
             ExecutionCommand command, ControlPlaneRequest request, ExecutionRequest providerRequest,
             SanitizerOutput sanitized, ExecutionResult result, ValidatedOutput validated, PreExecutionBudgetDecision post,
             List<PreExecutionBudgetDecision.Finding> warnings,
-            ExecutionOutcome.Status status, String reason, Instant started) {
+            ExecutionOutcome.Status status, String reason, Instant started,
+            ExecutionFailureException.Classification failureClass) {
         List<String> reasons = reason == null ? List.of() : List.of(reason);
         ProducedEntry produced;
         try {
@@ -279,11 +296,12 @@ public final class CentralExecutionLayer {
         } catch (RuntimeException e) {
             // Accounting could not be recorded: never return a response that has no ledger evidence.
             return new ExecutionOutcome(ExecutionOutcome.Status.FAILED_CLOSED, request.requestId(),
-                request.tenantId(), List.of("ACCOUNTING_RECORD_FAILED"), warnings, null, null, null, true);
+                request.tenantId(), List.of("ACCOUNTING_RECORD_FAILED"), warnings, null, null, null, true,
+                null, failureClass);
         }
         CostReconciliation reconciliation = reconcile(request, post, produced);
         return new ExecutionOutcome(status, request.requestId(), request.tenantId(), reasons, warnings,
-            validated, produced, reconciliation, true, result == null ? null : result.finishReason());
+            validated, produced, reconciliation, true, result == null ? null : result.finishReason(), failureClass);
     }
 
     private PricingResolution resolvePricing(ExecutionCommand command) {
@@ -379,6 +397,9 @@ public final class CentralExecutionLayer {
         // truncation. Evidence only: it does not change status.
         fields.put("provider_finish_reason", o.providerFinishReason());
         fields.put("provider_output_truncated", o.providerOutputTruncated());
+        // What the adapter could establish about execution after a provider failure (null = no provider failure):
+        // DEFINITELY_NOT_EXECUTED (resubmittable), OUTCOME_UNCERTAIN (id consumed, usage unknown) or NON_RETRYABLE.
+        fields.put("provider_failure_class", o.providerFailureClassification());
         fields.put("ledger_entry_verified",
             o.producedEntry() == null ? null : o.producedEntry().entry().verified());
         String line = "event_type=CENTRAL_EXECUTION_COMPLETED component_id=CENTRAL-EXECUTION "

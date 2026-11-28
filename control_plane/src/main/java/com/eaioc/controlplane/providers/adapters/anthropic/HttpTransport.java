@@ -40,6 +40,21 @@ public interface HttpTransport {
         }
     }
 
+    /**
+     * The connection to the server was never established (a refused or unreachable connection, or a
+     * connect timeout), so no request was transmitted. Thrown only on documented JDK evidence of that
+     * ({@link java.net.ConnectException}, {@link java.net.http.HttpConnectTimeoutException}); every other
+     * failure stays a plain {@link IOException} (or {@link TransportTimeoutException}) and is treated as
+     * outcome-uncertain by the adapter. Content-free by construction.
+     */
+    final class ConnectionNotEstablishedException extends IOException {
+        private static final long serialVersionUID = 1L;
+
+        public ConnectionNotEstablishedException() {
+            super("connection not established");
+        }
+    }
+
     /** The request timeout elapsed. */
     final class TransportTimeoutException extends IOException {
         private static final long serialVersionUID = 1L;

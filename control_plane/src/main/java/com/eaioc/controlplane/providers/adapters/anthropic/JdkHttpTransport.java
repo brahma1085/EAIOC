@@ -2,8 +2,10 @@ package com.eaioc.controlplane.providers.adapters.anthropic;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.ConnectException;
 import java.net.URI;
 import java.net.http.HttpClient;
+import java.net.http.HttpConnectTimeoutException;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.net.http.HttpTimeoutException;
@@ -94,6 +96,17 @@ public final class JdkHttpTransport implements HttpTransport {
             throw new IOException("interrupted");
         } catch (ExecutionException e) {
             Throwable cause = e.getCause() instanceof CompletionException ce && ce.getCause() != null ? ce.getCause() : e.getCause();
+            // Connection never established => nothing was transmitted. Evidence: the JDK Javadoc defines
+            // java.net.ConnectException as an error "while attempting to connect a socket to a remote address and
+            // port" and java.net.http.HttpConnectTimeoutException as a connection "not successfully established
+            // within a specified time period". Tested on this JDK against a refused port, a connect timeout, and
+            // (negatively) a reused keep-alive connection dropped after the request was written, which is NOT
+            // reported this way (JdkHttpTransportEvidenceTest). A different JDK could behave differently; that
+            // residual is disclosed in RealProviderExecution.md. Checked before the generic timeout branch because
+            // HttpConnectTimeoutException is an HttpTimeoutException.
+            if (cause instanceof HttpConnectTimeoutException || cause instanceof ConnectException) {
+                throw new ConnectionNotEstablishedException();
+            }
             if (cause instanceof HttpTimeoutException) {
                 throw new TransportTimeoutException();
             }

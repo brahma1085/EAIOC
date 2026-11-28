@@ -4,6 +4,7 @@ import com.eaioc.controlplane.accounting.producer.ProducedEntry;
 import com.eaioc.controlplane.output_controls.ValidatedOutput;
 import com.eaioc.controlplane.policy.context_policy.CostReconciliation;
 import com.eaioc.controlplane.policy.context_policy.PreExecutionBudgetDecision;
+import com.eaioc.controlplane.providers.adapters.ExecutionFailureException;
 import com.eaioc.controlplane.providers.adapters.ExecutionResult;
 import java.util.List;
 import java.util.Objects;
@@ -31,7 +32,8 @@ public record ExecutionOutcome(
     ProducedEntry producedEntry,
     CostReconciliation reconciliation,
     boolean providerInvoked,
-    ExecutionResult.FinishReason providerFinishReason
+    ExecutionResult.FinishReason providerFinishReason,
+    ExecutionFailureException.Classification providerFailureClassification
 ) {
 
     /**
@@ -44,7 +46,36 @@ public record ExecutionOutcome(
             List<PreExecutionBudgetDecision.Finding> warnings, ValidatedOutput output,
             ProducedEntry producedEntry, CostReconciliation reconciliation, boolean providerInvoked) {
         this(status, requestId, tenantId, reasonCodes, warnings, output, producedEntry, reconciliation,
-            providerInvoked, null);
+            providerInvoked, null, null);
+    }
+
+    /** Compatibility constructor: no provider failure classification ({@code null}: not a classified provider failure). */
+    public ExecutionOutcome(
+            Status status, String requestId, String tenantId, List<String> reasonCodes,
+            List<PreExecutionBudgetDecision.Finding> warnings, ValidatedOutput output,
+            ProducedEntry producedEntry, CostReconciliation reconciliation, boolean providerInvoked,
+            ExecutionResult.FinishReason providerFinishReason) {
+        this(status, requestId, tenantId, reasonCodes, warnings, output, producedEntry, reconciliation,
+            providerInvoked, providerFinishReason, null);
+    }
+
+    /**
+     * {@code true} only when a provider failure was classified {@code DEFINITELY_NOT_EXECUTED}: the
+     * provider provably did not execute, no ledger entry was written, and the same
+     * {@code (tenant_id, request_id)} may be resubmitted. This is information for the caller, never an
+     * automatic retry: nothing here retries.
+     */
+    public boolean resubmittable() {
+        return providerFailureClassification == ExecutionFailureException.Classification.DEFINITELY_NOT_EXECUTED;
+    }
+
+    /**
+     * {@code true} when the provider may have executed but the outcome cannot be established. The request
+     * id stays consumed (an unverified entry with no usage was recorded) so it is never blindly replayed;
+     * usage and cost are unknown, never zero. A caller must verify out of band before any new execution.
+     */
+    public boolean outcomeUncertain() {
+        return providerFailureClassification == ExecutionFailureException.Classification.OUTCOME_UNCERTAIN;
     }
 
     /**
@@ -67,7 +98,11 @@ public record ExecutionOutcome(
         REJECTED_DUPLICATE,
         /** No execution port is configured; refused fail closed. */
         NO_PROVIDER,
-        /** The provider failed or timed out; an unverified entry was recorded. */
+        /**
+         * The provider failed or timed out. Read {@code providerFailureClassification}: for
+         * {@code DEFINITELY_NOT_EXECUTED} no entry was written and the id is resubmittable; otherwise an
+         * unverified entry was recorded and the id is consumed.
+         */
         PROVIDER_FAILED,
         /** The provider output was refused by output controls; incurred cost was still recorded. */
         OUTPUT_REJECTED,

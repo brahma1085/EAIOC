@@ -1,5 +1,6 @@
 package com.eaioc.controlplane.providers.adapters.anthropic;
 
+import com.eaioc.controlplane.providers.adapters.ExecutionFailureException;
 import com.eaioc.controlplane.providers.adapters.ExecutionPort;
 import com.eaioc.controlplane.providers.adapters.ExecutionProviderException;
 import com.eaioc.controlplane.providers.adapters.ExecutionRequest;
@@ -165,7 +166,9 @@ public final class AnthropicMessagesExecutionPort implements ExecutionPort {
             // a mis-routed request must never be served and attributed to another provider
             log("PROVIDER_ID_MISMATCH", request, null, 0L);
             observe("PROVIDER_ID_MISMATCH", null, null, null, null, null, null);
-            throw new ExecutionProviderException(request.requestId(), request.tenantId());
+            // refused locally before anything was built or transmitted: provably not executed
+            throw new ExecutionProviderException(request.requestId(), request.tenantId(),
+                ExecutionFailureException.Classification.DEFINITELY_NOT_EXECUTED);
         }
         String body = buildBody(request);
         Map<String, String> headers = new LinkedHashMap<>();
@@ -177,6 +180,12 @@ public final class AnthropicMessagesExecutionPort implements ExecutionPort {
         HttpTransport.Response response;
         try {
             response = transport.post(endpoint, headers, body, request.timeoutMs());
+        } catch (HttpTransport.ConnectionNotEstablishedException e) {
+            // the connection was never established, so no request was transmitted (documented JDK semantics)
+            log("PROVIDER_CONNECTION_NOT_ESTABLISHED", request, null, elapsedMs(start));
+            observe("CONNECTION_NOT_ESTABLISHED", null, null, null, elapsedMs(start), null, null);
+            throw new ExecutionProviderException(request.requestId(), request.tenantId(),
+                ExecutionFailureException.Classification.DEFINITELY_NOT_EXECUTED);
         } catch (HttpTransport.TransportTimeoutException e) {
             log("PROVIDER_TIMEOUT", request, null, elapsedMs(start));
             observe("TIMEOUT", null, null, null, elapsedMs(start), null, null);
@@ -206,7 +215,8 @@ public final class AnthropicMessagesExecutionPort implements ExecutionPort {
             log("PROVIDER_HTTP_ERROR", request, response == null ? null : response.status(), latencyMs);
             observe("HTTP_ERROR", response == null ? null : response.status(),
                 response == null ? null : response.providerRequestId(), null, latencyMs, null, null);
-            throw new ExecutionProviderException(request.requestId(), request.tenantId());
+            throw new ExecutionProviderException(request.requestId(), request.tenantId(),
+                httpFailureClassification(response == null ? null : response.status()));
         }
         ExecutionResult result;
         try {
@@ -219,6 +229,22 @@ public final class AnthropicMessagesExecutionPort implements ExecutionPort {
         observe("SUCCESS", response.status(), response.providerRequestId(), rawStopReason(response.body()), latencyMs,
             result.cacheReadTokens(), result.cacheWriteTokens(), rawServedModel(response.body()));
         return result;
+    }
+
+    /**
+     * Classification of a non-success HTTP answer. Deliberately narrow: only the client-error statuses whose
+     * standard HTTP meaning (RFC 9110 section 15.5) is "this request, as sent, will not be accepted" are
+     * {@code NON_RETRYABLE}: 400, 401, 403, 404 and 413. That is HTTP-standard reasoning, <b>not</b> verified
+     * Anthropic billing or execution semantics, so it claims nothing about whether execution or cost
+     * occurred. Everything else (429, any 5xx including 529, any other status, a non-200 success shape, no
+     * response at all) stays {@code OUTCOME_UNCERTAIN}: nothing in this repository establishes that those were
+     * not executed, and 429/5xx in particular are transient and ambiguous.
+     */
+    static ExecutionFailureException.Classification httpFailureClassification(Integer status) {
+        if (status != null && (status == 400 || status == 401 || status == 403 || status == 404 || status == 413)) {
+            return ExecutionFailureException.Classification.NON_RETRYABLE;
+        }
+        return ExecutionFailureException.Classification.OUTCOME_UNCERTAIN;
     }
 
     /** The provider-echoed {@code model} string from an already-validated body (null when absent or not a string). */

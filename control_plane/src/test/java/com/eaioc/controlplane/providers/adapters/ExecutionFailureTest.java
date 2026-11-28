@@ -43,14 +43,23 @@ class ExecutionFailureTest {
                 for (Class<?> parameter : constructor.getParameterTypes()) {
                     assertThat(Throwable.class.isAssignableFrom(parameter))
                         .as("%s must have no cause parameter", type.getSimpleName()).isFalse();
-                    assertThat(parameter == String.class || parameter == int.class)
-                        .as("%s parameter %s must be an identifier (String) or the int timeout",
+                    // U1 adds exactly one non-String parameter type: the closed Classification enum, which can
+                    // carry neither free text nor a cause (it is a fixed three-value set).
+                    assertThat(parameter == String.class || parameter == int.class
+                            || parameter == ExecutionFailureException.Classification.class)
+                        .as("%s parameter %s must be an identifier (String), the int timeout or the closed Classification enum",
                             type.getSimpleName(), parameter.getSimpleName()).isTrue();
                 }
             }
         }
-        // the provider failure takes exactly (requestId, tenantId); the timeout adds the int timeout
-        assertThat(ExecutionProviderException.class.getConstructors()[0].getParameterCount()).isEqualTo(2);
+        // the provider failure takes (requestId, tenantId) or (requestId, tenantId, classification); the timeout
+        // takes exactly (requestId, tenantId, timeoutMs) and is always OUTCOME_UNCERTAIN (no classification parameter)
+        assertThat(java.util.Arrays.stream(ExecutionProviderException.class.getConstructors())
+            .map(java.lang.reflect.Constructor::getParameterCount).sorted().toList()).containsExactly(2, 3);
+        assertThat(java.util.Arrays.stream(ExecutionProviderException.class.getConstructors())
+            .filter(c -> c.getParameterCount() == 3)
+            .allMatch(c -> c.getParameterTypes()[2] == ExecutionFailureException.Classification.class)).isTrue();
+        assertThat(ExecutionTimeoutException.class.getConstructors()).hasSize(1);
         assertThat(ExecutionTimeoutException.class.getConstructors()[0].getParameterCount()).isEqualTo(3);
     }
 
