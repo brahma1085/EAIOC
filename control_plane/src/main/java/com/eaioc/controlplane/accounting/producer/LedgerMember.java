@@ -157,7 +157,8 @@ enum LedgerMember {
     R_BASELINE_OUTPUT_TOKENS("retained.baseline_output_tokens", TOKENS, false,
         REQUIRES_FUTURE_SOURCE_OR_DECISION, "needs a comparable baseline (SOURCE-GAP-EXECPLAN-15)"),
     R_ACTUAL_INPUT_TOKENS("retained.actual_input_tokens", TOKENS, false, DIRECTLY_MEASURED,
-        "provider-reported input tokens (mapping inferred from the field name)"),
+        "provider-reported input tokens (mapping inferred from the field name); not measured when cache tokens "
+            + "above zero are reported, because provider input_tokens may then exclude them"),
     R_ACTUAL_OUTPUT_TOKENS("retained.actual_output_tokens", TOKENS, false, DIRECTLY_MEASURED,
         "provider-reported output tokens (mapping inferred from the field name)"),
     R_CACHED_TOKENS("retained.cached_tokens", TOKENS, false, NOT_YET_MEASURED,

@@ -363,13 +363,21 @@ class AnthropicMessagesExecutionPortTest {
                     ex.getResponseBody().flush();
                     Thread.sleep(3000);
                 } else {
-                    long size = 5L * 1024 * 1024;                // over the 4 MiB cap
-                    ex.sendResponseHeaders(200, size);
+                    // A VALID, fully parseable provider response whose only defect is its size: if the size cap were
+                    // removed this body would parse and the call would SUCCEED, so the test below fails. (An earlier
+                    // version streamed whitespace, which fails to parse anyway and so proved nothing.)
+                    long padding = mode.contains("UNDER") ? 1024L * 1024 : 5L * 1024 * 1024;
+                    byte[] head = ("{\"content\":[{\"type\":\"text\",\"text\":\"").getBytes(StandardCharsets.UTF_8);
+                    byte[] tail = ("\"}],\"stop_reason\":\"end_turn\",\"usage\":{\"input_tokens\":1,\"output_tokens\":1}}")
+                        .getBytes(StandardCharsets.UTF_8);
+                    ex.sendResponseHeaders(200, head.length + padding + tail.length);
+                    ex.getResponseBody().write(head);
                     byte[] chunk = new byte[64 * 1024];
-                    java.util.Arrays.fill(chunk, (byte) ' ');
-                    for (long sent = 0; sent < size; sent += chunk.length) {
+                    java.util.Arrays.fill(chunk, (byte) 'a');   // non-whitespace content
+                    for (long sent = 0; sent < padding; sent += chunk.length) {
                         ex.getResponseBody().write(chunk);
                     }
+                    ex.getResponseBody().write(tail);
                 }
             } catch (IOException | InterruptedException ignored) {
                 // client gave up
@@ -386,11 +394,210 @@ class AnthropicMessagesExecutionPortTest {
             assertThatThrownBy(() -> p.invoke(new ExecutionRequest("r", "tenant-a", "m", "anthropic", "STALL", 10, 400, "r", Map.of())))
                 .isInstanceOf(ExecutionTimeoutException.class);
             assertThat((System.nanoTime() - t0) / 1_000_000L).as("returned near the deadline, not after the stall").isLessThan(2500L);
+            // control: a valid ~1 MiB body (under the cap) succeeds, so the size alone is what the 5 MiB case trips on
+            ExecutionResult under = p.invoke(new ExecutionRequest("r3", "tenant-a", "m", "anthropic", "UNDER", 10, 5000, "r3", Map.of()));
+            assertThat(under.content()).hasSize(1024 * 1024);
             assertThatThrownBy(() -> p.invoke(new ExecutionRequest("r2", "tenant-a", "m", "anthropic", "BIG", 10, 5000, "r2", Map.of())))
                 .isInstanceOf(ExecutionProviderException.class);
         } finally {
             server.stop(0);
         }
+    }
+
+    // ---------------------------------------------------------------- pre-live hardening (REM-P0.6.C-03)
+
+    private static final String VALID_TAIL = "\"stop_reason\":\"end_turn\",\"usage\":{\"input_tokens\":1,\"output_tokens\":1}}";
+
+    @Test
+    void theSizeCap_isTheDiscriminator_atTheTransportLevel_withASmallLimit() throws Exception {
+        String valid = "{\"content\":[{\"type\":\"text\",\"text\":\"" + "a".repeat(2000) + "\"}]," + VALID_TAIL;
+        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/x", ex -> {
+            byte[] out = valid.getBytes(StandardCharsets.UTF_8);
+            ex.sendResponseHeaders(200, out.length);
+            ex.getResponseBody().write(out);
+            ex.close();
+        });
+        server.start();
+        try {
+            URI uri = URI.create("http://127.0.0.1:" + server.getAddress().getPort() + "/x");
+            // same body: accepted under a roomy limit, rejected (typed, content-free) under a limit it exceeds
+            assertThat(new JdkHttpTransport(1000, 64 * 1024).post(uri, Map.of(), "{}", 2000).body()).isEqualTo(valid);
+            assertThatThrownBy(() -> new JdkHttpTransport(1000, 1024).post(uri, Map.of(), "{}", 2000))
+                .isInstanceOf(HttpTransport.ResponseTooLargeException.class)
+                .hasMessageNotContaining("aaaa");
+        } finally {
+            server.stop(0);
+        }
+    }
+
+    @Test
+    void aStalledBody_afterTheTimeout_hasItsConnectionClosedByTheClient_notLeftOpen() throws Exception {
+        java.util.concurrent.atomic.AtomicBoolean serverSawClose = new java.util.concurrent.atomic.AtomicBoolean(false);
+        java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
+        java.util.concurrent.atomic.AtomicInteger writes = new java.util.concurrent.atomic.AtomicInteger();
+        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/v1/messages", ex -> {
+            try {
+                ex.getRequestBody().readAllBytes();
+                ex.sendResponseHeaders(200, 0);   // chunked: no length can overflow, so a write IOException can only come from the peer closing
+                ex.getResponseBody().flush();
+                byte[] chunk = new byte[8 * 1024];
+                for (int i = 0; i < 400; i++) {            // up to ~4 s of probing writes
+                    writes.set(i);
+                    Thread.sleep(10);
+                    ex.getResponseBody().write(chunk);
+                    ex.getResponseBody().flush();
+                }
+            } catch (IOException e) {
+                serverSawClose.set(true);                  // the client tore the connection down
+            } catch (InterruptedException ignored) {
+                Thread.currentThread().interrupt();
+            } finally {
+                ex.close();
+                done.countDown();
+            }
+        });
+        server.start();
+        try {
+            AnthropicConfig cfg = new AnthropicConfig(
+                URI.create("http://127.0.0.1:" + server.getAddress().getPort()), KEY, "2023-06-01", 64, 1000);
+            AnthropicMessagesExecutionPort p = AnthropicMessagesExecutionPort.withJdkTransport(cfg);
+            assertThatThrownBy(() -> p.invoke(new ExecutionRequest("r", "tenant-a", "m", "anthropic", "x", 10, 300, "r", Map.of())))
+                .isInstanceOf(ExecutionTimeoutException.class);
+            assertThat(done.await(12, java.util.concurrent.TimeUnit.SECONDS)).isTrue();
+            assertThat(serverSawClose.get()).as("the abandoned connection was closed (server write failed)").isTrue();
+            assertThat(writes.get()).as("the write failed well before the probe loop would have ended on its own").isLessThan(300);
+        } finally {
+            server.stop(0);
+        }
+    }
+
+    @Test
+    void aRedirect_isNeverFollowed_andTheCredentialIsNeverSentToTheRedirectTarget() throws Exception {
+        AtomicInteger targetHits = new AtomicInteger();
+        AtomicReference<String> targetKey = new AtomicReference<>();
+        HttpServer target = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        target.createContext("/", ex -> {
+            targetHits.incrementAndGet();
+            targetKey.set(ex.getRequestHeaders().getFirst("x-api-key"));
+            byte[] out = OK_BODY.getBytes(StandardCharsets.UTF_8);
+            ex.sendResponseHeaders(200, out.length);
+            ex.getResponseBody().write(out);
+            ex.close();
+        });
+        target.start();
+        HttpServer origin = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        origin.createContext("/v1/messages", ex -> {
+            ex.getResponseHeaders().add("Location", "http://127.0.0.1:" + target.getAddress().getPort() + "/v1/messages");
+            ex.sendResponseHeaders(307, -1);                // 307 would preserve method and body if followed
+            ex.close();
+        });
+        origin.start();
+        try {
+            AnthropicConfig cfg = new AnthropicConfig(
+                URI.create("http://127.0.0.1:" + origin.getAddress().getPort()), KEY, "2023-06-01", 64, 1000);
+            assertThatThrownBy(() -> AnthropicMessagesExecutionPort.withJdkTransport(cfg).invoke(req("hello")))
+                .isInstanceOf(ExecutionProviderException.class);
+            assertThat(targetHits.get()).as("the redirect target was never contacted").isZero();
+            assertThat(targetKey.get()).isNull();
+        } finally {
+            origin.stop(0);
+            target.stop(0);
+        }
+    }
+
+    @Test
+    void aNonOfficialBaseUrlFromTheEnvironment_needsASecondDeliberateSetting_andNeverEchoesTheKeyOrUrl() {
+        Map<String, String> base = Map.of("EAIOC_ANTHROPIC_API_KEY", KEY, "EAIOC_ANTHROPIC_DEFAULT_MAX_TOKENS", "64");
+        for (String url : List.of("https://evil.example.test", "http://127.0.0.1:9", "https://api.anthropic.com.evil.test",
+                "https://api.anthropic.com:8443")) {
+            Map<String, String> env = new java.util.HashMap<>(base);
+            env.put("EAIOC_ANTHROPIC_BASE_URL", url);
+            assertThatThrownBy(() -> AnthropicConfig.fromEnvironment(env)).as(url)
+                .isInstanceOf(IllegalArgumentException.class)
+                .satisfies(e -> assertThat(e.getMessage()).doesNotContain(KEY).doesNotContain("evil").doesNotContain("127.0.0.1"));
+            env.put("EAIOC_ANTHROPIC_ALLOW_NON_DEFAULT_BASE_URL", "true");
+            // deliberate opt-in: the structural rules still apply (https, or loopback http)
+            if (url.startsWith("https://") || url.contains("127.0.0.1")) {
+                assertThat(AnthropicConfig.fromEnvironment(env).baseUrl()).isEqualTo(URI.create(url));
+            }
+        }
+        Map<String, String> official = new java.util.HashMap<>(base);
+        official.put("EAIOC_ANTHROPIC_BASE_URL", "https://api.anthropic.com/");
+        assertThat(AnthropicConfig.fromEnvironment(official).baseUrl().getHost()).isEqualTo("api.anthropic.com");
+        Map<String, String> badOptIn = new java.util.HashMap<>(base);
+        badOptIn.put("EAIOC_ANTHROPIC_BASE_URL", "http://evil.example.test");
+        badOptIn.put("EAIOC_ANTHROPIC_ALLOW_NON_DEFAULT_BASE_URL", "true");
+        assertThatThrownBy(() -> AnthropicConfig.fromEnvironment(badOptIn)).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void theRequestBody_usesNoParameterRemovedByApiVersion20261021_andTheVersionHeaderIsConfigurable() {
+        AtomicReference<String> sent = new AtomicReference<>();
+        AtomicReference<Map<String, String>> hdr = new AtomicReference<>();
+        new AnthropicMessagesExecutionPort(
+            new AnthropicConfig(URI.create("https://api.example.test"), KEY, "2026-10-21", 256, 1000),
+            (u, h, b, t) -> {
+                sent.set(b);
+                hdr.set(h);
+                return new HttpTransport.Response(200, OK_BODY);
+            }).invoke(request(10));
+        assertThat(sent.get()).doesNotContain("temperature").doesNotContain("top_p").doesNotContain("top_k")
+            .doesNotContain("\"document\"").doesNotContain("citations");
+        assertThat(hdr.get()).containsEntry("anthropic-version", "2026-10-21");
+        assertThat(AnthropicConfig.fromEnvironment(Map.of("EAIOC_ANTHROPIC_API_KEY", KEY,
+            "EAIOC_ANTHROPIC_DEFAULT_MAX_TOKENS", "1", "EAIOC_ANTHROPIC_VERSION", "2026-10-21")).apiVersion())
+            .isEqualTo("2026-10-21");
+        assertThat(AnthropicConfig.DEFAULT_API_VERSION).isEqualTo("2023-06-01");
+    }
+
+    @Test
+    void anUncheckedTransportDefect_isLoggedUnderItsOwnEvent_notAsAConnectionFailure_andNeverLeaks() {
+        Logger adapterLog = (Logger) LoggerFactory.getLogger(AnthropicMessagesExecutionPort.class);
+        ListAppender<ILoggingEvent> appender = new ListAppender<>();
+        appender.start();
+        adapterLog.addAppender(appender);
+        try {
+            assertThatThrownBy(() -> port((u, h, b, t) -> {
+                throw new IllegalStateException("boom " + KEY + PROMPT);
+            }).invoke(request(10))).isInstanceOf(ExecutionProviderException.class);
+            assertThatThrownBy(() -> port((u, h, b, t) -> {
+                throw new IOException("refused " + KEY);
+            }).invoke(request(10))).isInstanceOf(ExecutionProviderException.class);
+            assertThatThrownBy(() -> port((u, h, b, t) -> {
+                throw new HttpTransport.ResponseTooLargeException();
+            }).invoke(request(10))).isInstanceOf(ExecutionProviderException.class);
+        } finally {
+            adapterLog.detachAppender(appender);
+        }
+        String all = appender.list.stream().map(ILoggingEvent::getFormattedMessage).reduce("", (a, b) -> a + "\n" + b);
+        assertThat(all).contains("PROVIDER_TRANSPORT_DEFECT").contains("PROVIDER_CONNECTION_FAILED")
+            .contains("PROVIDER_RESPONSE_TOO_LARGE").contains("IllegalStateException")
+            .doesNotContain(KEY).doesNotContain(PROMPT);
+    }
+
+    @Test
+    void jsonRobustness_trailingTokensNestedDuplicatesAndNonIntegralOrHugeUsage_areRejected() {
+        String ok = "{\"content\":[{\"type\":\"text\",\"text\":\"x\"}]," + VALID_TAIL;
+        assertThat(port(respond(200, ok)).invoke(request(10)).usage().inputTokens()).isEqualTo(1);
+        for (String bad : List.of(
+                ok + " {\"x\":1}",                                   // trailing second value
+                ok + "garbage",                                      // trailing junk
+                ok + ",",                                            // trailing comma token
+                "{\"content\":[{\"type\":\"text\",\"text\":\"a\",\"text\":\"b\"}]," + VALID_TAIL,   // nested duplicate key
+                "{\"content\":[],\"usage\":{\"input_tokens\":1,\"output_tokens\":1},\"usage\":{\"input_tokens\":2,\"output_tokens\":2}}",
+                "{\"content\":[]," + "\"stop_reason\":\"end_turn\",\"usage\":{\"input_tokens\":1e2,\"output_tokens\":1}}",
+                "{\"content\":[],\"stop_reason\":\"end_turn\",\"usage\":{\"input_tokens\":9223372036854775808,\"output_tokens\":1}}",
+                "{\"content\":[],\"stop_reason\":\"end_turn\",\"usage\":{\"input_tokens\":1,\"output_tokens\":0.5}}",
+                "{\"content\":[],\"stop_reason\":\"end_turn\",\"usage\":{\"input_tokens\":true,\"output_tokens\":1}}",
+                "{\"content\":[],\"stop_reason\":\"end_turn\",\"usage\":{\"input_tokens\":1,\"output_tokens\":1,\"cache_read_input_tokens\":1.5}}")) {
+            assertThatThrownBy(() -> port(respond(200, bad)).invoke(request(10))).as(bad)
+                .isInstanceOf(ExecutionProviderException.class);
+        }
+        // a deeply nested document is a typed failure, not a stack overflow or an untyped exception
+        String deep = "[".repeat(5000) + "]".repeat(5000);
+        assertThatThrownBy(() -> port(respond(200, deep)).invoke(request(10))).isInstanceOf(ExecutionProviderException.class);
     }
 
     private static ExecutionRequest req(String prompt) {

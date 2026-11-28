@@ -97,6 +97,29 @@ class MemberResolverTest {
     }
 
     @Test
+    void actualInputTokens_isNotPresentedAsTotalInput_whenAnyCacheTokenCountIsAboveZero_neverSummedNeverDoubleCounted() {
+        // provider input_tokens may exclude cache tokens: 1000 is then not "total input", and no total is defined
+        for (ExecutionResult res : List.of(
+                result("r1", new ExecutionUsage(1000L, 200L, 300L, 0L), 5L, 300L, 0L),    // cache read > 0 (adapter shape)
+                result("r1", new ExecutionUsage(1000L, 200L, 0L, 0L), 5L, 0L, 40L),       // cache write > 0 only
+                result("r1", new ExecutionUsage(1000L, 200L, 300L, 0L), 5L, 0L, 0L))) {   // cached input > 0 only
+            EnumMap<LedgerMember, ResolvedMember> r = resolve(res, foundPricing());
+            assertNotMeasured(r, LedgerMember.R_ACTUAL_INPUT_TOKENS);
+            assertThat(r.get(LedgerMember.R_ACTUAL_INPUT_TOKENS).note()).contains("cache tokens");
+        }
+        // provider-reported values are preserved where the schema has a place for them, not summed into a total
+        EnumMap<LedgerMember, ResolvedMember> r =
+            resolve(result("r1", new ExecutionUsage(1000L, 200L, 300L, 0L), 5L, 300L, 0L), foundPricing());
+        assertThat(r.get(LedgerMember.INPUT_CACHED_INPUT).number()).isEqualByComparingTo("300");
+        assertThat(r.get(LedgerMember.R_ACTUAL_OUTPUT_TOKENS).number()).isEqualByComparingTo("200");
+        // zero or unreported cache activity keeps the existing behavior (measured as reported)
+        assertThat(resolve(result("r1", new ExecutionUsage(1000L, 200L, 0L, 0L), 5L, 0L, 0L), foundPricing())
+            .get(LedgerMember.R_ACTUAL_INPUT_TOKENS).number()).isEqualByComparingTo("1000");
+        assertThat(resolve(result("r1", new ExecutionUsage(1000L, 200L, null, 0L), 5L, null, null), foundPricing())
+            .get(LedgerMember.R_ACTUAL_INPUT_TOKENS).number()).isEqualByComparingTo("1000");
+    }
+
+    @Test
     void reasoningTokens_areUnambiguousOnlyWhenZeroOrTheModelHasNoReasoning() {
         PricingResolution noReasoningModel = foundPricing();
         PricingResolution reasoningModel = PricingResolution.found(pricingFor("provider-x", "model-x",

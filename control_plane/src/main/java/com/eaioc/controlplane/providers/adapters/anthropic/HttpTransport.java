@@ -21,6 +21,15 @@ public interface HttpTransport {
         }
     }
 
+    /** A response body exceeded the transport's size cap. Content-free by construction. */
+    final class ResponseTooLargeException extends IOException {
+        private static final long serialVersionUID = 1L;
+
+        public ResponseTooLargeException() {
+            super("response too large");
+        }
+    }
+
     /** The request timeout elapsed. */
     final class TransportTimeoutException extends IOException {
         private static final long serialVersionUID = 1L;

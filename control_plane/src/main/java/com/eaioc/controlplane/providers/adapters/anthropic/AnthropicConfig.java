@@ -15,6 +15,14 @@ import java.util.Objects;
  * (optional, default {@value #DEFAULT_API_VERSION}), {@code EAIOC_ANTHROPIC_CONNECT_TIMEOUT_MS}
  * (optional, default 5000).
  *
+ * <p><b>Endpoint safety.</b> {@link #fromEnvironment} refuses any {@code EAIOC_ANTHROPIC_BASE_URL} other than the
+ * official origin unless {@code EAIOC_ANTHROPIC_ALLOW_NON_DEFAULT_BASE_URL=true} is also set, so the API key
+ * is never silently sent to another host. Redirects are never followed by the transport. The constructor
+ * (used by tests and by code that builds the record deliberately) keeps only the structural rules below.
+ * {@code anthropic-version} defaults to {@value #DEFAULT_API_VERSION} (still valid; the newest published
+ * version is {@code 2026-10-21}, see the operator guide - not adopted here because that is a deliberate,
+ * separate decision).
+ *
  * <p>A non-HTTPS base URL is accepted only for a loopback host (a local test server); anything else
  * would send the credential in clear text and is rejected.
  */
@@ -79,15 +87,38 @@ public record AnthropicConfig(
         if (maxTokens == null || maxTokens.isBlank()) {
             throw new IllegalArgumentException("EAIOC_ANTHROPIC_DEFAULT_MAX_TOKENS is not set");
         }
+        String baseUrlText = env.get("EAIOC_ANTHROPIC_BASE_URL");
+        if (baseUrlText != null && !baseUrlText.isBlank() && !sameOrigin(baseUrlText.trim(), DEFAULT_BASE_URL)
+                && !"true".equals(env.get("EAIOC_ANTHROPIC_ALLOW_NON_DEFAULT_BASE_URL"))) {
+            // The credential is sent to whatever host this names. A non-production endpoint (gateway, proxy,
+            // local test server) must be a deliberate, second, explicit setting - a stray or injected base-URL
+            // variable alone never redirects the API key. The message does not echo the URL or the key.
+            throw new IllegalArgumentException(
+                "EAIOC_ANTHROPIC_BASE_URL is not the official endpoint; set EAIOC_ANTHROPIC_ALLOW_NON_DEFAULT_BASE_URL=true to confirm");
+        }
         try {
             return new AnthropicConfig(
-                URI.create(env.getOrDefault("EAIOC_ANTHROPIC_BASE_URL", DEFAULT_BASE_URL)),
+                URI.create(baseUrlText == null || baseUrlText.isBlank() ? DEFAULT_BASE_URL : baseUrlText.trim()),
                 key,
                 env.getOrDefault("EAIOC_ANTHROPIC_VERSION", DEFAULT_API_VERSION),
                 Integer.parseInt(maxTokens.trim()),
                 Integer.parseInt(env.getOrDefault("EAIOC_ANTHROPIC_CONNECT_TIMEOUT_MS", "5000").trim()));
         } catch (NumberFormatException e) {
             throw new IllegalArgumentException("a numeric EAIOC_ANTHROPIC_* setting is not a valid integer");
+        }
+    }
+
+    /** True only when both parse as URIs and have equal scheme, host and port (path is already restricted to root). */
+    private static boolean sameOrigin(String candidate, String reference) {
+        try {
+            URI a = URI.create(candidate);
+            URI b = URI.create(reference);
+            return a.getScheme() != null && a.getHost() != null
+                && a.getScheme().equalsIgnoreCase(b.getScheme())
+                && a.getHost().equalsIgnoreCase(b.getHost())
+                && a.getPort() == b.getPort();
+        } catch (IllegalArgumentException e) {
+            return false;
         }
     }
 

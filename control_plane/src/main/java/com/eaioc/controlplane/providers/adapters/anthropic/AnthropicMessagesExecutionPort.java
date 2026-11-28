@@ -14,6 +14,7 @@ import java.util.Objects;
 import java.util.UUID;
 import tools.jackson.core.JacksonException;
 import tools.jackson.core.StreamReadFeature;
+import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ArrayNode;
@@ -38,7 +39,10 @@ import org.slf4j.LoggerFactory;
  * <p><b>Usage mapping (provider-reported, not estimated):</b> {@code input_tokens} → {@code inputTokens},
  * {@code output_tokens} → {@code outputTokens} (the API excludes cache tokens from {@code input_tokens});
  * {@code cache_read_input_tokens} → {@code cachedInputTokens} <i>and</i> {@code cacheReadTokens};
- * {@code cache_creation_input_tokens} → {@code cacheWriteTokens}. An absent optional member stays
+ * {@code cache_creation_input_tokens} → {@code cacheWriteTokens}. <b>Consequence:</b> {@code inputTokens}
+ * is the provider's <em>non-cache</em> input count, not total input; no total is computed here (the
+ * adapter never fabricates or sums), and the accounting layer does not present it as a total when cache
+ * tokens above zero are reported. An absent optional member stays
  * {@code null}, never zero. No reasoning-token member is reported by the API, so {@code reasoningTokens}
  * stays {@code null}. Cost is never taken from the provider; it is computed by EAIOC from usage and
  * operator-configured pricing. {@code time_to_first_token} is not measured (non-streaming): {@code null}.
@@ -57,7 +61,11 @@ public final class AnthropicMessagesExecutionPort implements ExecutionPort {
     public static final String PROVIDER_ID = "anthropic";
 
     private static final Logger LOG = LoggerFactory.getLogger(AnthropicMessagesExecutionPort.class);
-    private static final JsonMapper MAPPER = JsonMapper.builder().enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION).build();
+    /** Strict: duplicate keys (at any depth) and trailing tokens after the root value are rejected, not resolved. */
+    private static final JsonMapper MAPPER = JsonMapper.builder()
+        .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
+        .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+        .build();
 
     private final AnthropicConfig config;
     private final HttpTransport transport;
@@ -95,9 +103,20 @@ public final class AnthropicMessagesExecutionPort implements ExecutionPort {
         } catch (HttpTransport.TransportTimeoutException e) {
             log("PROVIDER_TIMEOUT", request, null, elapsedMs(start));
             throw new ExecutionTimeoutException(request.requestId(), request.tenantId(), request.timeoutMs());
-        } catch (IOException | RuntimeException e) {
-            // any other unchecked transport failure is still a typed provider failure (never echoed)
+        } catch (HttpTransport.ResponseTooLargeException e) {
+            log("PROVIDER_RESPONSE_TOO_LARGE", request, null, elapsedMs(start));
+            throw new ExecutionProviderException(request.requestId(), request.tenantId());
+        } catch (IOException e) {
             log("PROVIDER_CONNECTION_FAILED", request, null, elapsedMs(start));
+            throw new ExecutionProviderException(request.requestId(), request.tenantId());
+        } catch (RuntimeException e) {
+            // An unchecked failure from a transport is not a network condition: it is a defect (or a hostile
+            // transport). It stays fail-closed (a typed provider failure, nothing echoed, never a result with
+            // fabricated usage) but is logged under its own event so it is not mistaken for a connection
+            // problem. Only the exception class name is logged: its message could carry credential or prompt.
+            log("PROVIDER_TRANSPORT_DEFECT", request, null, elapsedMs(start));
+            LOG.error("event_type=PROVIDER_TRANSPORT_DEFECT component_id=PROVIDER-ADAPTER exception_class={} "
+                + "tenant_id={} request_id={}", e.getClass().getName(), request.tenantId(), request.requestId());
             throw new ExecutionProviderException(request.requestId(), request.tenantId());
         }
         long latencyMs = elapsedMs(start);

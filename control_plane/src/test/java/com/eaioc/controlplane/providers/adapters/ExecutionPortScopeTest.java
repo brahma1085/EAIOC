@@ -241,7 +241,9 @@ class ExecutionPortScopeTest {
     void theWholeMainTreeImportsNoHttpClientOrProviderSdk_importOnlyCheck() throws IOException {
         try (Stream<Path> s = Files.walk(MAIN_ROOT)) {
             for (Path file : s.filter(p -> p.toString().endsWith(".java")).toList()) {
-                boolean inSanctionedAdapter = file.toString().replace('\\', '/').contains(SANCTIONED_ADAPTER_DIR);
+                // The exemption is one file, not the package: only the JDK transport may import the HTTP client.
+                boolean inSanctionedAdapter = file.toString().replace('\\', '/').contains(SANCTIONED_ADAPTER_DIR)
+                    && file.getFileName().toString().equals("JdkHttpTransport.java");
                 for (String imported : imports(file)) {
                     // Operator decision (real-provider MVP slice): exactly one adapter package may use the JDK
                     // HTTP client. Every other ban (SDKs, other HTTP stacks, web starters) still applies to it.
@@ -253,6 +255,71 @@ class ExecutionPortScopeTest {
                 }
             }
         }
+    }
+
+    /** Every main source file in the tree, recursively, with a vacuity guard. */
+    private static List<Path> allMainSources() throws IOException {
+        try (Stream<Path> s = Files.walk(MAIN_ROOT)) {
+            List<Path> files = s.filter(p -> p.toString().endsWith(".java")).sorted().toList();
+            assertThat(files.size()).as("the recursive scan must see the real tree, not an empty one").isGreaterThan(50);
+            return files;
+        }
+    }
+
+    @Test
+    void noMainSourceAnywhereInTheTree_usesTheHttpClientByQualifiedNameOrImport_exceptTheOneTransportFile() throws IOException {
+        for (Path file : allMainSources()) {
+            if (file.getFileName().toString().equals("JdkHttpTransport.java")
+                    && file.toString().replace('\\', '/').contains(SANCTIONED_ADAPTER_DIR)) {
+                continue;
+            }
+            String code = stripComments(Files.readString(file));
+            assertThat(code).as("%s must not reference the JDK HTTP client (import or qualified use)", file)
+                .doesNotContain("java.net.http");
+            assertThat(code).as("%s must not use HttpClient by simple name", file).doesNotContain("HttpClient");
+        }
+    }
+
+    @Test
+    void theAdaptersTree_holdsOnlyTheSanctionedNestedPackageWithExactlyItsRegisteredFiles() throws IOException {
+        List<String> subDirs;
+        try (Stream<Path> s = Files.walk(PACKAGE_DIR)) {
+            subDirs = s.filter(Files::isDirectory).filter(p -> !p.equals(PACKAGE_DIR))
+                .map(p -> PACKAGE_DIR.relativize(p).toString().replace('\\', '/')).sorted().toList();
+        }
+        assertThat(subDirs).as("no unscanned nested directory may appear under providers/adapters").containsExactly("anthropic");
+        try (Stream<Path> s = Files.list(PACKAGE_DIR.resolve("anthropic"))) {
+            assertThat(s.map(p -> p.getFileName().toString()).sorted().toList()).containsExactly(
+                "AnthropicConfig.java", "AnthropicMessagesExecutionPort.java", "HttpTransport.java", "JdkHttpTransport.java");
+        }
+    }
+
+    @Test
+    void noSourceOutsideTheAnthropicPackage_importsTheAnthropicAdapter_providerSpecificLogicStaysOut() throws IOException {
+        for (Path file : allMainSources()) {
+            if (file.toString().replace('\\', '/').contains(SANCTIONED_ADAPTER_DIR)) {
+                continue;
+            }
+            for (String imported : imports(file)) {
+                assertThat(imported).as("%s must not import the provider-specific adapter", file)
+                    .doesNotContain("providers.adapters.anthropic");
+            }
+            assertThat(stripComments(Files.readString(file))).as("%s must not name the adapter package", file)
+                .doesNotContain("providers.adapters.anthropic");
+        }
+    }
+
+    @Test
+    void theNestedScan_wouldCatchAProhibitedImportInANestedFile() {
+        // proves the recursive tree check can fire: a banned import inside a nested path is matched by the same predicate
+        String nested = "package x;\nimport okhttp3.OkHttpClient;\nimport com.anthropic.client.AnthropicClient;\n";
+        Matcher m = IMPORT.matcher(stripComments(nested));
+        List<String> found = new ArrayList<>();
+        while (m.find()) {
+            found.add(m.group(1));
+        }
+        assertThat(found).hasSize(2);
+        assertThat(found.stream().allMatch(i -> BANNED_TREE_IMPORT_PREFIXES.stream().anyMatch(i::startsWith))).isTrue();
     }
 
     @Test
