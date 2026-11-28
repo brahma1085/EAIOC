@@ -85,10 +85,22 @@ public final class AnthropicMessagesExecutionPort implements ExecutionPort {
      * identifiers (otherwise {@code null}). {@code latencyMs} is the adapter-measured wall-clock time of the
      * single attempt (end-to-end of the exchange, not time-to-first-token). The cache counts are the
      * provider-reported usage members, {@code null} when absent.
+     *
+     * <p>{@code providerServedModel} is the {@code model} string the provider echoed in a successful response,
+     * surfaced only when it is a short plain identifier (otherwise, and for every non-success outcome,
+     * {@code null}). It is <b>observational evidence only</b>: it is distinct from the requested model id,
+     * which remains {@link ExecutionResult#modelId()} and the key for pricing; nothing in accounting reads it.
      */
     public record Observation(
         String outcome, Integer httpStatus, String providerRequestId, String providerStopReason,
-        Long latencyMs, Long cacheReadInputTokens, Long cacheCreationInputTokens) {
+        Long latencyMs, Long cacheReadInputTokens, Long cacheCreationInputTokens, String providerServedModel) {
+
+        /** Observation without served-model evidence ({@code providerServedModel} = {@code null}). */
+        public Observation(String outcome, Integer httpStatus, String providerRequestId, String providerStopReason,
+                Long latencyMs, Long cacheReadInputTokens, Long cacheCreationInputTokens) {
+            this(outcome, httpStatus, providerRequestId, providerStopReason, latencyMs,
+                cacheReadInputTokens, cacheCreationInputTokens, null);
+        }
     }
 
     private final AnthropicConfig config;
@@ -121,12 +133,17 @@ public final class AnthropicMessagesExecutionPort implements ExecutionPort {
 
     private void observe(String outcome, Integer status, String requestId, String stopReason, Long latencyMs,
             Long cacheRead, Long cacheCreation) {
+        observe(outcome, status, requestId, stopReason, latencyMs, cacheRead, cacheCreation, null);
+    }
+
+    private void observe(String outcome, Integer status, String requestId, String stopReason, Long latencyMs,
+            Long cacheRead, Long cacheCreation, String servedModel) {
         if (observer == null) {
             return;
         }
         try {
             observer.accept(new Observation(outcome, status, safe(requestId), safe(stopReason), latencyMs,
-                cacheRead, cacheCreation));
+                cacheRead, cacheCreation, safe(servedModel)));
         } catch (RuntimeException ignored) {
             // an observer must never change a billable attempt's behavior or outcome
         }
@@ -200,8 +217,17 @@ public final class AnthropicMessagesExecutionPort implements ExecutionPort {
             throw e;
         }
         observe("SUCCESS", response.status(), response.providerRequestId(), rawStopReason(response.body()), latencyMs,
-            result.cacheReadTokens(), result.cacheWriteTokens());
+            result.cacheReadTokens(), result.cacheWriteTokens(), rawServedModel(response.body()));
         return result;
+    }
+
+    /** The provider-echoed {@code model} string from an already-validated body (null when absent or not a string). */
+    private static String rawServedModel(String body) {
+        try {
+            return stringOrNull(MAPPER.readTree(body).path("model"));
+        } catch (RuntimeException e) {
+            return null;
+        }
     }
 
     /** The provider's own {@code stop_reason} string from an already-validated body (null when absent). */

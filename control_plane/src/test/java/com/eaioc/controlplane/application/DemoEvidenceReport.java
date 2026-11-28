@@ -46,6 +46,9 @@ final class DemoEvidenceReport {
                 obs.httpStatus() == null ? "" : "PROVIDER_REPORTED"));
             out.add(line("provider request id", obs.providerRequestId() == null ? NOT_CAPTURED + " (absent or not a plain identifier)"
                 : obs.providerRequestId(), obs.providerRequestId() == null ? "" : "PROVIDER_REPORTED"));
+            out.add(line("model (provider-served, evidence only)", obs.providerServedModel() == null
+                ? NOT_CAPTURED + " (absent or not a plain identifier)" : obs.providerServedModel(),
+                obs.providerServedModel() == null ? "" : "PROVIDER_REPORTED (not the requested model; not used for pricing)"));
             out.add(line("stop reason (provider)", obs.providerStopReason() == null ? NOT_CAPTURED
                 : obs.providerStopReason(), obs.providerStopReason() == null ? "" : "PROVIDER_REPORTED"));
             out.add(line("attempt latency ms", obs.latencyMs() == null ? NOT_CAPTURED : String.valueOf(obs.latencyMs()),
