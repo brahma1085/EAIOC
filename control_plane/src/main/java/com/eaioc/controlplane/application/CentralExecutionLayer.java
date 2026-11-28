@@ -81,13 +81,19 @@ import org.slf4j.LoggerFactory;
  *       first execution consumes its request id</b>. <b>Exception (operator-authorized U1+U2):</b> a provider
  *       failure the adapter classifies {@code DEFINITELY_NOT_EXECUTED} (evidence that nothing was
  *       transmitted) writes no entry and no attempt, leaves the id unconsumed and is reported as
- *       {@link ExecutionOutcome#resubmittable()} (true as of that call: the best-effort admission check can
- *       race with a concurrent same-id submission, and {@code providerInvoked} is {@code false} there because the
+ *       {@link ExecutionOutcome#resubmittable()} (a concurrent same-id submission is rejected as
+ *       {@code DUPLICATE_REQUEST_IN_FLIGHT} while this one is in flight, so it cannot consume the id; across
+ *       separate processes the flag remains "as of that call", and {@code providerInvoked} is {@code false} there because the
  *       provider did not execute even though the port was called); nothing retries automatically. A failure the adapter
  *       does not classify is {@code OUTCOME_UNCERTAIN}. A BLOCKed request writes no entry and is
  *       resubmittable. Completed-duplicate behavior (reject) is unchanged.
- *   <li>The duplicate check is best-effort and not atomic (concurrent resubmission is the residual
- *       recorded under {@code REM-P0.1.B-03}).
+ *   <li>Admission is atomic <b>within one process</b>: an in-flight reservation per (tenant, request) is taken
+ *       before the ledger existence check and released only when the outcome is final, so two concurrent
+ *       callers can never both reach the provider (the loser is {@code REJECTED_DUPLICATE} /
+ *       {@code DUPLICATE_REQUEST_IN_FLIGHT}, no work done, nothing consumed). It is <b>not</b> distributed:
+ *       multiple control-plane instances or a durable store are ADR-gated and not covered. If accounting
+ *       fails after a provider call ({@code ACCOUNTING_RECORD_FAILED}) no entry exists, so the id is not
+ *       consumed (pre-existing residual, not changed here).
  *   <li>No provider cache write is requested (the worst-case bound assumes none).
  *   <li>Gate WARNINGs proceed, are carried in the outcome and logged; no durable audit sink exists
  *       ({@code SOURCE-GAP-EXECPLAN-01}/{@code -35}), and no source makes durable evidence mandatory
@@ -114,6 +120,8 @@ public final class CentralExecutionLayer {
     private final Clock clock;
     private final AssemblyOverhead overhead;   // nullable: unestablished
     private final ExecutionPort port;          // nullable: no provider configured
+    /** Process-local in-flight reservations, keyed by length-prefixed (tenant, request); see {@link #execute}. */
+    private final java.util.Set<String> inFlight = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     public CentralExecutionLayer(
             Sanitizer sanitizer,
@@ -143,9 +151,26 @@ public final class CentralExecutionLayer {
     public ExecutionOutcome execute(ExecutionCommand command) {
         Objects.requireNonNull(command, "command");
         ControlPlaneRequest request = command.request();
-        ExecutionOutcome outcome = run(command, request);
-        log(outcome, request.correlationId());
-        return outcome;
+        // Atomic in-flight reservation (process-local): at most one caller per (tenant_id, request_id) is inside
+        // admission-to-ledger-write at a time, so the best-effort ledger existence check can no longer race
+        // with a concurrent same-id execution. Held until the outcome is final (ledger entry written, or, for a
+        // DEFINITELY_NOT_EXECUTED / pre-provider stop, nothing written): the release is derived from that final
+        // state, never from "an exception was thrown" -- a consumed id is protected by its ledger entry, which
+        // is written before the reservation is released.
+        String key = request.tenantId().length() + ":" + request.tenantId() + ":" + request.requestId();
+        if (!inFlight.add(key)) {
+            ExecutionOutcome rejected = stop(request, ExecutionOutcome.Status.REJECTED_DUPLICATE,
+                "DUPLICATE_REQUEST_IN_FLIGHT");
+            log(rejected, request.correlationId());
+            return rejected;
+        }
+        try {
+            ExecutionOutcome outcome = run(command, request);
+            log(outcome, request.correlationId());
+            return outcome;
+        } finally {
+            inFlight.remove(key);
+        }
     }
 
     private ExecutionOutcome run(ExecutionCommand command, ControlPlaneRequest request) {

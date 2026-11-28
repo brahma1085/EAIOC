@@ -65,10 +65,10 @@ public record ExecutionOutcome(
      * {@code (tenant_id, request_id)} may be resubmitted. This is information for the caller, never an
      * automatic retry: nothing here retries.
      *
-     * <p><b>True as of this call only.</b> Duplicate admission is best-effort and not atomic
-     * ({@code REM-P0.1.B-03}/{@code REM-P0.6.C-01} residual): a concurrent submission of the same id can
-     * complete and consume it after this call returned, in which case a resubmission is
-     * {@code REJECTED_DUPLICATE}. It is never a double execution by this path (nothing was written here),
+     * <p><b>True as of this call only.</b> Within one process a concurrent same-id
+     * submission is rejected while this one is in flight (atomic reservation in {@code CentralExecutionLayer}),
+     * so it cannot consume the id; another process or a later caller still can after this call returned, in
+     * which case a resubmission is {@code REJECTED_DUPLICATE}. It is never a double execution by this path (nothing was written here),
      * and never an authorization to bypass admission. On this path {@link #providerInvoked()} is
      * {@code false} although the execution port was called: it means "the provider did not execute", not
      * "no call was attempted".
