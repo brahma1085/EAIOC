@@ -92,8 +92,14 @@ import org.slf4j.LoggerFactory;
  *       callers can never both reach the provider (the loser is {@code REJECTED_DUPLICATE} /
  *       {@code DUPLICATE_REQUEST_IN_FLIGHT}, no work done, nothing consumed). It is <b>not</b> distributed:
  *       multiple control-plane instances or a durable store are ADR-gated and not covered. If accounting
- *       fails after a provider call ({@code ACCOUNTING_RECORD_FAILED}) no entry exists, so the id is not
- *       consumed (pre-existing residual, not changed here).
+ *       fails after a provider call ({@code ACCOUNTING_RECORD_FAILED}) no ledger entry exists, so a
+ *       process-local tombstone keeps the identity consumed: a later same-id submission is
+ *       {@code REJECTED_DUPLICATE} / {@code DUPLICATE_REQUEST_ACCOUNTING_UNRECORDED} and never reaches the
+ *       provider. The tombstone is in memory only (lost on restart, absent in other instances) and there is
+ *       no recovery path: the operator must reconcile with the provider out of band and use a new request id.
+ *       A process restart clears the tombstone and silently re-admits the id. An {@code Error} (not a
+ *       {@code RuntimeException}) thrown by accounting bypasses the tombstone; the reason code stays
+ *       {@code DUPLICATE_REQUEST_ACCOUNTING_UNRECORDED} even if another writer later created the entry.
  *   <li>No provider cache write is requested (the worst-case bound assumes none).
  *   <li>Gate WARNINGs proceed, are carried in the outcome and logged; no durable audit sink exists
  *       ({@code SOURCE-GAP-EXECPLAN-01}/{@code -35}), and no source makes durable evidence mandatory
@@ -122,6 +128,17 @@ public final class CentralExecutionLayer {
     private final ExecutionPort port;          // nullable: no provider configured
     /** Process-local in-flight reservations, keyed by length-prefixed (tenant, request); see {@link #execute}. */
     private final java.util.Set<String> inFlight = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    /**
+     * Process-local tombstones: identities whose provider call was made but whose ledger entry could not be
+     * written. Added before the reservation is released, so no caller can slip between. Lives for the process
+     * lifetime (one short key per accounting failure); no automatic recovery exists or is invented -- see the
+     * class documentation.
+     */
+    private final java.util.Set<String> accountingUnrecorded = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    private static String identityKey(ControlPlaneRequest request) {
+        return request.tenantId().length() + ":" + request.tenantId() + ":" + request.requestId();
+    }
 
     public CentralExecutionLayer(
             Sanitizer sanitizer,
@@ -157,7 +174,7 @@ public final class CentralExecutionLayer {
         // DEFINITELY_NOT_EXECUTED / pre-provider stop, nothing written): the release is derived from that final
         // state, never from "an exception was thrown" -- a consumed id is protected by its ledger entry, which
         // is written before the reservation is released.
-        String key = request.tenantId().length() + ":" + request.tenantId() + ":" + request.requestId();
+        String key = identityKey(request);
         if (!inFlight.add(key)) {
             ExecutionOutcome rejected = stop(request, ExecutionOutcome.Status.REJECTED_DUPLICATE,
                 "DUPLICATE_REQUEST_IN_FLIGHT");
@@ -165,6 +182,14 @@ public final class CentralExecutionLayer {
             return rejected;
         }
         try {
+            if (accountingUnrecorded.contains(key)) {
+                // The provider was invoked for this identity but its accounting could not be recorded: the
+                // execution may have happened, so the identity stays consumed (as an uncertain outcome's is).
+                ExecutionOutcome rejected = stop(request, ExecutionOutcome.Status.REJECTED_DUPLICATE,
+                    "DUPLICATE_REQUEST_ACCOUNTING_UNRECORDED");
+                log(rejected, request.correlationId());
+                return rejected;
+            }
             ExecutionOutcome outcome = run(command, request);
             log(outcome, request.correlationId());
             return outcome;
@@ -321,7 +346,10 @@ public final class CentralExecutionLayer {
                 request.agentId(), request.sessionId(), now, result, pricing, local);
             produced = producer.produce(evidence);
         } catch (RuntimeException e) {
-            // Accounting could not be recorded: never return a response that has no ledger evidence.
+            // Accounting could not be recorded: never return a response that has no ledger evidence. The provider
+            // was invoked, so it may have executed: keep the identity consumed (no usage/cost is invented and no
+            // "not executed" claim is made; failureClass is the adapter's own, null for a returned result).
+            accountingUnrecorded.add(identityKey(request));
             return new ExecutionOutcome(ExecutionOutcome.Status.FAILED_CLOSED, request.requestId(),
                 request.tenantId(), List.of("ACCOUNTING_RECORD_FAILED"), warnings, null, null, null, true,
                 null, failureClass);

@@ -391,6 +391,47 @@ class CentralExecutionLayerTest {
     }
 
     @Test
+    void afterAccountingFailsFollowingAProviderCall_theIdentityStaysProtected_noSecondProviderExecution() {
+        ScriptedExecutionPort port = ScriptedExecutionPort.script(fullyReported("four", 30, 5), fullyReported("again", 30, 5));
+        try (AnnotationConfigApplicationContext c = ctx(port)) {
+            ExecutionLedgerWriter failing = new ExecutionLedgerWriter(
+                c.getBean(com.eaioc.controlplane.accounting.ledger.CostLedgerStore.class)) {
+                @Override
+                public void write(com.eaioc.controlplane.accounting.ledger.CostLedgerEntry entry) {
+                    throw new IllegalStateException("ledger unavailable");
+                }
+            };
+            CentralExecutionLayer broken = rebuild(c, failing, c.getBean(ExecutionLedgerWriter.class));
+            ExecutionCommand cmd = command(request("req-af2", "tenant-a", "hello", constrained()), policy("tenant-a"));
+
+            ExecutionOutcome first = broken.execute(cmd);
+            assertEquals(java.util.List.of("ACCOUNTING_RECORD_FAILED"), first.reasonCodes());
+            assertTrue(first.providerInvoked());
+            assertEquals(1, port.callCount());
+            assertTrue(first.identityConsumedWithoutLedgerEntry());
+            assertFalse(first.resubmittable());
+            // no ledger entry exists and no accounting certainty is invented
+            assertTrue(c.getBean(ExecutionLedgerWriter.class).findExisting("tenant-a", "req-af2").isEmpty());
+            assertNull(first.producedEntry());
+
+            ExecutionOutcome second = broken.execute(cmd);
+
+            assertEquals(ExecutionOutcome.Status.REJECTED_DUPLICATE, second.status());
+            assertEquals(java.util.List.of("DUPLICATE_REQUEST_ACCOUNTING_UNRECORDED"), second.reasonCodes());
+            assertFalse(second.providerInvoked());
+            assertEquals(1, port.callCount(), "the provider must not execute the protected identity again");
+
+            // scoped to (tenant, request): other identities are unaffected
+            assertEquals(ExecutionOutcome.Status.FAILED_CLOSED, broken.execute(
+                command(request("req-af3", "tenant-a", "hello", constrained()), policy("tenant-a"))).status());
+            assertEquals(2, port.callCount());
+            assertEquals(ExecutionOutcome.Status.FAILED_CLOSED, broken.execute(
+                command(request("req-af2", "tenant-b", "hello", constrained()), policy("tenant-b"))).status());
+            assertEquals(3, port.callCount());
+        }
+    }
+
+    @Test
     void ifTheDuplicateCheckFails_theRequestFailsClosedBeforeAnyProviderCall() {
         ScriptedExecutionPort port = ScriptedExecutionPort.script(fullyReported("four", 30, 5));
         try (AnnotationConfigApplicationContext c = ctx(port)) {

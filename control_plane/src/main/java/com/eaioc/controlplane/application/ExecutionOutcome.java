@@ -87,6 +87,17 @@ public record ExecutionOutcome(
     }
 
     /**
+     * {@code true} when the provider was invoked (it may have executed) but the ledger entry could not be
+     * written ({@code ACCOUNTING_RECORD_FAILED}). No response is returned, no usage or cost is known (never
+     * zero), and the id is consumed by a process-local tombstone, not by a ledger entry: do not resubmit it.
+     * Reconcile with the provider out of band and use a new request id. A process restart clears the
+     * tombstone and would silently re-admit the id; this is a documented limit, not a recovery path.
+     */
+    public boolean identityConsumedWithoutLedgerEntry() {
+        return providerInvoked && reasonCodes.contains("ACCOUNTING_RECORD_FAILED");
+    }
+
+    /**
      * {@code true} only when the provider itself reported that generation stopped at the output-token
      * limit ({@link ExecutionResult.FinishReason#MAX_TOKENS}). This is the <em>provider's</em> report and
      * is distinct from {@link ValidatedOutput#truncated()}, which says EAIOC shortened the content. It is
@@ -109,7 +120,8 @@ public record ExecutionOutcome(
         /**
          * The provider failed or timed out. Read {@code providerFailureClassification}: for
          * {@code DEFINITELY_NOT_EXECUTED} no entry was written and the id is resubmittable; otherwise an
-         * unverified entry was recorded and the id is consumed.
+         * unverified entry was recorded and the id is consumed (unless that record failed: then the id is
+         * consumed without an entry, see {@link #identityConsumedWithoutLedgerEntry()}).
          */
         PROVIDER_FAILED,
         /** The provider output was refused by output controls; incurred cost was still recorded. */
