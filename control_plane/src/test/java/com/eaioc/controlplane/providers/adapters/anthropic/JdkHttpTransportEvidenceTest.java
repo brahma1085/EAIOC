@@ -82,6 +82,29 @@ class JdkHttpTransportEvidenceTest {
 
     @Test
     @Timeout(value = 30, unit = TimeUnit.SECONDS)
+    void aFreshConnectionWhoseRequestWasFullyReadThenClosedWithoutReply_isNeverClassifiedNotEstablished() throws Exception {
+        try (ServerSocket server = new ServerSocket(0, 1, InetAddress.getLoopbackAddress())) {
+            Thread acceptor = new Thread(() -> {
+                try (Socket s = server.accept()) {
+                    s.setSoTimeout(15_000);
+                    readRequest(s.getInputStream());   // the request WAS transmitted and read in full ...
+                } catch (IOException ignored) {
+                    // ... then the socket closes with no reply
+                }
+            });
+            acceptor.setDaemon(true);
+            acceptor.start();
+            JdkHttpTransport transport = new JdkHttpTransport(1000);
+
+            Throwable t = org.assertj.core.api.Assertions.catchThrowable(() -> transport.post(
+                URI.create("http://127.0.0.1:" + server.getLocalPort() + PATH), Map.of(), "{}", 5000));
+
+            assertThat(t).isNotNull().isNotInstanceOf(HttpTransport.ConnectionNotEstablishedException.class);
+        }
+    }
+
+    @Test
+    @Timeout(value = 30, unit = TimeUnit.SECONDS)
     void aResponsePhaseTimeout_staysTheUncertainTransportTimeout() throws Exception {
         try (ServerSocket server = new ServerSocket(0, 1, InetAddress.getLoopbackAddress())) {
             Thread acceptor = new Thread(() -> {

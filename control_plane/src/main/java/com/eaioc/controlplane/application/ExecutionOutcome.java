@@ -61,9 +61,17 @@ public record ExecutionOutcome(
 
     /**
      * {@code true} only when a provider failure was classified {@code DEFINITELY_NOT_EXECUTED}: the
-     * provider provably did not execute, no ledger entry was written, and the same
+     * provider provably did not execute, <em>this call</em> wrote no ledger entry, and the same
      * {@code (tenant_id, request_id)} may be resubmitted. This is information for the caller, never an
      * automatic retry: nothing here retries.
+     *
+     * <p><b>True as of this call only.</b> Duplicate admission is best-effort and not atomic
+     * ({@code REM-P0.1.B-03}/{@code REM-P0.6.C-01} residual): a concurrent submission of the same id can
+     * complete and consume it after this call returned, in which case a resubmission is
+     * {@code REJECTED_DUPLICATE}. It is never a double execution by this path (nothing was written here),
+     * and never an authorization to bypass admission. On this path {@link #providerInvoked()} is
+     * {@code false} although the execution port was called: it means "the provider did not execute", not
+     * "no call was attempted".
      */
     public boolean resubmittable() {
         return providerFailureClassification == ExecutionFailureException.Classification.DEFINITELY_NOT_EXECUTED;

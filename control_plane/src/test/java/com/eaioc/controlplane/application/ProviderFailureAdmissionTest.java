@@ -161,6 +161,40 @@ class ProviderFailureAdmissionTest {
         }
     }
 
+    @Test
+    void resubmittableIsTrueAsOfThatCallOnly_aConcurrentSameIdSuccessCanConsumeTheIdMeanwhile() {
+        // Deterministic stand-in for the documented best-effort-admission race: while the first submission's
+        // provider call is "in flight", a second submission of the same id passes admission and completes;
+        // the first then fails as definitely-not-executed.
+        java.util.concurrent.atomic.AtomicReference<CentralExecutionLayer> layerRef =
+            new java.util.concurrent.atomic.AtomicReference<>();
+        ScriptedExecutionPort inner = ScriptedExecutionPort.script(fullyReported("won the race", 10, 2));
+        java.util.concurrent.atomic.AtomicInteger calls = new java.util.concurrent.atomic.AtomicInteger();
+        ControlPlaneRequest r = req("req-race");
+        ExecutionPort racing = (ExecutionRequest request) -> {
+            if (calls.incrementAndGet() == 1) {
+                ExecutionOutcome concurrent = layerRef.get().execute(command(r, policy("tenant-a")));
+                assertEquals(ExecutionOutcome.Status.COMPLETED, concurrent.status(), concurrent.toString());
+                throw new com.eaioc.controlplane.providers.adapters.ExecutionProviderException(
+                    request.requestId(), request.tenantId(), Classification.DEFINITELY_NOT_EXECUTED);
+            }
+            return inner.invoke(request);
+        };
+        try (AnnotationConfigApplicationContext c = ctx(racing)) {
+            layerRef.set(c.getBean(CentralExecutionLayer.class));
+
+            ExecutionOutcome stale = run(c, r);
+
+            assertTrue(stale.resubmittable(), "true as of that call (documented)");
+            assertFalse(stale.providerInvoked(), "means 'the provider did not execute', although the port was called");
+            assertTrue(c.getBean(ExecutionLedgerWriter.class).findExisting("tenant-a", "req-race").isPresent(),
+                "but the concurrent submission has since consumed the id");
+            assertEquals(ExecutionOutcome.Status.REJECTED_DUPLICATE, run(c, r).status(),
+                "so the caller's resubmission is a duplicate, never a second execution");
+            assertEquals(2, calls.get(), "exactly the two provider calls of the race; nothing retried");
+        }
+    }
+
     // ------------------------------------------------------------------ NON_RETRYABLE
 
     @Test

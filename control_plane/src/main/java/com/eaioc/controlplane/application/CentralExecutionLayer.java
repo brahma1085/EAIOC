@@ -81,7 +81,9 @@ import org.slf4j.LoggerFactory;
  *       first execution consumes its request id</b>. <b>Exception (operator-authorized U1+U2):</b> a provider
  *       failure the adapter classifies {@code DEFINITELY_NOT_EXECUTED} (evidence that nothing was
  *       transmitted) writes no entry and no attempt, leaves the id unconsumed and is reported as
- *       {@link ExecutionOutcome#resubmittable()}; nothing retries automatically. A failure the adapter
+ *       {@link ExecutionOutcome#resubmittable()} (true as of that call: the best-effort admission check can
+ *       race with a concurrent same-id submission, and {@code providerInvoked} is {@code false} there because the
+ *       provider did not execute even though the port was called); nothing retries automatically. A failure the adapter
  *       does not classify is {@code OUTCOME_UNCERTAIN}. A BLOCKed request writes no entry and is
  *       resubmittable. Completed-duplicate behavior (reject) is unchanged.
  *   <li>The duplicate check is best-effort and not atomic (concurrent resubmission is the residual
