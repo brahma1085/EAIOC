@@ -64,6 +64,14 @@ final class LedgerObservability {
         fields.put("control_plane.cost.estimated", entry.baselineCost());
         fields.put("control_plane.cost.saved", entry.verified() ? entry.netSavings() : 0.0);
         fields.put("ledger.unverified_estimate.count", entry.verified() ? 0 : 1);
+        // Labelling only (C-04D finding): on an unverified entry the two cost values above are
+        // placeholders, not measurements. Existing keys and values are unchanged; consumers can now
+        // tell from this line alone, without the entry, that they must not read them as measured.
+        fields.put("ledger.verified", entry.verified());
+        if (!entry.verified()) {
+            fields.put("ledger.placeholder_fields",
+                java.util.List.of("control_plane.cost.estimated", "control_plane.cost.saved"));
+        }
 
         // conventions.md §17.2: INFO — "normal decisions" — a ledger write is exactly that, not
         // a warning/error condition.

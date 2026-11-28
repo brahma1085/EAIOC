@@ -283,7 +283,7 @@ public final class CentralExecutionLayer {
         }
         CostReconciliation reconciliation = reconcile(request, post, produced);
         return new ExecutionOutcome(status, request.requestId(), request.tenantId(), reasons, warnings,
-            validated, produced, reconciliation, true);
+            validated, produced, reconciliation, true, result == null ? null : result.finishReason());
     }
 
     private PricingResolution resolvePricing(ExecutionCommand command) {
@@ -374,12 +374,17 @@ public final class CentralExecutionLayer {
         fields.put("reason_codes", o.reasonCodes());
         fields.put("warning_count", o.warnings().size());
         fields.put("provider_invoked", o.providerInvoked());
+        // Provider-reported finish reason (null = no provider result), and whether the provider itself
+        // stopped at the output-token limit. Distinct from OUTPUT_VALIDATED, which reports only EAIOC's own
+        // truncation. Evidence only: it does not change status.
+        fields.put("provider_finish_reason", o.providerFinishReason());
+        fields.put("provider_output_truncated", o.providerOutputTruncated());
         fields.put("ledger_entry_verified",
             o.producedEntry() == null ? null : o.producedEntry().entry().verified());
         String line = "event_type=CENTRAL_EXECUTION_COMPLETED component_id=CENTRAL-EXECUTION "
             + "message=\"central execution finished\" tenant_id={} request_id={} correlation_id={} "
             + "span_id={} parent_span_id=null fields={}";
-        if (o.status() == ExecutionOutcome.Status.COMPLETED) {
+        if (o.status() == ExecutionOutcome.Status.COMPLETED && !o.providerOutputTruncated()) {
             LOG.info(line, o.tenantId(), o.requestId(), correlationId, UUID.randomUUID(), fields);
         } else {
             LOG.warn(line, o.tenantId(), o.requestId(), correlationId, UUID.randomUUID(), fields);

@@ -113,6 +113,25 @@ class LedgerObservabilityTest {
         String formatted = appender.list.get(0).getFormattedMessage();
         assertThat(formatted)
             .contains("control_plane.cost.saved=0.0")
-            .contains("ledger.unverified_estimate.count=1");
+            .contains("ledger.unverified_estimate.count=1")
+            // C-04D labelling: the placeholder values above are declared as such on the line itself.
+            .contains("ledger.verified=false")
+            .contains("ledger.placeholder_fields=[control_plane.cost.estimated, control_plane.cost.saved]");
+    }
+
+    @Test
+    void write_verifiedEntry_isNotLabelledAsPlaceholder() {
+        CostLedgerStore store = new CostLedgerStore();
+        store.write(new CostLedgerEntry(
+            "entry-obs-3", "request-obs-3", "tenant-obs", "org-1", null, null, "task-1",
+            Instant.parse("2026-09-23T00:00:00Z"),
+            1000L, 200L, 800L, 200L, 0L, 150L, 50L, 0L, 0L,
+            0.10, 0.08, 0.0, 0.0, 0.02, 0.02, 20.0,
+            Map.of(), "USD", "v1", "model-x", "provider-x",
+            INPUT, OUTPUT, CACHE, MODEL, TOOLS, WORKFLOW, COST, PERFORMANCE, QUALITY,
+            true));
+
+        String formatted = appender.list.get(0).getFormattedMessage();
+        assertThat(formatted).contains("ledger.verified=true").doesNotContain("ledger.placeholder_fields");
     }
 }
