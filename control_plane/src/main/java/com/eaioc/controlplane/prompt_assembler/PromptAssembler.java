@@ -3,7 +3,11 @@ package com.eaioc.controlplane.prompt_assembler;
 import com.eaioc.controlplane.core.schemas.ControlPlaneRequest;
 import com.eaioc.controlplane.core.schemas.InstructionContext;
 import com.eaioc.controlplane.pipeline.t1_context.sanitizer.SanitizerOutput;
+import com.eaioc.controlplane.pipeline.t1_context.sanitizer.TokenCounter;
 import com.eaioc.controlplane.policy.context_policy.BudgetEnforcementResult;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
@@ -106,6 +110,28 @@ public final class PromptAssembler {
 
     private static final Logger LOG = LoggerFactory.getLogger(PromptAssembler.class);
 
+    /** Optional context optimization; {@code null} means none (the original behavior). */
+    private final DuplicateBlockEliminator eliminator;
+    private final TokenCounter counter;
+
+    /** No optimization: behavior identical to before the duplicate-block optimization existed. */
+    public PromptAssembler() {
+        this(null, null);
+    }
+
+    /**
+     * With duplicate-block elimination of the user input. {@code counter} re-counts the optimized input and
+     * must be the same counter that produced {@code SanitizerOutput.tokenCountPost}, so the figures stay
+     * comparable. The optimization fails open: any failure keeps the original input.
+     */
+    public PromptAssembler(DuplicateBlockEliminator eliminator, TokenCounter counter) {
+        if ((eliminator == null) != (counter == null)) {
+            throw new IllegalArgumentException("eliminator and counter must be supplied together");
+        }
+        this.eliminator = eliminator;
+        this.counter = counter;
+    }
+
     public AssembledPrompt assemble(
             ControlPlaneRequest request, SanitizerOutput sanitized, BudgetEnforcementResult budgetResult) {
         Objects.requireNonNull(request, "request");
@@ -122,15 +148,43 @@ public final class PromptAssembler {
         // request, current retrieved context, current tool results, current task state" -- the
         // user request leads, so any VOLATILE-stability instruction (e.g. current task state)
         // must be appended after it, never before.
-        append(volatileSuffix, sanitized.sanitizedInput());
-        tokenCount += sanitized.tokenCountPost();
+        String userText = sanitized.sanitizedInput();
+        int userTokens = sanitized.tokenCountPost();
+        Map<String, Object> optimization = Map.of();
+        if (eliminator != null) {
+            try {
+                List<String> protectedTexts = new ArrayList<>();
+                if (request.systemContext() != null) {
+                    protectedTexts.add(request.systemContext().content());
+                }
+                if (request.developerContext() != null) {
+                    protectedTexts.add(request.developerContext().content());
+                }
+                DuplicateBlockEliminator.Result r = eliminator.apply(userText, protectedTexts);
+                if (r.removedBlocks() > 0) {
+                    int optimizedTokens = counter.countTokens(r.text());
+                    userText = r.text();
+                    optimization = new LinkedHashMap<>();
+                    optimization.put("dedup_removed_blocks", r.removedBlocks());
+                    optimization.put("dedup_tokens_saved", userTokens - optimizedTokens);
+                    userTokens = optimizedTokens;
+                }
+            } catch (RuntimeException e) {
+                // fail-open: an optimization failure never rejects an authorized request; keep the original input
+                userText = sanitized.sanitizedInput();
+                userTokens = sanitized.tokenCountPost();
+                optimization = Map.of("dedup_failed", e.getClass().getSimpleName());
+            }
+        }
+        append(volatileSuffix, userText);
+        tokenCount += userTokens;
 
         tokenCount += route(request.systemContext(), cacheablePrefix, semiStableRegion, volatileSuffix);
         tokenCount += route(request.developerContext(), cacheablePrefix, semiStableRegion, volatileSuffix);
 
         AssembledPrompt result = new AssembledPrompt(
             cacheablePrefix.toString(), semiStableRegion.toString(), volatileSuffix.toString(), tokenCount);
-        logAssembled(request, result);
+        logAssembled(request, result, optimization);
         return result;
     }
 
@@ -140,7 +194,11 @@ public final class PromptAssembler {
      * required field (never null), unlike {@code Sanitizer}'s request fixture, so no fallback is
      * needed here.
      */
-    private static void logAssembled(ControlPlaneRequest request, AssembledPrompt result) {
+    private static void logAssembled(
+            ControlPlaneRequest request, AssembledPrompt result, Map<String, Object> optimization) {
+        Map<String, Object> fields = new LinkedHashMap<>();
+        fields.put("final_token_count", result.finalTokenCount());
+        fields.putAll(optimization);
         LOG.info(
             "event_type=PROMPT_ASSEMBLED component_id=PROMPT-ASSEMBLER "
                 + "message=\"prompt assembly completed\" "
@@ -150,7 +208,7 @@ public final class PromptAssembler {
             request.requestId(),
             request.correlationId(),
             UUID.randomUUID(),
-            Map.of("final_token_count", result.finalTokenCount()));
+            fields);
     }
 
     /** Routes {@code instruction} (if present) to the region its own {@code stability} names; returns its token estimate. */

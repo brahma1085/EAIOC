@@ -54,7 +54,9 @@ public class ControlPlaneConfiguration {
 
     @Bean
     PromptAssembler promptAssembler() {
-        return new PromptAssembler();
+        // duplicate-block elimination of the user input, counted with the same tokenizer as the sanitizer
+        return new PromptAssembler(new com.eaioc.controlplane.prompt_assembler.DuplicateBlockEliminator(),
+            new com.eaioc.controlplane.pipeline.t1_context.sanitizer.JTokkitTokenCounter());
     }
 
     @Bean
