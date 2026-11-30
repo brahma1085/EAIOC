@@ -160,20 +160,36 @@ public final class PromptAssembler {
                 if (request.developerContext() != null) {
                     protectedTexts.add(request.developerContext().content());
                 }
-                DuplicateBlockEliminator.Result r = eliminator.apply(userText, protectedTexts);
-                if (r.removedBlocks() > 0) {
-                    int optimizedTokens = counter.countTokens(r.text());
-                    userText = r.text();
-                    optimization = new LinkedHashMap<>();
-                    optimization.put("dedup_removed_blocks", r.removedBlocks());
-                    optimization.put("dedup_tokens_saved", userTokens - optimizedTokens);
-                    userTokens = optimizedTokens;
+                if (!counter.identity().equals(sanitized.counter())) {
+                    // counts from different tokenizers are not comparable: do not claim a saving
+                    optimization = Map.of("dedup_skipped", "counter_mismatch");
+                } else {
+                    DuplicateBlockEliminator.Result r = eliminator.apply(userText, protectedTexts);
+                    if (r.removedBlocks() > 0) {
+                        int optimizedTokens = counter.countTokens(r.text());
+                        if (optimizedTokens < userTokens) { // only a net-positive change is applied or reported
+                            optimization = new LinkedHashMap<>();
+                            optimization.put("dedup_removed_blocks", r.removedBlocks());
+                            optimization.put("dedup_tokens_saved", userTokens - optimizedTokens);
+                            userText = r.text();
+                            userTokens = optimizedTokens;
+                        } else {
+                            optimization = Map.of("dedup_skipped", "no_token_saving");
+                        }
+                    }
                 }
             } catch (RuntimeException e) {
                 // fail-open: an optimization failure never rejects an authorized request; keep the original input
                 userText = sanitized.sanitizedInput();
                 userTokens = sanitized.tokenCountPost();
                 optimization = Map.of("dedup_failed", e.getClass().getSimpleName());
+                LOG.warn(
+                    "event_type=PROMPT_OPTIMIZATION_FALLBACK component_id=PROMPT-ASSEMBLER "
+                        + "message=\"duplicate-block elimination failed; original input kept\" "
+                        + "tenant_id={} request_id={} correlation_id={} span_id={} parent_span_id=null "
+                        + "fields={}",
+                    request.tenantId(), request.requestId(), request.correlationId(), UUID.randomUUID(),
+                    Map.of("exception_class", e.getClass().getSimpleName()));
             }
         }
         append(volatileSuffix, userText);

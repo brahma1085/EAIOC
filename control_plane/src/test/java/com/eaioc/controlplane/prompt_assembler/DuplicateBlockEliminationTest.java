@@ -82,8 +82,11 @@ class DuplicateBlockEliminationTest {
         String joined = a + "\n\n" + near;
         assertEquals(joined, ELIMINATOR.apply(joined, List.of()).text());
 
+        // interior spacing is significant: it is not an exact duplicate
         String spaced = "The   deployment failed because the migration step\ttimed out after thirty seconds.";
-        assertEquals(a, ELIMINATOR.apply(a + "\n\n" + spaced, List.of()).text());
+        assertEquals(0, ELIMINATOR.apply(a + "\n\n" + spaced, List.of()).removedBlocks());
+        // trailing whitespace is not significant
+        assertEquals(a, ELIMINATOR.apply(a + "\n\n" + a + "   ", List.of()).text());
     }
 
     @Test
@@ -168,6 +171,201 @@ class DuplicateBlockEliminationTest {
         assertThrows(IllegalArgumentException.class, () -> new PromptAssembler(null, COUNTER));
     }
 
+    // ------------------------------------------------------------------ safety remediation (quality review)
+
+    private static final String LONG_A = "Alpha paragraph with enough characters to be eligible for duplicate removal here.";
+    private static final String LONG_B = "Beta paragraph, also long enough to be eligible for duplicate removal in this test.";
+
+    @Test
+    void wholeUserInputEqualToProtectedText_isANoOp_theRequestIsNeverErased() {
+        DuplicateBlockEliminator.Result r = ELIMINATOR.apply(POLICY, List.of(POLICY));
+        assertSame(POLICY, r.text());
+        assertEquals(0, r.removedBlocks());
+
+        String twoBlocks = POLICY + "\n\n" + ASK;
+        DuplicateBlockEliminator.Result both = ELIMINATOR.apply(twoBlocks, List.of(POLICY, ASK));
+        assertSame(twoBlocks, both.text());
+    }
+
+    @Test
+    void indentationOrLayoutDifferences_areNotDuplicates() {
+        String py1 = "def f(x):\n    if x:\n        return compute_the_important_value_for(x)";
+        String py2 = "def f(x):\n    if x:\n    return compute_the_important_value_for(x)";
+        assertEquals(0, ELIMINATOR.apply(py1 + "\n\n" + py2, List.of()).removedBlocks());
+
+        String nested = "  child_key: a_sufficiently_long_value_to_pass_the_minimum_length_x";
+        String top = "child_key: a_sufficiently_long_value_to_pass_the_minimum_length_x";
+        assertEquals(0, ELIMINATOR.apply(nested + "\n\n" + top, List.of()).removedBlocks());
+
+        // identical layout is still a duplicate
+        assertEquals(1, ELIMINATOR.apply(py1 + "\n\n" + py1, List.of()).removedBlocks());
+    }
+
+    @Test
+    void fencedCode_isOneBlock_neverSplitOnItsInternalBlankLines() {
+        String shared = "    return the_shared_statement_that_is_long_enough_to_be_eligible(x)";
+        String f1 = "```python\ndef f(x):\n    a = 1\n\n" + shared + "\n\n    b = 2\n```";
+        String f2 = "```python\ndef g(x):\n    c = 3\n\n" + shared + "\n\n    d = 4\n```";
+        String text = f1 + "\n\n" + f2;
+        assertSame(text, ELIMINATOR.apply(text, List.of()).text(), "a shared fragment must not be cut out of a fence");
+
+        // a whole identical fence is a genuine duplicate
+        assertEquals(f1, ELIMINATOR.apply(f1 + "\n\n" + f1, List.of()).text());
+    }
+
+    @Test
+    void originalSeparatorsAndTrailingTextArePreserved_onlyTheRemovedBlockGoes() {
+        String text = LONG_A + "\r\n\r\n" + LONG_A + "\n\n\n\n" + LONG_B + "\n\n";
+        // a removed block goes with the separator that followed it; every other separator is untouched
+        assertEquals(LONG_A + "\r\n\r\n" + LONG_B + "\n\n", ELIMINATOR.apply(text, List.of()).text());
+
+        String lead = "\n  " + LONG_A + "\n\n" + LONG_B + "\n\n  " + LONG_A + "\n";
+        assertEquals("\n  " + LONG_A + "\n\n" + LONG_B + "\n", ELIMINATOR.apply(lead, List.of()).text());
+    }
+
+    @Test
+    void crlfAndTabVariants_ofTheSameBlock_areDuplicates() {
+        String crlf = "Line one of a block that is long enough\r\nline two of the same block continues here";
+        String lf = "Line one of a block that is long enough\nline two of the same block continues here";
+        assertEquals(1, ELIMINATOR.apply(crlf + "\n\n" + lf, List.of()).removedBlocks());
+    }
+
+    @Test
+    void assembler_developerInstructionAlsoSeedsTheComparison_andInstructionsStayIntact() {
+        ControlPlaneRequest req = request(POLICY + "\n\n" + ASK, null,
+            instruction(POLICY, InstructionContext.Type.DEVELOPER, InstructionContext.Stability.STABLE));
+        SanitizerOutput sanitized = new Sanitizer().sanitize(req);
+        AssembledPrompt out = new PromptAssembler(ELIMINATOR, COUNTER)
+            .assemble(req, sanitized, BudgetEnforcementResult.ok());
+
+        assertEquals(POLICY, out.cacheablePrefix());
+        assertEquals(0, count(out.volatileSuffix(), POLICY));
+        assertEquals(1, count(out.volatileSuffix(), ASK));
+    }
+
+    @Test
+    void assembler_failsOpen_whenTheTokenCounterThrows_andKeepsTheOriginalCount() {
+        TokenCounter failing = new TokenCounter() {
+            @Override
+            public com.eaioc.controlplane.pipeline.t1_context.sanitizer.TokenCounterIdentity identity() {
+                return COUNTER.identity();
+            }
+
+            @Override
+            public int countTokens(String text) {
+                throw new IllegalStateException("counter down");
+            }
+        };
+        ControlPlaneRequest req = request(STACK + "\n\n" + STACK, null, null);
+        SanitizerOutput sanitized = new Sanitizer().sanitize(req);
+
+        AssembledPrompt out = new PromptAssembler(ELIMINATOR, failing)
+            .assemble(req, sanitized, BudgetEnforcementResult.ok());
+
+        assertEquals(2, count(out.volatileSuffix(), STACK), "original input kept");
+        assertEquals(sanitized.tokenCountPost(), out.finalTokenCount(), "no optimized measurement reported");
+    }
+
+    @Test
+    void assembler_skipsTheOptimization_whenTheCounterIsNotTheSanitizersTokenizer() {
+        TokenCounter other = new TokenCounter() {
+            @Override
+            public com.eaioc.controlplane.pipeline.t1_context.sanitizer.TokenCounterIdentity identity() {
+                return new com.eaioc.controlplane.pipeline.t1_context.sanitizer.TokenCounterIdentity("other", "0");
+            }
+
+            @Override
+            public int countTokens(String text) {
+                return COUNTER.countTokens(text);
+            }
+        };
+        ControlPlaneRequest req = request(STACK + "\n\n" + STACK, null, null);
+        SanitizerOutput sanitized = new Sanitizer().sanitize(req);
+
+        AssembledPrompt out = new PromptAssembler(ELIMINATOR, other)
+            .assemble(req, sanitized, BudgetEnforcementResult.ok());
+
+        assertEquals(2, count(out.volatileSuffix(), STACK));
+        assertEquals(sanitized.tokenCountPost(), out.finalTokenCount());
+    }
+
+    @Test
+    void assembler_leavesAnAllDuplicateOfProtectedInputIntact_soTheRequestIsStillSent() {
+        ControlPlaneRequest req = request(POLICY, instruction(POLICY,
+            InstructionContext.Type.SYSTEM, InstructionContext.Stability.STABLE), null);
+        SanitizerOutput sanitized = new Sanitizer().sanitize(req);
+        AssembledPrompt out = new PromptAssembler(ELIMINATOR, COUNTER)
+            .assemble(req, sanitized, BudgetEnforcementResult.ok());
+
+        assertEquals(1, count(out.volatileSuffix(), POLICY), "the user's request text must still be present");
+    }
+
+    @Test
+    void tildeFence_isOneBlock_andABacktickFenceIsNotClosedByTildes() {
+        String shared = "    return the_shared_statement_that_is_long_enough_to_be_eligible(x)";
+        String f1 = "~~~\nhead one\n\n" + shared + "\n~~~";
+        String f2 = "~~~\nhead two\n\n" + shared + "\n~~~";
+        assertEquals(0, ELIMINATOR.apply(f1 + "\n\n" + f2, List.of()).removedBlocks());
+
+        String open = "```\nfirst\n~~~\n\n" + shared + "\n\nsecond\n\n" + shared;
+        assertEquals(0, ELIMINATOR.apply(open, List.of()).removedBlocks(), "~~~ does not close a ``` fence");
+    }
+
+    @Test
+    void unclosedFence_swallowsTheRest_soNothingAfterItIsRemoved() {
+        String text = "```\n" + LONG_A + "\n\n" + LONG_A;
+        assertSame(text, ELIMINATOR.apply(text, List.of()).text());
+    }
+
+    @Test
+    void otherLineTerminators_areBlockBoundariesAndArePreservedByteForByte() {
+        String text = LONG_A + "\r\r" + LONG_B + "\r\r" + LONG_A + "\u2028\u2028" + LONG_B + "\u2028\u2028";
+        // only the repeated A goes, with the separator that followed it; the rest is untouched
+        DuplicateBlockEliminator.Result r = ELIMINATOR.apply(text, List.of());
+        assertEquals(2, r.removedBlocks());
+        assertEquals(LONG_A + "\r\r" + LONG_B + "  ", r.text()); // original trailing text kept
+    }
+
+    @Test
+    void removalOrdering_firstBlockProtected_thenKeptFollowedByRemoved_andAllButOne() {
+        // first block duplicates protected text: removed with its following separator
+        assertEquals(LONG_B, ELIMINATOR.apply(LONG_A + "\n\n" + LONG_B, List.of(LONG_A)).text());
+        // kept followed by several removed blocks keeps the trailing text
+        assertEquals(LONG_A + "\n\n" + LONG_B + "\n",
+            ELIMINATOR.apply(LONG_A + "\n\n" + LONG_B + "\n\n" + LONG_A + "\n\n" + LONG_B + "\n", List.of()).text());
+        // all but one removed
+        assertEquals(LONG_A, ELIMINATOR.apply(LONG_A + "\n\n" + LONG_A + "\n\n" + LONG_A, List.of()).text());
+    }
+
+    @Test
+    void thresholdCountsCollapsedContent_soShortIndentedStructureIsNeverRemoved() {
+        String list = "    - a\n    - b\n    - c\n    - d\n    - e\n    - f";
+        String text = list + "\n\n" + list;
+        assertSame(text, ELIMINATOR.apply(text, List.of()).text());
+    }
+
+    @Test
+    void assembler_skipsWhenTheRecountIsNotASaving() {
+        TokenCounter inflated = new TokenCounter() {
+            @Override
+            public com.eaioc.controlplane.pipeline.t1_context.sanitizer.TokenCounterIdentity identity() {
+                return COUNTER.identity();
+            }
+
+            @Override
+            public int countTokens(String text) {
+                return 1_000_000;
+            }
+        };
+        ControlPlaneRequest req = request(STACK + "\n\n" + STACK, null, null);
+        SanitizerOutput sanitized = new Sanitizer().sanitize(req);
+        AssembledPrompt out = new PromptAssembler(ELIMINATOR, inflated)
+            .assemble(req, sanitized, BudgetEnforcementResult.ok());
+
+        assertEquals(2, count(out.volatileSuffix(), STACK), "no net saving: the original is kept");
+        assertEquals(sanitized.tokenCountPost(), out.finalTokenCount());
+    }
+
     // ------------------------------------------------------------------ the experiment
 
     private record Case(String name, String userInput, InstructionContext system, int expectedRemoved) {
@@ -237,7 +435,6 @@ class DuplicateBlockEliminationTest {
                 ELIMINATOR.apply(c.userInput(), protectedOf(c.system()));
             }
             double usPerCall = (System.nanoTime() - t0) / 200.0 / 1000.0;
-            assertTrue(usPerCall >= 0);
 
             totalBaseTokens += baseTokens;
             totalOptTokens += optTokens;

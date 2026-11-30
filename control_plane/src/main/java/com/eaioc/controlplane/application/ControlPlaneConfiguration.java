@@ -8,6 +8,8 @@ import com.eaioc.controlplane.pipeline.t1_context.sanitizer.Sanitizer;
 import com.eaioc.controlplane.policy.context_policy.CostReconciler;
 import com.eaioc.controlplane.policy.context_policy.PreExecutionBudgetGate;
 import com.eaioc.controlplane.policy.context_policy.PreExecutionCostEstimator;
+import com.eaioc.controlplane.pipeline.t1_context.sanitizer.JTokkitTokenCounter;
+import com.eaioc.controlplane.prompt_assembler.DuplicateBlockEliminator;
 import com.eaioc.controlplane.prompt_assembler.PromptAssembler;
 import com.eaioc.controlplane.providers.adapters.ExecutionPort;
 import com.eaioc.controlplane.providers.profiles.ConfiguredConversionSource;
@@ -19,6 +21,7 @@ import com.eaioc.controlplane.providers.profiles.TokenizerSources;
 import java.time.Clock;
 import java.util.List;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -52,11 +55,20 @@ public class ControlPlaneConfiguration {
         return new Sanitizer();
     }
 
+    /**
+     * Duplicate-block elimination of the user input is an <b>explicit opt-in</b>
+     * ({@code eaioc.optimization.duplicate-block-elimination.enabled=true}; default {@code false}):
+     * exact-match removal cannot tell intentional repetition (emphasis, "repeat this twice", counting
+     * tasks) from redundancy, and no semantic quality checkpoint exists yet for it, so it is not on by
+     * default. The counter is the sanitizer's own tokenizer, so the before/after counts are comparable.
+     */
     @Bean
-    PromptAssembler promptAssembler() {
-        // duplicate-block elimination of the user input, counted with the same tokenizer as the sanitizer
-        return new PromptAssembler(new com.eaioc.controlplane.prompt_assembler.DuplicateBlockEliminator(),
-            new com.eaioc.controlplane.pipeline.t1_context.sanitizer.JTokkitTokenCounter());
+    PromptAssembler promptAssembler(
+            @Value("${eaioc.optimization.duplicate-block-elimination.enabled:false}") boolean dedupEnabled) {
+        if (!dedupEnabled) {
+            return new PromptAssembler();
+        }
+        return new PromptAssembler(new DuplicateBlockEliminator(), new JTokkitTokenCounter());
     }
 
     @Bean
