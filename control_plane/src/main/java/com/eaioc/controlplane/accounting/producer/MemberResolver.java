@@ -100,7 +100,7 @@ final class MemberResolver {
     private static void resolveUsage(ExecutionResult result, EnumMap<LedgerMember, ResolvedMember> out) {
         ExecutionUsage u = result.usage();
         // retained.actual_input_tokens is read as "total input tokens". A provider's input_tokens may exclude
-        // cache read/creation tokens (the Anthropic adapter documents that it does), so when any cache token
+        // cache read/creation tokens (an adapter may document that it does), so when any cache token
         // count is reported above zero the provider's input_tokens is NOT that total. The corpus defines no
         // total, so none is computed (no fabrication, no double counting): the member is not measured then.
         // The provider-reported values remain intact in input.cached_input and the usage record itself.
