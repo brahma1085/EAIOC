@@ -28,6 +28,11 @@ import java.util.Set;
  * If removal would leave no block at all (the whole user input duplicates protected text), the input is
  * returned unchanged so a request is never reduced to nothing.
  *
+ * <p><b>Interim and non-canonical.</b> This is an operator-directed, user-input-text-only stand-in, not the
+ * canonical {@code T1.10-CONTEXT-DEDUPLICATOR} (TECH-004, INTF-007), which operates on {@code ContextItem[]}
+ * under a tenant scope and does not exist yet (its types are not in {@code core/}). Its result passes through
+ * {@link DuplicateBlockQualityGate} and is recorded as a {@link DuplicateBlockDecision}.
+ *
  * <p>Known limit: identical text can be intentional (emphasis, "repeat this twice", counting or
  * transformation tasks, legal wording); exact matching cannot tell, which is why callers must enable this
  * deliberately. Pure and deterministic: no similarity heuristics, no model call. Callers must treat any
@@ -109,6 +114,47 @@ public class DuplicateBlockEliminator {
         return new Result(out.toString(), removed, removedChars);
     }
 
+    /** The block texts of {@code text}, as this eliminator defines blocks (used by the quality gate). */
+    static List<String> blockTexts(String text) {
+        List<String> blocks = new ArrayList<>();
+        for (Span span : spans(text)) {
+            blocks.add(text.substring(span.start(), span.end()));
+        }
+        return blocks;
+    }
+
+    /** Text before the first block (blank lines only), preserved verbatim by {@link #apply}. */
+    static String leadingText(String text) {
+        List<Span> spans = spans(text);
+        return spans.isEmpty() ? text : text.substring(0, spans.get(0).start());
+    }
+
+    /** Text after the last block, preserved verbatim by {@link #apply}. */
+    static String trailingText(String text) {
+        List<Span> spans = spans(text);
+        return spans.isEmpty() ? "" : text.substring(spans.get(spans.size() - 1).end());
+    }
+
+    /** The text between consecutive blocks (index i is the separator after block i), preserved by {@link #apply}. */
+    static List<String> separatorTexts(String text) {
+        List<Span> spans = spans(text);
+        List<String> separators = new ArrayList<>();
+        for (int i = 0; i + 1 < spans.size(); i++) {
+            separators.add(text.substring(spans.get(i).end(), spans.get(i + 1).start()));
+        }
+        return separators;
+    }
+
+    /** The comparison key of a block, exactly as {@link #apply} computes it. */
+    static String comparisonKey(String block) {
+        return key(block);
+    }
+
+    /** True when a block is long enough to be eligible (content with whitespace runs collapsed). */
+    static boolean eligible(String key) {
+        return contentLength(key) >= MIN_BLOCK_CHARS;
+    }
+
     /**
      * Splits {@code text} into blocks (runs of non-blank lines; a fenced region is one block). Each span
      * starts at its first line's first character (indentation included) and ends before its last line's
@@ -166,7 +212,8 @@ public class DuplicateBlockEliminator {
     }
 
     private static boolean isTerminator(char c) {
-        return c == '\n' || c == '\r' || c == '\u0085' || c == ' ' || c == ' ';
+        // exactly the characters the regex \R treats as line breaks (so the splitter and key() agree)
+        return c == 0x0A || c == 0x0D || c == 0x0B || c == 0x0C || c == 0x85 || c == 0x2028 || c == 0x2029;
     }
 
     /** Returns {fenceChar, length} if {@code line} opens a ``` or ~~~ fence (up to 3 spaces of indent), else null. */

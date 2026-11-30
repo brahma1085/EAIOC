@@ -9,6 +9,7 @@ import com.eaioc.controlplane.policy.context_policy.CostReconciler;
 import com.eaioc.controlplane.policy.context_policy.PreExecutionBudgetGate;
 import com.eaioc.controlplane.policy.context_policy.PreExecutionCostEstimator;
 import com.eaioc.controlplane.pipeline.t1_context.sanitizer.JTokkitTokenCounter;
+import com.eaioc.controlplane.prompt_assembler.DuplicateBlockDecisionSink;
 import com.eaioc.controlplane.prompt_assembler.DuplicateBlockEliminator;
 import com.eaioc.controlplane.prompt_assembler.PromptAssembler;
 import com.eaioc.controlplane.providers.adapters.ExecutionPort;
@@ -64,11 +65,14 @@ public class ControlPlaneConfiguration {
      */
     @Bean
     PromptAssembler promptAssembler(
-            @Value("${eaioc.optimization.duplicate-block-elimination.enabled:false}") boolean dedupEnabled) {
+            @Value("${eaioc.optimization.duplicate-block-elimination.enabled:false}") boolean dedupEnabled,
+            ObjectProvider<DuplicateBlockDecisionSink> decisionSink) {
         if (!dedupEnabled) {
             return new PromptAssembler();
         }
-        return new PromptAssembler(new DuplicateBlockEliminator(), new JTokkitTokenCounter());
+        // an optional DuplicateBlockDecisionSink bean receives every decision (applied, rejected, failed open)
+        return new PromptAssembler(
+            new DuplicateBlockEliminator(), new JTokkitTokenCounter(), decisionSink.getIfAvailable());
     }
 
     @Bean

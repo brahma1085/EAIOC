@@ -44,7 +44,7 @@ gates" see the reduced prompt was inaccurate (see Activation).
 
 ```
 cd control_plane
-mvn -o test -Dtest=DuplicateBlockEliminationTest     # 22 tests; the EXPERIMENT lines are printed to the console
+mvn -o test -Dtest=DuplicateBlockEliminationTest     # 28 tests; the EXPERIMENT lines are printed to the console
 ```
 
 ## Results (synthetic workload, measured on this machine)
@@ -78,3 +78,48 @@ indicative local timing, not a benchmark, and is not asserted by the test.
 - Only user input is optimized. The request schema carries no retrieved-context list, so deduplication across retrieved
   documents, tool results or conversation turns is not covered.
 - The measurement does not include provider-reported usage; cost is not computed.
+
+## TECH-004 quality gate and decision record (interim, operator-directed)
+
+**Status labels.** IMPLEMENTED and TESTED (offline). Review and verification evidence is recorded with the commit, not asserted here.
+**Not** the canonical component: `T1.10-CONTEXT-DEDUPLICATOR` / INTF-007 operates on `ContextItem[]` under a tenant
+scope; those types are not in `core/` (`EXE-P1.1.A` unapproved, `EXE-P1.1.B` blocked, and the plan forbids stand-in core
+types), so relocation is **blocked and deliberately not attempted**. This work is not a registered plan unit (same
+operator-directed precedent as plan v1.1.27-29). Maturity stays 0 (RESEARCH); default stays OFF.
+
+**Acceptance conditions** (`DuplicateBlockQualityGate` re-checks the eliminator's output; any failure keeps the original
+input, status `REJECTED_STRUCTURE`, with a fixed reason code):
+1. the request is not reduced to nothing;
+2. line level, independent of the eliminator's splitter: no distinct original line vanished (each survives in the
+   optimized text or in protected text) and the optimized lines are an in-order subsequence of the original lines;
+3. block level: kept blocks are a byte-identical in-order subsequence; text before the first block, after the last block
+   and the separator that followed each kept block are unchanged; every removed block is at least 40 content characters and has an equal-key canonical copy earlier in the
+   user text or in protected text; removal counts match.
+Then the caller adds: tokenizer identity equals the sanitizer's (`REJECTED_COUNTER_MISMATCH`), and a demonstrated local
+token saving (`REJECTED_NO_SAVING`). Any exception fails open (`FAILED_OPEN`, WARN, original kept). `NO_DUPLICATES` is an
+exact no-op. Only `APPLIED` changes the text.
+
+**What this proves, and what it does not.** It establishes *structural preservation* of an exact-match removal (only exact
+duplicate blocks went, modulo the key's tolerance for trailing whitespace and line-ending style, the first occurrence stayed, protected text untouched). It does **not** establish
+semantic equivalence: intentional repetition and counting/transform tasks remain affected when an operator opts in.
+`QG-006` (semantic equivalence, probabilistic, calibrated verifier) is not applied: no live model evaluation is
+available or performed, and no semantic score is invented.
+
+**Decision record and reversibility.** `DuplicateBlockDecision` (unit-local) carries status, a fixed reason code, the
+original text, the text actually used, removed-block count, local token counts before/after and the tokenizer identity;
+it carries `tenantId`/`requestId` and is handed to an optional `DuplicateBlockDecisionSink` (constructor argument or bean; a sink receives request content and must keep it scoped to that tenant/request) and summarized in the
+`PROMPT_ASSEMBLED` log line (`dedup_status`, `dedup_reason`, `dedup_tokens_before_local`, `dedup_tokens_after_local`,
+`dedup_counter`; never content). The original also remains in `SanitizerOutput`. **Gap, not conformance:** this does not
+satisfy `interfaces.md` §22.3's requirement to emit a `ReversibilityRecord` (§4.2: token-range `removed_ranges`,
+`recovery_pointer`, `expires_at`, `confidence`); there is no persistence or expiry, ranges are character-based, and
+confidence is not carried (deterministic). Conformance is deferred to the canonical relocation; persistence is open
+(`interfaces.md` §38 Q3, §27.3 gap -51). No `ReversibilityRecord`-shaped type was invented.
+
+**Measurement.** Unchanged and sufficient for this stage: local tokenizer counts only (before/after, same tokenizer
+identity), shown in the decision and the log. They are input-token estimates, **not** provider-billed tokens, **not** a
+net saving (the stage's own overhead is not netted out), and no cost is derived. Nothing is written to any ledger field;
+a rejected or failed attempt is never reported as a saving (`tokensSaved() == 0`).
+
+**Not covered:** `ContextItem`-level scope, `context_version` stamping, tenant/organization pair verification (TS-5),
+near-duplicate handling (EC-016) and newer-version retention (EC-017) (exact keys only, so neither can trigger),
+retrieved context / tool results / history, recall@K, and any provider-level or financial saving.

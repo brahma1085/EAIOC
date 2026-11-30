@@ -23,6 +23,11 @@ class DuplicateBlockActivationTest {
     private static final String BLOCK = "java.lang.IllegalStateException: connection pool exhausted while "
         + "acquiring a connection for tenant-a (waited 30000 ms)";
 
+    private static final org.springframework.beans.factory.ObjectProvider<
+            com.eaioc.controlplane.prompt_assembler.DuplicateBlockDecisionSink> NO_SINK =
+        new org.springframework.beans.factory.support.DefaultListableBeanFactory()
+            .getBeanProvider(com.eaioc.controlplane.prompt_assembler.DuplicateBlockDecisionSink.class);
+
     private static String suffixFor(PromptAssembler assembler) {
         ControlPlaneRequest req = new ControlPlaneRequest(
             "1.0.0", "req-act-1", "corr-act-1", "tenant-act", "org-act",
@@ -51,17 +56,18 @@ class DuplicateBlockActivationTest {
 
     @Test
     void default_isOff_theUserInputIsNotOptimized() {
-        assertEquals(2, occurrences(suffixFor(new ControlPlaneConfiguration().promptAssembler(false))));
+        assertEquals(2, occurrences(suffixFor(new ControlPlaneConfiguration().promptAssembler(false, NO_SINK))));
     }
 
     @Test
     void property_true_enablesTheOptimization() {
-        assertEquals(1, occurrences(suffixFor(new ControlPlaneConfiguration().promptAssembler(true))));
+        assertEquals(1, occurrences(suffixFor(new ControlPlaneConfiguration().promptAssembler(true, NO_SINK))));
     }
 
     @Test
     void theDeclaredPropertyDefault_isFalse() throws Exception {
-        var m = ControlPlaneConfiguration.class.getDeclaredMethod("promptAssembler", boolean.class);
+        var m = ControlPlaneConfiguration.class.getDeclaredMethod("promptAssembler", boolean.class,
+            org.springframework.beans.factory.ObjectProvider.class);
         var value = m.getParameters()[0].getAnnotation(org.springframework.beans.factory.annotation.Value.class);
         assertTrue(value.value().endsWith(":false}"), "property default must be false");
     }

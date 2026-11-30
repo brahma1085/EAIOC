@@ -113,10 +113,11 @@ public final class PromptAssembler {
     /** Optional context optimization; {@code null} means none (the original behavior). */
     private final DuplicateBlockEliminator eliminator;
     private final TokenCounter counter;
+    private final DuplicateBlockDecisionSink decisionSink;
 
     /** No optimization: behavior identical to before the duplicate-block optimization existed. */
     public PromptAssembler() {
-        this(null, null);
+        this(null, null, null);
     }
 
     /**
@@ -125,11 +126,34 @@ public final class PromptAssembler {
      * comparable. The optimization fails open: any failure keeps the original input.
      */
     public PromptAssembler(DuplicateBlockEliminator eliminator, TokenCounter counter) {
+        this(eliminator, counter, null);
+    }
+
+    /**
+     * As above, and every duplicate-block {@link DuplicateBlockDecision} (applied, rejected, failed open, with
+     * the original text and local token counts) is also handed to {@code decisionSink}, so an operator, a test
+     * or a later measurement layer can inspect it. A failing sink never affects the request.
+     */
+    public PromptAssembler(
+            DuplicateBlockEliminator eliminator, TokenCounter counter, DuplicateBlockDecisionSink decisionSink) {
         if ((eliminator == null) != (counter == null)) {
             throw new IllegalArgumentException("eliminator and counter must be supplied together");
         }
         this.eliminator = eliminator;
         this.counter = counter;
+        this.decisionSink = decisionSink;
+    }
+
+    private void publish(DuplicateBlockDecision decision) {
+        if (decision == null || decisionSink == null) {
+            return;
+        }
+        try {
+            decisionSink.accept(decision);
+        } catch (RuntimeException e) {
+            LOG.warn("event_type=PROMPT_OPTIMIZATION_SINK_FAILED component_id=PROMPT-ASSEMBLER "
+                + "message=\"decision sink failed; ignored\" fields={}", Map.of("exception_class", e.getClass().getSimpleName()));
+        }
     }
 
     public AssembledPrompt assemble(
@@ -150,47 +174,11 @@ public final class PromptAssembler {
         // must be appended after it, never before.
         String userText = sanitized.sanitizedInput();
         int userTokens = sanitized.tokenCountPost();
-        Map<String, Object> optimization = Map.of();
+        DuplicateBlockDecision decision = null;
         if (eliminator != null) {
-            try {
-                List<String> protectedTexts = new ArrayList<>();
-                if (request.systemContext() != null) {
-                    protectedTexts.add(request.systemContext().content());
-                }
-                if (request.developerContext() != null) {
-                    protectedTexts.add(request.developerContext().content());
-                }
-                if (!counter.identity().equals(sanitized.counter())) {
-                    // counts from different tokenizers are not comparable: do not claim a saving
-                    optimization = Map.of("dedup_skipped", "counter_mismatch");
-                } else {
-                    DuplicateBlockEliminator.Result r = eliminator.apply(userText, protectedTexts);
-                    if (r.removedBlocks() > 0) {
-                        int optimizedTokens = counter.countTokens(r.text());
-                        if (optimizedTokens < userTokens) { // only a net-positive change is applied or reported
-                            optimization = new LinkedHashMap<>();
-                            optimization.put("dedup_removed_blocks", r.removedBlocks());
-                            optimization.put("dedup_tokens_saved", userTokens - optimizedTokens);
-                            userText = r.text();
-                            userTokens = optimizedTokens;
-                        } else {
-                            optimization = Map.of("dedup_skipped", "no_token_saving");
-                        }
-                    }
-                }
-            } catch (RuntimeException e) {
-                // fail-open: an optimization failure never rejects an authorized request; keep the original input
-                userText = sanitized.sanitizedInput();
-                userTokens = sanitized.tokenCountPost();
-                optimization = Map.of("dedup_failed", e.getClass().getSimpleName());
-                LOG.warn(
-                    "event_type=PROMPT_OPTIMIZATION_FALLBACK component_id=PROMPT-ASSEMBLER "
-                        + "message=\"duplicate-block elimination failed; original input kept\" "
-                        + "tenant_id={} request_id={} correlation_id={} span_id={} parent_span_id=null "
-                        + "fields={}",
-                    request.tenantId(), request.requestId(), request.correlationId(), UUID.randomUUID(),
-                    Map.of("exception_class", e.getClass().getSimpleName()));
-            }
+            decision = decide(request, sanitized);
+            userText = decision.appliedText();
+            userTokens = decision.tokensAfter();
         }
         append(volatileSuffix, userText);
         tokenCount += userTokens;
@@ -200,21 +188,90 @@ public final class PromptAssembler {
 
         AssembledPrompt result = new AssembledPrompt(
             cacheablePrefix.toString(), semiStableRegion.toString(), volatileSuffix.toString(), tokenCount);
-        logAssembled(request, result, optimization);
+        logAssembled(request, result, decision);
+        publish(decision);
         return result;
+    }
+
+    /**
+     * One duplicate-block elimination attempt, decided in this order: tokenizer comparability, elimination,
+     * the deterministic structural quality gate, and a demonstrated token saving. Anything but all four
+     * passing leaves the original sanitized input in place; any {@code RuntimeException} fails open
+     * ({@code FAILED_OPEN}, original input and count, WARN). Local token estimates only: never provider-billed
+     * and not a net saving (the eliminator's own overhead is not measured here).
+     */
+    private DuplicateBlockDecision decide(ControlPlaneRequest request, SanitizerOutput sanitized) {
+        String original = sanitized.sanitizedInput();
+        int before = sanitized.tokenCountPost();
+        try {
+            if (!counter.identity().equals(sanitized.counter())) {
+                return keep(DuplicateBlockDecision.Status.REJECTED_COUNTER_MISMATCH, "counter_mismatch", request, sanitized);
+            }
+            List<String> protectedTexts = new ArrayList<>();
+            if (request.systemContext() != null) {
+                protectedTexts.add(request.systemContext().content());
+            }
+            if (request.developerContext() != null) {
+                protectedTexts.add(request.developerContext().content());
+            }
+            DuplicateBlockEliminator.Result r = eliminator.apply(original, protectedTexts);
+            if (r.removedBlocks() == 0) {
+                return keep(DuplicateBlockDecision.Status.NO_DUPLICATES, "no_eligible_duplicate", request, sanitized);
+            }
+            String violation = DuplicateBlockQualityGate.violation(original, protectedTexts, r);
+            if (violation != null) {
+                return keep(DuplicateBlockDecision.Status.REJECTED_STRUCTURE, violation, request, sanitized);
+            }
+            int after = counter.countTokens(r.text());
+            if (after >= before) { // only a demonstrated token saving is applied
+                return keep(DuplicateBlockDecision.Status.REJECTED_NO_SAVING, "no_token_saving", request, sanitized);
+            }
+            return new DuplicateBlockDecision(DuplicateBlockDecision.Status.APPLIED, "applied", original, r.text(),
+                r.removedBlocks(), before, after, sanitized.counter(), request.tenantId(), request.requestId());
+        } catch (RuntimeException e) {
+            // fail-open: an optimization failure never rejects an authorized request; keep the original input
+            LOG.warn(
+                "event_type=PROMPT_OPTIMIZATION_FALLBACK component_id=PROMPT-ASSEMBLER "
+                    + "message=\"duplicate-block elimination failed; original input kept\" "
+                    + "tenant_id={} request_id={} correlation_id={} span_id={} parent_span_id=null "
+                    + "fields={}",
+                request.tenantId(), request.requestId(), request.correlationId(), UUID.randomUUID(),
+                Map.of("exception_class", e.getClass().getSimpleName()));
+            return new DuplicateBlockDecision(DuplicateBlockDecision.Status.FAILED_OPEN, e.getClass().getSimpleName(),
+                original, original, 0, before, before, sanitized.counter(),
+                request.tenantId(), request.requestId());
+        }
+    }
+
+    private static DuplicateBlockDecision keep(
+            DuplicateBlockDecision.Status status, String reason, ControlPlaneRequest request, SanitizerOutput sanitized) {
+        return new DuplicateBlockDecision(status, reason, sanitized.sanitizedInput(), sanitized.sanitizedInput(),
+            0, sanitized.tokenCountPost(), sanitized.tokenCountPost(), sanitized.counter(),
+            request.tenantId(), request.requestId());
     }
 
     /**
      * Exactly one structured INFO line per successful call (conventions.md §17.2: "normal
      * optimization decisions"). {@code correlation_id} is {@code ControlPlaneRequest}'s own
      * required field (never null), unlike {@code Sanitizer}'s request fixture, so no fallback is
-     * needed here.
+     * needed here. When the duplicate-block optimization is configured the line also carries its
+     * decision ({@code dedup_status}, reason code, local token counts and tokenizer); never content.
      */
     private static void logAssembled(
-            ControlPlaneRequest request, AssembledPrompt result, Map<String, Object> optimization) {
+            ControlPlaneRequest request, AssembledPrompt result, DuplicateBlockDecision decision) {
         Map<String, Object> fields = new LinkedHashMap<>();
         fields.put("final_token_count", result.finalTokenCount());
-        fields.putAll(optimization);
+        if (decision != null) {
+            fields.put("dedup_status", decision.status().name());
+            fields.put("dedup_reason", decision.reason());
+            fields.put("dedup_tokens_before_local", decision.tokensBefore());
+            fields.put("dedup_tokens_after_local", decision.tokensAfter());
+            fields.put("dedup_counter", decision.counter().counterId() + "@" + decision.counter().counterVersion());
+            if (decision.applied()) {
+                fields.put("dedup_removed_blocks", decision.removedBlocks());
+                fields.put("dedup_tokens_saved", decision.tokensSaved());
+            }
+        }
         LOG.info(
             "event_type=PROMPT_ASSEMBLED component_id=PROMPT-ASSEMBLER "
                 + "message=\"prompt assembly completed\" "

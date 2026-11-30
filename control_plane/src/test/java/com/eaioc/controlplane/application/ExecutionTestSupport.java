@@ -59,6 +59,13 @@ final class ExecutionTestSupport {
     /** Boots the REAL production composition root, then supplies only the labelled stand-ins. */
     static AnnotationConfigApplicationContext start(Stand stand) {
         AnnotationConfigApplicationContext ctx = new AnnotationConfigApplicationContext();
+        register(ctx, stand);
+        ctx.refresh();
+        return ctx;
+    }
+
+    /** {@link #start} without the refresh, so a test can add properties or beans before the context starts. */
+    static void register(AnnotationConfigApplicationContext ctx, Stand stand) {
         ctx.register(EaiocApplication.class);
         ctx.registerBean("testClock", Clock.class, () -> Clock.fixed(NOW, ZoneOffset.UTC));
         if (stand.port() != null) {
@@ -73,8 +80,6 @@ final class ExecutionTestSupport {
         if (stand.overheadTokens() != null) {
             ctx.registerBean("testOverhead", AssemblyOverhead.class, () -> new AssemblyOverhead(stand.overheadTokens()));
         }
-        ctx.refresh();
-        return ctx;
     }
 
     /** Like {@link #start} but with a custom labelled tokenizer stand-in instead of the character counter. */
