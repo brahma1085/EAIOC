@@ -2,7 +2,7 @@
 
 **Document ID:** EAIOC-EXECPLAN-001
 **Status:** PRE-IMPLEMENTATION — Level 0 (RESEARCH). This document plans execution; it does not itself constitute implementation, and its existence does not change the repository's maturity level.
-**Version:** 1.1.35 — documentation low-finding cleanup of the v1.1.34 record (2026-12-02, §19.2.14): records the two correction and assessment rounds of v1.1.34, clarifies one §49.7 reference and adds navigation pointers to the DC-5 prerequisite; no approved decision, authorization condition or open decision changed; documentation/governance recording only; no Java, test, build file, contract, security, edge-case or ADR document changed; no implementation, approval or execution authorization. **Previous (1.1.34):** documentation consistency correction of the N-5/N-6/DC-5 record (2026-12-02, §19.2.13): adds the second sentence of the TS-8 generated-item row and the fallback-only-after-checks wordings to the N-5 comparison; records the `conventions.md` §13.11 fallback wording; adds DC-5 timing cross-references; records as open human decisions the inclusion of two TS-5 source sentences and whether `SOURCE-GAP-EXECPLAN-45` criterion (2) conditions `EXE-P1.1.B`; no approved decision changed; documentation/governance recording only; no Java, test, build file, contract, security, edge-case or ADR document changed; no implementation, approval or execution authorization. **Previous (1.1.33):** documentation precision correction of the N-5/N-6/DC-5 record (2026-12-02, §19.2.12): completes the restore-rule wording comparison (including `security.md` `SC-016`), records the "every other optimization fallback" wording of `architecture.md` §49.7 as unresolved, states that DC-5 timing is undecided and lists the open decisions; no approved decision changed; no Java, test, build file, contract, security, edge-case or ADR document changed; no implementation, approval or execution authorization. **Previous (1.1.32):** reconciles the v1.1.31 N-6/DC-5 record (2026-12-02, §19.2.11): the `RESTORE_ORIGINAL` rule stays subject to N-5; TS-5 source timing preserved; the DC-5 alignment prerequisite applies to `EXE-P1.1.B`; a cross-document consistency finding recorded; documentation/governance recording only; no Java, test, build file, `interfaces.md`, `architecture.md`, `conventions.md` or ADR changed; not implemented; `EXE-P1.1.A` not approved; `EXE-P1.1.B` blocked; no source gap closed. **Previous (1.1.31):** records the human decisions on finding N-6 (tenant-scope contract adopted in part, forward-looking; TS-5 invariant only) and on DC-5 (separate target definition, with a platform-wide validation-alignment prerequisite), 2026-12-02, §19.2.10; documentation/governance recording only; no Java, test, build file, `interfaces.md`, `architecture.md` or ADR changed; not implemented; `EXE-P1.1.A` not approved; `EXE-P1.1.B` blocked; no source gap closed. **Previous (1.1.30):** historical record of the operator-directed, NOT-registered TECH-004 duplicate-block context-optimization work (commits `17bb05f`, `eda6c3c`, `a535ffe`, 2026-11-30); documentation/governance recording only; no Java, test, build file or ADR changed by this correction; this record is NOT retroactive authorization: no `EXE-P1.*` unit existed, was executed or was approved for this work, and TECH-004 is a P1-tier technique implemented outside any registered unit by operator direction (the same unregistered precedent as v1.1.27–v1.1.29). **What exists (all three commits pushed to `origin/main`):** (1) `17bb05f` — `DuplicateBlockEliminator` (deterministic exact removal of user-input blocks of at least 40 content characters; first occurrence kept; system/developer text only seeds the comparison) wired into `PromptAssembler` through an optional `(eliminator, TokenCounter)` constructor; a six-case synthetic experiment (local JTokkit `CL100K_BASE` counts of the final assembled text, 633 to 453 tokens, 28.4%, not provider-billed, no cost computed); 702 tests at that commit (0 failures, 3 skipped); it was initially wired ON by default in `ControlPlaneConfiguration`. (2) `eda6c3c` — remediation after an independent Architect/Reviewer/Verifier review that reproduced three defects (a user input equal to a system/developer block was emptied; indentation-only differences were treated as duplicates; blank lines inside a code fence split it into independently deduplicated fragments): fenced code is one block, the comparison key keeps line structure and indentation, only a removed block and its following separator are dropped, an input that would be reduced to nothing is returned unchanged, the optimization is applied only with the sanitizer's own tokenizer identity and a demonstrated token saving, any `RuntimeException` fails open with a WARN, and activation became an explicit opt-in (`eaioc.optimization.duplicate-block-elimination.enabled`, default false); 720 tests (0 failures, 3 skipped). (3) `a535ffe` — a deterministic structural quality gate and decision record: `DuplicateBlockQualityGate` re-checks the eliminator's output (request not emptied; no distinct line lost and lines an in-order subsequence, independent of the block splitter; kept blocks byte-identical and ordered; text before the first block, after the last block and each kept block's following separator unchanged; every removed block eligible with an earlier canonical copy; removal accounting matches) and rejects with a fixed reason code, keeping the original input; `DuplicateBlockDecision` (unit-local, carrying `tenantId`/`requestId`, status `APPLIED`/`NO_DUPLICATES`/`REJECTED_COUNTER_MISMATCH`/`REJECTED_STRUCTURE`/`REJECTED_NO_SAVING`/`FAILED_OPEN`, the original and applied text, and local tokenizer counts with the tokenizer identity); `DuplicateBlockDecisionSink` (optional, constructor or bean; a sink receives request content); measurement unchanged (local tokenizer estimates only); `PromptAssembler`'s single public `assemble` method (the Gate P0.5 guard) untouched; default stays OFF; integration tests through the real `EaiocApplication` and `CentralExecutionLayer` with a scripted provider. **Evidence (reported, not independently re-run by this correction):** at `a535ffe` the full offline `mvn -o clean test` was run by the implementing Claude Code session and reported 752 tests, 0 failures, 0 errors, 3 skipped, BUILD SUCCESS (the three skipped tests are pre-existing, in `ScriptedPortContractTest`); the independent Reviewer returned PASS WITH REQUIRED FOLLOW-UP (no Critical or High finding; Medium findings fixed) and the independent Verifier returned CONFORMANT WITH DOCUMENTED GAPS; neither the Reviewer nor the Verifier ran Maven, and **the final set of Reviewer-requested changes (the inter-block separator check, VT/FF line-break alignment, the dedicated `DuplicateBlockDecisionSink` type, the `tenantId`/`requestId` scoping, the additional gate tests and the report edits) was applied after those reports and was NOT re-reviewed by the Reviewer agent and NOT re-verified by the Verifier agent**; those edits are covered only by the tests that were added with them. **Classification:** interim, non-canonical, operator-directed, research maturity (optimization-catalog.md TECH-004 Maturity 0), default disabled, user-input-only exact duplicate-block optimization; it is NOT the canonical `T1.10-CONTEXT-DEDUPLICATOR` / INTF-007 and not a stage-11 realization. **Remaining gaps (no new gap ID registered; all follow from the cited sources):** no `ContextItem`-level integration and no canonical INTF-007 implementation (`ContextItem`, `DeduplicationRequest`, `DeduplicationResult` and `ReversibilityRecord` are not in `core/`); no `context_version` stamping; no tenant/organization pair verification (interfaces.md §27.3 TS-5); no near-duplicate handling (EC-016) or newer-version retention (EC-017); no recall@K measurement; no retrieved-document, tool-result or conversation-history deduplication; no `ReversibilityRecord` conformance (interfaces.md §22.3), no persistence, expiry or recovery pointer; no semantic-equivalence evaluation and no `QG-006` evaluation (structural preservation only); no provider-billed token evidence, no cost or net-savings claim, no ledger integration; not enabled by default; no production-readiness claim. The technical record is `control_plane/prompt_assembler/ContextDeduplicationExperiment.md`. **Authorization boundaries preserved:** `EXE-P1.1.A` remains unapproved (its design note must be revised against the corrected contracts and receive a fresh full human `Approve EXE-P1.1.A`) and `EXE-P1.1.B` remains blocked (plan §19.2.5, §19.2.9); canonical relocation of this optimization into `T1.10` depends on the core contracts owned by P1 foundation group 1 (`EXE-P1.1.B`) and on a future explicit human command, and is not authorized, designed or executed by this record; no stand-in core type exists; the P1 state is as last recorded in §19.2 and §38 and is unchanged by v1.1.22–v1.1.30; this version closes, narrows and registers no source gap (every `SOURCE-GAP-EXECPLAN-NN` state in §38 is unchanged: in particular `-40` is NOT closed, and `-45` and `-46`, which bear on the tenant-scope contract a canonical relocation would need, stay as recorded there), Requests A and B remain OPEN, `ADR-0005` stays PROPOSED, no Capability Gate is approved by this version and no unit is execution-authorized. The v1.1.29 text that follows is retained — 1.1.29 — `REM-P0.6.C-03` pre-live hardening of the Anthropic adapter (operator-directed bounded remediation, NOT a registered plan unit; no live provider call, no key; offline tests only; ADR-0005 PROPOSED, Requests A and B OPEN, `SOURCE-GAP-EXECPLAN-40` NOT closed, no gate approved, no unit execution-authorized; details in `control_plane/providers/adapters/RealProviderExecution.md`); the v1.1.28 text that follows is retained — 1.1.28 — first real provider vertical slice (operator-directed, NOT a registered unit): one Anthropic Messages adapter (`providers.adapters.anthropic`, JDK HTTP client + Jackson 3 JSON) behind the existing `ExecutionPort`, proven offline only (loopback server; 590/590 tests; independent reviewer PASS WITH REQUIRED FOLLOW-UP, MEDIUM findings fixed), no real provider call made, no API key available; operator decisions of 2026-11-28: a narrow `ExecutionPortScopeTest` exemption (JDK HTTP client only under `providers/adapters/anthropic/`) and a `pom.xml` JSON dependency; `ADR-0005` stays PROPOSED (not ratified), Requests A and B remain OPEN, `SOURCE-GAP-EXECPLAN-40` NOT closed, no gate approved, `EXE-P0.2.B` not authorized; operator guide `control_plane/providers/adapters/RealProviderExecution.md`. The v1.1.27 text that follows is retained. — 1.1.27 — `REM-P0.6.C-02` (E1 local layer-overhead measurement experiment) EXECUTED (original 2026-11-27, refined 2026-11-27/28), independently reviewed PASS WITH DOCUMENTED GAPS, and HUMAN-APPROVED as a bounded measurement unit on the operator's bounded authorization of 2026-11-28 (not a literal `Approve REM-P0.6.C-02` command); evidence committed as documentation/harness only; no gate approved, `EXE-P0.2.B` not authorized, no provider integration, no cost/savings claim; the v1.1.26 text that follows is retained and is superseded where it says `REM-P0.6.C-02` is REGISTERED / NOT EXECUTED — 1.1.26 — `REM-P0.6.C-01` EXECUTED (`158609a`), AI-VERIFIED and HUMAN-APPROVED 2026-11-27 (the operator's explicit approval authorization of that date; operator-directed state synchronization); the composition root and central execution layer exist and are proved against a deterministic test adapter only (no real provider); `SOURCE-GAP-EXECPLAN-40` implementation remediation delivered, gap NOT closed; `REM-P0.6.C-02` (E1 local layer-overhead measurement experiment) REGISTERED / NOT EXECUTED and NOT execution-authorized (H-R1 accepted provisionally for that registration only); `REM-P0.4.B-01` (v1.1.22), `REM-P0.1.B-03` (v1.1.23), `REM-P0.5.C-01` (v1.1.24) and `REM-P0.1.B-04` (v1.1.25) remain HUMAN-APPROVED; Requests A and B remain OPEN; `ADR-0005` remains PROPOSED; no unit is execution-authorized (parent `158609a`, the C-01 implementation commit, itself a child of v1.1.25 `ab32603`)
+**Version:** 1.1.36 — records the human-approved R2 decision (2026-12-03, §19.2.9): the criterion (2) correction and independent assessment standard for `SOURCE-GAP-EXECPLAN-45`, with its approval record, non-effects and verbatim text; documentation/governance recording only; no Java, test, build file, contract, security, edge-case or ADR document changed; criterion (2) stays NOT SATISFIED and `-45` stays OPEN; N-5 undecided; no gate, G9 or execution rule changed; no implementation, approval or execution authorization. **Previous (1.1.35):** documentation low-finding cleanup of the v1.1.34 record (2026-12-02, §19.2.14): records the two correction and assessment rounds of v1.1.34, clarifies one §49.7 reference and adds navigation pointers to the DC-5 prerequisite; no approved decision, authorization condition or open decision changed; documentation/governance recording only; no Java, test, build file, contract, security, edge-case or ADR document changed; no implementation, approval or execution authorization. **Previous (1.1.34):** documentation consistency correction of the N-5/N-6/DC-5 record (2026-12-02, §19.2.13): adds the second sentence of the TS-8 generated-item row and the fallback-only-after-checks wordings to the N-5 comparison; records the `conventions.md` §13.11 fallback wording; adds DC-5 timing cross-references; records as open human decisions the inclusion of two TS-5 source sentences and whether `SOURCE-GAP-EXECPLAN-45` criterion (2) conditions `EXE-P1.1.B`; no approved decision changed; documentation/governance recording only; no Java, test, build file, contract, security, edge-case or ADR document changed; no implementation, approval or execution authorization. **Previous (1.1.33):** documentation precision correction of the N-5/N-6/DC-5 record (2026-12-02, §19.2.12): completes the restore-rule wording comparison (including `security.md` `SC-016`), records the "every other optimization fallback" wording of `architecture.md` §49.7 as unresolved, states that DC-5 timing is undecided and lists the open decisions; no approved decision changed; no Java, test, build file, contract, security, edge-case or ADR document changed; no implementation, approval or execution authorization. **Previous (1.1.32):** reconciles the v1.1.31 N-6/DC-5 record (2026-12-02, §19.2.11): the `RESTORE_ORIGINAL` rule stays subject to N-5; TS-5 source timing preserved; the DC-5 alignment prerequisite applies to `EXE-P1.1.B`; a cross-document consistency finding recorded; documentation/governance recording only; no Java, test, build file, `interfaces.md`, `architecture.md`, `conventions.md` or ADR changed; not implemented; `EXE-P1.1.A` not approved; `EXE-P1.1.B` blocked; no source gap closed. **Previous (1.1.31):** records the human decisions on finding N-6 (tenant-scope contract adopted in part, forward-looking; TS-5 invariant only) and on DC-5 (separate target definition, with a platform-wide validation-alignment prerequisite), 2026-12-02, §19.2.10; documentation/governance recording only; no Java, test, build file, `interfaces.md`, `architecture.md` or ADR changed; not implemented; `EXE-P1.1.A` not approved; `EXE-P1.1.B` blocked; no source gap closed. **Previous (1.1.30):** historical record of the operator-directed, NOT-registered TECH-004 duplicate-block context-optimization work (commits `17bb05f`, `eda6c3c`, `a535ffe`, 2026-11-30); documentation/governance recording only; no Java, test, build file or ADR changed by this correction; this record is NOT retroactive authorization: no `EXE-P1.*` unit existed, was executed or was approved for this work, and TECH-004 is a P1-tier technique implemented outside any registered unit by operator direction (the same unregistered precedent as v1.1.27–v1.1.29). **What exists (all three commits pushed to `origin/main`):** (1) `17bb05f` — `DuplicateBlockEliminator` (deterministic exact removal of user-input blocks of at least 40 content characters; first occurrence kept; system/developer text only seeds the comparison) wired into `PromptAssembler` through an optional `(eliminator, TokenCounter)` constructor; a six-case synthetic experiment (local JTokkit `CL100K_BASE` counts of the final assembled text, 633 to 453 tokens, 28.4%, not provider-billed, no cost computed); 702 tests at that commit (0 failures, 3 skipped); it was initially wired ON by default in `ControlPlaneConfiguration`. (2) `eda6c3c` — remediation after an independent Architect/Reviewer/Verifier review that reproduced three defects (a user input equal to a system/developer block was emptied; indentation-only differences were treated as duplicates; blank lines inside a code fence split it into independently deduplicated fragments): fenced code is one block, the comparison key keeps line structure and indentation, only a removed block and its following separator are dropped, an input that would be reduced to nothing is returned unchanged, the optimization is applied only with the sanitizer's own tokenizer identity and a demonstrated token saving, any `RuntimeException` fails open with a WARN, and activation became an explicit opt-in (`eaioc.optimization.duplicate-block-elimination.enabled`, default false); 720 tests (0 failures, 3 skipped). (3) `a535ffe` — a deterministic structural quality gate and decision record: `DuplicateBlockQualityGate` re-checks the eliminator's output (request not emptied; no distinct line lost and lines an in-order subsequence, independent of the block splitter; kept blocks byte-identical and ordered; text before the first block, after the last block and each kept block's following separator unchanged; every removed block eligible with an earlier canonical copy; removal accounting matches) and rejects with a fixed reason code, keeping the original input; `DuplicateBlockDecision` (unit-local, carrying `tenantId`/`requestId`, status `APPLIED`/`NO_DUPLICATES`/`REJECTED_COUNTER_MISMATCH`/`REJECTED_STRUCTURE`/`REJECTED_NO_SAVING`/`FAILED_OPEN`, the original and applied text, and local tokenizer counts with the tokenizer identity); `DuplicateBlockDecisionSink` (optional, constructor or bean; a sink receives request content); measurement unchanged (local tokenizer estimates only); `PromptAssembler`'s single public `assemble` method (the Gate P0.5 guard) untouched; default stays OFF; integration tests through the real `EaiocApplication` and `CentralExecutionLayer` with a scripted provider. **Evidence (reported, not independently re-run by this correction):** at `a535ffe` the full offline `mvn -o clean test` was run by the implementing Claude Code session and reported 752 tests, 0 failures, 0 errors, 3 skipped, BUILD SUCCESS (the three skipped tests are pre-existing, in `ScriptedPortContractTest`); the independent Reviewer returned PASS WITH REQUIRED FOLLOW-UP (no Critical or High finding; Medium findings fixed) and the independent Verifier returned CONFORMANT WITH DOCUMENTED GAPS; neither the Reviewer nor the Verifier ran Maven, and **the final set of Reviewer-requested changes (the inter-block separator check, VT/FF line-break alignment, the dedicated `DuplicateBlockDecisionSink` type, the `tenantId`/`requestId` scoping, the additional gate tests and the report edits) was applied after those reports and was NOT re-reviewed by the Reviewer agent and NOT re-verified by the Verifier agent**; those edits are covered only by the tests that were added with them. **Classification:** interim, non-canonical, operator-directed, research maturity (optimization-catalog.md TECH-004 Maturity 0), default disabled, user-input-only exact duplicate-block optimization; it is NOT the canonical `T1.10-CONTEXT-DEDUPLICATOR` / INTF-007 and not a stage-11 realization. **Remaining gaps (no new gap ID registered; all follow from the cited sources):** no `ContextItem`-level integration and no canonical INTF-007 implementation (`ContextItem`, `DeduplicationRequest`, `DeduplicationResult` and `ReversibilityRecord` are not in `core/`); no `context_version` stamping; no tenant/organization pair verification (interfaces.md §27.3 TS-5); no near-duplicate handling (EC-016) or newer-version retention (EC-017); no recall@K measurement; no retrieved-document, tool-result or conversation-history deduplication; no `ReversibilityRecord` conformance (interfaces.md §22.3), no persistence, expiry or recovery pointer; no semantic-equivalence evaluation and no `QG-006` evaluation (structural preservation only); no provider-billed token evidence, no cost or net-savings claim, no ledger integration; not enabled by default; no production-readiness claim. The technical record is `control_plane/prompt_assembler/ContextDeduplicationExperiment.md`. **Authorization boundaries preserved:** `EXE-P1.1.A` remains unapproved (its design note must be revised against the corrected contracts and receive a fresh full human `Approve EXE-P1.1.A`) and `EXE-P1.1.B` remains blocked (plan §19.2.5, §19.2.9); canonical relocation of this optimization into `T1.10` depends on the core contracts owned by P1 foundation group 1 (`EXE-P1.1.B`) and on a future explicit human command, and is not authorized, designed or executed by this record; no stand-in core type exists; the P1 state is as last recorded in §19.2 and §38 and is unchanged by v1.1.22–v1.1.30; this version closes, narrows and registers no source gap (every `SOURCE-GAP-EXECPLAN-NN` state in §38 is unchanged: in particular `-40` is NOT closed, and `-45` and `-46`, which bear on the tenant-scope contract a canonical relocation would need, stay as recorded there), Requests A and B remain OPEN, `ADR-0005` stays PROPOSED, no Capability Gate is approved by this version and no unit is execution-authorized. The v1.1.29 text that follows is retained — 1.1.29 — `REM-P0.6.C-03` pre-live hardening of the Anthropic adapter (operator-directed bounded remediation, NOT a registered plan unit; no live provider call, no key; offline tests only; ADR-0005 PROPOSED, Requests A and B OPEN, `SOURCE-GAP-EXECPLAN-40` NOT closed, no gate approved, no unit execution-authorized; details in `control_plane/providers/adapters/RealProviderExecution.md`); the v1.1.28 text that follows is retained — 1.1.28 — first real provider vertical slice (operator-directed, NOT a registered unit): one Anthropic Messages adapter (`providers.adapters.anthropic`, JDK HTTP client + Jackson 3 JSON) behind the existing `ExecutionPort`, proven offline only (loopback server; 590/590 tests; independent reviewer PASS WITH REQUIRED FOLLOW-UP, MEDIUM findings fixed), no real provider call made, no API key available; operator decisions of 2026-11-28: a narrow `ExecutionPortScopeTest` exemption (JDK HTTP client only under `providers/adapters/anthropic/`) and a `pom.xml` JSON dependency; `ADR-0005` stays PROPOSED (not ratified), Requests A and B remain OPEN, `SOURCE-GAP-EXECPLAN-40` NOT closed, no gate approved, `EXE-P0.2.B` not authorized; operator guide `control_plane/providers/adapters/RealProviderExecution.md`. The v1.1.27 text that follows is retained. — 1.1.27 — `REM-P0.6.C-02` (E1 local layer-overhead measurement experiment) EXECUTED (original 2026-11-27, refined 2026-11-27/28), independently reviewed PASS WITH DOCUMENTED GAPS, and HUMAN-APPROVED as a bounded measurement unit on the operator's bounded authorization of 2026-11-28 (not a literal `Approve REM-P0.6.C-02` command); evidence committed as documentation/harness only; no gate approved, `EXE-P0.2.B` not authorized, no provider integration, no cost/savings claim; the v1.1.26 text that follows is retained and is superseded where it says `REM-P0.6.C-02` is REGISTERED / NOT EXECUTED — 1.1.26 — `REM-P0.6.C-01` EXECUTED (`158609a`), AI-VERIFIED and HUMAN-APPROVED 2026-11-27 (the operator's explicit approval authorization of that date; operator-directed state synchronization); the composition root and central execution layer exist and are proved against a deterministic test adapter only (no real provider); `SOURCE-GAP-EXECPLAN-40` implementation remediation delivered, gap NOT closed; `REM-P0.6.C-02` (E1 local layer-overhead measurement experiment) REGISTERED / NOT EXECUTED and NOT execution-authorized (H-R1 accepted provisionally for that registration only); `REM-P0.4.B-01` (v1.1.22), `REM-P0.1.B-03` (v1.1.23), `REM-P0.5.C-01` (v1.1.24) and `REM-P0.1.B-04` (v1.1.25) remain HUMAN-APPROVED; Requests A and B remain OPEN; `ADR-0005` remains PROPOSED; no unit is execution-authorized (parent `158609a`, the C-01 implementation commit, itself a child of v1.1.25 `ab32603`)
 **Generated:** 2026-09-23 (per repository date)
 **Generation prompt:** `docs/prompts/execute-p0-foundation.prompt.md` (Master Prompt — Execution Plan Generation + Gated Implementation Execution, Mode A)
 **Mode executed:** MODE A — Execution-Plan Generation. No source code was written in producing this document.
@@ -2710,6 +2710,332 @@ Executing and approving `EXE-P1.1.A` and `EXE-P1.1.B` would establish only that 
 
 **Unchanged.** `SOURCE-GAP-EXECPLAN-44` (the `AHD-X-2` mapping; D3 scope), `SOURCE-GAP-EXECPLAN-40` (composition root) and `-43` are not closed or narrowed by this section.
 
+##### R2 — Criterion (2) correction and independent assessment standard: human-approved decision (2026-12-03; recorded at v1.1.36)
+
+**Approval record.**
+
+| Item | Recorded |
+|---|---|
+| Decision ID | R2 — SOURCE-GAP-EXECPLAN-45 Criterion 2 Correction and Independent Assessment Standard |
+| Approved version | R2-AMENDMENT-06 |
+| Approval status | **HUMAN-APPROVED** |
+| Approval date | 2026-12-03 |
+| Approval source | The human owner's approval, supplied as a **pasted approval block** in the Claude Code session `8f1ee304-f785-481b-81b3-d697d151ab94`. It was not a separately typed normal message. The drafting assistant had suggested a typed message and accepted the pasted block as the human owner's approval |
+| Approved content SHA-256 | `bf8c66543bac29af505928260472f2b313a8f4d24c140abf0836f9f2e8209767` |
+| Approval scope | The complete R2 text below, including C-2, C-3, all carried-forward defaults and all eight additional provisions |
+| Recording authority | The human owner's separate instruction `RECORD-APPROVED-R2` of 2026-12-03 (also session text), for recording only |
+
+**The approval block, as supplied:**
+
+> I approve R2 — SOURCE-GAP-EXECPLAN-45 Criterion 2 Correction and Independent Assessment Standard, as presented in R2-AMENDMENT-06.
+>
+> I accept C-2 and C-3, the carried-forward defaults, the Class A/B/C/D classification rules, the G9 treatment, and the Phase 1/Phase 2 independent assessment procedure.
+>
+> This approval applies only to the R2 decision. It does not authorize repository recording, safe-mode validation, implementation, EXE-P1.1.A approval, or EXE-P1.1.B execution. Criterion 2 remains NOT SATISFIED until its stated acceptance conditions are independently met and explicitly accepted.
+
+The block approves the text as presented and does not name the eight additional provisions one by one. The recording instruction states that the approval scope includes them.
+
+**Provisions covered by the scope statement** (an index; the approved text governs):
+
+- *Carried-forward defaults:* read but not checked is not assessed (§3.6.2); unrelated changes may be grouped (§3.5.6); dispositioned unexamined material can coexist with a pass as a stated limit (§7e); known non-frozen findings do not block automatically (§6.4); out-of-scope safety issues need a disposition (§6.6); the contract set is the seven documents (§3.3); the assessment waits for a safe-mode test (§2.3).
+- *Eight additional provisions:* the definition of a finding in the original correction set (§3.5.1); "responds to" judged by effect (§3.5.3); candidate discovery (§3.5.6); assessor eligibility re-check (§2.1.5); Phase 1 context fixed at `a432a32` (§2.2.3); Phase 2 repository-history access (§2.4); screening of changes after the endpoint (§3.5.6); a disposition never excuses an omission (§7e).
+
+**Explicit non-effects.**
+
+| Item | Recorded state |
+|---|---|
+| Repository recording | This record records R2. No commit or push is authorized by it |
+| Safe-mode validation | Not authorized |
+| Implementation | Not authorized |
+| `EXE-P1.1.A` | Not approved |
+| `EXE-P1.1.B` | Blocked and not authorized |
+| N-5 restore rule | Undecided |
+| Criterion 2 | **NOT SATISFIED** |
+| `SOURCE-GAP-EXECPLAN-45` | **OPEN** |
+
+**Criterion 2 distinction.** R2 approval establishes the acceptance standard for Criterion 2. It does not satisfy Criterion 2. Criterion 2 remains NOT SATISFIED until every approved acceptance condition is independently established, evidenced and explicitly accepted by the human owner. R2 approval does not close `SOURCE-GAP-EXECPLAN-45` or any other source gap.
+
+**Relation to earlier text (retained, not edited).** Earlier passages that record the criterion (2) standard or disposition as pending, including the v1.1.20 disposition paragraph above and open decision 6 of §19.2.12, are kept as written. R2 §1, §2 and §5 now answer, as to the standard only, the three matters that paragraph names. No result has been assessed or accepted, so the disposition of criterion (2) stays open and this record closes no open decision about it. The five closure criteria, decision G9, and the `EXE-P1.1.A` and `EXE-P1.1.B` rules and conditions are unchanged.
+
+**Reading the approved text.** It is reproduced as approved. Its "PROPOSED — AWAITING EXPLICIT HUMAN APPROVAL" status line, its note that C-2 and C-3 were not yet approved, and the "repository recording" entry in its §10 describe the text as presented and the effect of the approval itself; the approval record above gives the approval status, and the separate instruction gives the recording authority. Section numbers inside the block are R2's own, except where they name this plan (§19.2.x) or another document.
+
+**Approved text (verbatim).** The fence keeps the text's headings out of this plan's heading structure. The SHA-256 above is of the block content: UTF-8, LF line endings, one final newline, fence lines excluded.
+
+~~~~markdown
+# R2 — SOURCE-GAP-EXECPLAN-45 Criterion 2 Correction and Independent Assessment Standard
+
+**Status:** PROPOSED — AWAITING EXPLICIT HUMAN APPROVAL
+**Effect:** sets the evidence and acceptance standard for Criterion 2 only. It changes none of the five `-45` closure criteria and adds no sixth.
+**Note:** C-2 and C-3 mark two recommended positions that are not yet approved. Approving this decision as written adopts them.
+
+### 1. Historical reports
+AWO-06-G and AWO-06-I are retained as historical evidence and are **not accepted** as satisfying Criterion 2. Criterion 2 remains **NOT SATISFIED**. Neither report is discarded or reclassified as passing.
+
+### 2. Independent assessment
+
+**2.1 Assessor**
+1. Has not authored `a432a32` or any correction in scope.
+2. Uses a model identifier different from every identifier used to author `a432a32` or any correction in scope.
+3. Works in a separately launched session, not a subagent of a correction-authoring session.
+4. Has its role, model identifier (checked against session metadata) and context recorded.
+5. Items 1 and 2 are re-checked once later changes are classified. An assessor found to be ineligible against a class A change cannot verify it.
+
+**2.2 Phase 1: independent contract examination**
+
+*Supplied, and nothing else:*
+1. The seven contract documents (§3.3) as they stand at `a432a32`.
+2. The diff of those seven files from parent `9fa58f8` to `a432a32` (83 of the 101 hunks), as a plain file.
+3. Only the technical context strictly necessary to understand them: their `9fa58f8` versions and, where a hunk cites them, the Problem Statement or Engineering Specification as at `a432a32`. Each item is listed with the reason.
+
+*Not supplied:*
+
+4. `docs/execution-plan.md` and `CLAUDE.md`, in any version.
+5. AWO-06-G, AWO-06-I, the frozen baseline, finding IDs, classifications or descriptions, later check records and assessment conclusions.
+6. Author explanations outside the seven documents, Git history and commit messages. Later correction diffs.
+
+*Conduct:*
+
+7. **(C-2)** Text inside the seven documents is supplied unredacted, including changelogs and statements about why the correction was made. The assessor records this exposure and treats those statements as claims to check, not as evidence.
+8. The launch prompt names no candidate finding and states no expected conclusion. It includes neither §4 nor §5 of this decision.
+9. The assessor has access to the supplied copy only. No repository, project instructions or memory is loaded.
+10. A statement that depends on withheld material is recorded as deferred to Phase 2, not assumed.
+11. All context and files supplied are recorded with fingerprints, including anything loaded automatically.
+12. Findings are written, saved outside the repository and fixed by SHA-256 before Phase 2.
+13. Any unavoidable exposure is disclosed with its effect on independence.
+
+Phase 1 material is not the assessment scope. §3 governs scope.
+
+**2.3 Isolation prerequisite**
+Safe-mode options appear in the CLI help but **have not been tested**. The exact invocation and its context isolation must be validated in a separate, explicitly authorized task that is not an assessment, before this procedure is relied on.
+
+**2.4 Phase 2: history-informed reconciliation**
+
+*Supplied only after Phase 1 findings are fixed:* the complete nine-file `a432a32` correction set; `docs/execution-plan.md` and `CLAUDE.md` with their historical and later changes; AWO-06-G and AWO-06-I; the frozen baseline; the S-1 check record introduced by `b4f1140`; other later assessment and decision records; and read-only access to a copy of the repository history from `a432a32` to the assessment endpoint, with the included uncommitted changes. Any list of changes or candidates prepared by someone else is an aid only and does not replace the assessor's own discovery.
+
+The assessor:
+1. Verifies every frozen finding against the source documents.
+2. Reconciles Phase 1 findings with historical findings.
+3. Assesses governance and plan consistency, including the 18 hunks not supplied in Phase 1.
+4. Discovers, classifies and assesses later changes (§3.5).
+5. Verifies the N-5 record (§5A).
+6. Records new findings, disagreements, limitations and exclusions.
+7. States for each result whether it comes from independent examination or history-informed reconciliation. Phase 1 findings are not rewritten.
+
+**2.5 General**
+The assessment is described as **partially blind**, never blind. A different model or fresh context does not by itself establish independence. No earlier conclusion, author explanation or passing test replaces checking the source documents.
+
+### 3. Scope
+
+**3.1 Whole correction.** Every hunk of `a432a32` (against parent `9fa58f8`) and every later change made to correct a finding in that correction set. The `a432a32` set of 9 files and 101 hunks, counted with zero context lines (`git show -U0`), is the **fixed original baseline**. Later class A changes are **additional** to it; they never replace or narrow it. "Correction scope" elsewhere in this decision means this whole correction.
+
+**3.2 Original correction files.** All nine files changed by `a432a32` are in scope, in three categories:
+
+| Category | Files | Treatment |
+|---|---|---|
+| Contract documents | `docs/architecture.md`, `docs/interfaces.md`, `docs/conventions.md`, `docs/edge-cases.md`, `docs/security.md`, `docs/cache-strategy.md`, `docs/optimization-catalog.md` | Every hunk assessed, with relevant cross-document relationships |
+| Plan and governance | `docs/execution-plan.md` | Every hunk assessed for correctness and consistency with the contract documents |
+| Supporting and instruction | `CLAUDE.md` | Every hunk inspected for its effect on the correction and the governance process |
+
+The last two are **not** contract documents. Their inclusion does not widen the contract set.
+
+**3.3 Contract documents.** The seven files listed first. They are what correction hunks and cross-document relationships are assessed against. This list defines assessment scope; it does not define the reach of G9 (§8).
+
+**3.4 Bounded assessment.** The whole correction, checked against the contract documents it touches and the relevant cross-document relationships, and, for a class A change, the contract or requirement it is verified against.
+
+**3.5 Later changes**
+
+**3.5.1 Effect, not location.** A later change is classified by what it actually does. Where it is located decides neither that it is a correction nor that it is not. Mentioning a finding, sitting near a correction or sharing its commit does not make a change a correction.
+
+A **finding in the original correction set** means any identifiable finding about that correction: frozen, other historical, or new.
+
+**3.5.2 Classes**
+
+| Class | Meaning | Treatment |
+|---|---|---|
+| **A. Substantive correction** | All four conditions of 3.5.3 | In the whole correction (3.5.4) |
+| **B. Governance or decision record** | Records a decision, status, approval, disposition, check or conclusion, states that an issue was addressed, or points to evidence, without itself making a substantive correction | Reconciled in Phase 2; checked against the contract and the actual human decision. It may be evidence for a correction; it is never proof that one occurred |
+| **C. Supporting or administrative** | Updates pointers, versions, instructions or other supporting information without changing substantive behavior or requirements | Listed and assessed for actual effect; material impact is reported |
+| **D. Uncertain** | Whether it substantively resolves a finding, or what its effect is, cannot be established | 3.5.7 |
+
+**3.5.3 Conditions for class A**, in any file, inside or outside the original nine. All must be established:
+1. It responds to an identifiable finding in the original correction set. It does so by acting on what the finding is about; a stated intention is neither required nor sufficient.
+2. It substantively repairs, completes, replaces or resolves the content or behavior implicated by that finding. **(C-3)** This includes content other than contract content, such as a plan or governance requirement that the finding concerns.
+3. The change itself makes the correction. Reporting, recording or asserting resolution is not enough.
+4. The relationship between the change and the finding is evidenced.
+
+A change outside the original nine files is not class A merely because it is later or related in subject.
+
+**3.5.4 Treatment of class A.** For each:
+1. Every specific relevant file and hunk is included in the whole-correction assessment.
+2. The finding it addresses is identified.
+3. Its substantive effect is explained.
+4. The contract or requirement it is verified against is identified.
+5. Commit and hunk are recorded, or file SHA-256 and location if uncommitted.
+6. It is checked for any document or requirement that still contradicts it.
+7. The assessor verifies that it actually resolves the finding, not merely that the status changed.
+
+A class A change that does not fully resolve its finding stays in scope, and the finding stays open.
+
+**3.5.5 Mixed changes.** Where one commit, file change or hunk contains different kinds of change, each separable unit is classified on its own. A class B or C part does not downgrade a class A part, and a class A part does not turn unrelated parts into corrections.
+
+**3.5.6 Discovering candidates**
+
+The aim is to find changes that address findings in the original correction set, not to review all later work. Finding IDs and keywords are aids only. A keyword match is not evidence of class A, and the absence of a keyword is not evidence that a change is unrelated.
+
+1. **Fix the endpoint.** Record the assessment commit, branch, the uncommitted changes included with the SHA-256 of each such file, anything left out and why, and the exact comparison range from `a432a32`. Changes made after the endpoint and before acceptance are inventoried and screened the same way.
+2. **Inventory every change.** List every file added, modified, deleted, renamed or moved, anywhere in the repository, with its change type. Use both the endpoint comparison and the commit-by-commit history, since a comparison of two points hides changes made and later reversed or moved.
+3. **Inspect changes, not keywords.** Each inventory entry is examined by its changes or accounted for under item 6 or 7. Consider added lines, removed lines, moved or renamed content, interfaces and signatures, operations and data flow, validation, authorization and tenant-scope enforcement, requirements, prerequisites and dependencies, and behavior that could resolve or conceal an original finding.
+4. **Trace each finding.** For each original finding, including one raised during the assessment, identify the affected requirement, contract section, interface or operation, expected behavior, failure or recovery condition and dependency. Then look through the inventory for changes that could address it, whether or not they name it and whatever their file name or wording. Record where was looked and what was found.
+5. **Examine candidates.** For each, read the complete relevant change and enough surrounding source to establish its actual effect. Test the four conditions of 3.5.3 and classify it A to D with evidence. Every later change to the nine files is also classified, whether or not it is a candidate. Record any later change that supersedes or rewords it.
+6. **Group unrelated changes.** Changes may be grouped only when they are demonstrably unrelated to every original finding they could reasonably affect. Each group lists its members, the property relied on and how it was checked. Outside the nine files they need no class, no full contract audit, and do not expand the scope. The inventory and rationale stay visible.
+7. **Handle incomplete examination.** Where a file, change or behavior cannot be examined enough to rule out a substantive correction, it is not called unrelated. Identify it, explain why, and classify a potential candidate as D. A human disposition is required before any acceptance claim that depends on it or could be affected by it.
+8. **Report coverage.** State totals by change type; files examined; groups with rationale; candidates; classes and evidence; changes not fully examined; search and tracing methods; coverage limits; and any claim the evidence cannot establish. Report "none identified", never "none exists", where the search does not establish absence.
+
+**3.5.7 Class D.** The assessor reports **UNABLE TO DETERMINE** and states the missing evidence, without assuming A or B. A human disposition is required before any acceptance claim that depends on it or that it could affect.
+
+**3.5.8 S-1.** The check record introduced by `b4f1140` is a specific reconciliation item. The record does not by itself show that the contract issue was corrected. The assessor reports separately: the original finding; any actual substantive correction; the record's "addressed in form" statement; and whether the underlying issue is demonstrably resolved. "Addressed in form" is not a verified correction.
+
+**3.6 Inventory and acceptance.**
+1. The assessor provides a file-level inventory with the complete list of files and hunks examined, and what each hunk was checked against. It shows the original baseline and the later class A changes separately.
+2. A hunk that was only read, and not checked, is reported as not assessed.
+3. Every hunk of `a432a32`, and every hunk or unit classified A, is relevant and may not be excluded.
+4. Each material exclusion, such as an unchanged document section or a check not performed, is listed and explained.
+5. **Criterion 2 cannot be established if any relevant correction hunk is omitted from the assessment.**
+
+This clarifies the evidence standard for Criterion 2. It adds no closure criterion to `SOURCE-GAP-EXECPLAN-45`.
+
+### 4. Frozen baseline
+
+**4.1 Provenance**
+- AWO-06-I's five-class labels used a key **supplied by its task prompt**. The report gives no test for "direct". This decision does not treat the key as an engineering definition.
+- The baseline is **16 finding IDs that the current plan marks class 1, wholly or partly, selected by the human owner**. They are not all independently confirmed as class 1 by AWO-06-I.
+- Historical labels are not changed.
+
+These historical labels are unrelated to the A to D classes of §3.5.
+
+**4.2 Baseline and frozen scope**
+
+*Labelled class 1 by AWO-06-I, included whole (9):* R-b, R-f, R-h, R-j, N-3, N-4, S-1, S-4, S-7.
+
+*Labelled partly class 1, included in part (4):*
+- **R-a:** the `interfaces.md` §27.1 memory, policy and audit rows only. The cache row (class 5) is excluded.
+- **R-e:** only the new divergence between `conventions.md` §16.2 and `interfaces.md` §22.2.
+- **N-1:** only the missing `scope` input on `MemoryStore.retrieve`, although `MemoryRetrievalRequest.organization_id` must equal it.
+- **N-2:** only the missing `scope` input on `validate_cache_hit` and `validate_subagent_result` (§42.11). `validate_resume_items` has `scope` and is excluded.
+
+*Mixed labels, not separated by the report, included whole (2):*
+- **N-5:** classes 1 and 4.
+- **S-2:** classes 1 and 3.
+
+*Class 1 in the plan only (1):*
+- **C5:** AWO-06-I did not label it class 1. Its corresponding report row is classed "Omission".
+
+**4.3 Associated observations outside the frozen scope**
+These are kept in the historical record, are not classified class 1 by this decision, are not dismissed, and may be treated as resolved only once their ownership, classification and disposition are recorded:
+- **N-1:** TS-3's operation list omits §16; the register's "Storage-time resolved scope" has no carrier; `store()` has no `scope` input. The report says "(5) under `-48`" without saying which observation it means. The plan's association with `-51` (nearest `-48`) does not settle this.
+- **R-a:** the Telemetry row and the §27.2 memory bullet, which the report also mentions.
+- **R-e:** the residual `T0.x` labels (class 3).
+- **N-2:** the operations outside §42.11.
+
+The baseline is a starting point, not a limit on what may be found.
+
+### 5. Treatment of frozen findings
+1. Each needs a **verified correction** or an **explicit human-approved disposition**.
+2. A verified correction is one checked against the source documents by an assessor meeting §2.
+3. A disposition names the finding, what is decided and where it is tracked.
+4. "Addressed in form" is not a verified correction.
+5. **N-5's restore rule must be decided, recorded, aligned and verified under §5A** before Criterion 2 can pass.
+
+### 5A. N-5 restore-rule evidence
+
+**5A.1 Question.** Which restoration formulation governs: after a context operation fails a tenant-scope or isolation check, may the original context ever be restored, for which originals, and on whose authority? The differing wordings are listed in plan §19.2.12 and §19.2.13; neither list claims to be exhaustive. This decision does not answer the question. **It is pending.**
+
+**5A.2 The record must state:**
+1. **Question:** the exact question decided, including any change to 5A.1.
+2. **Behavior and rationale:** the chosen behavior and why.
+3. **Contract and operations:** each affected document, section and operation. Every location in the §19.2.12 and §19.2.13 lists, and any further one found, is marked affected or unaffected with a reason.
+4. **Failure, recovery and state:** what happens to the request, the invalid output and the original context; whether any human override exists, who may use it and how it is recorded; and any effect on resume or restore of persisted state, or a statement that there is none.
+5. **Boundaries:** whether each of these is inside the decision or left open: the ordinary-failure fallback prerequisites (§19.2.13), the §49.7 "every other optimization fallback" wording (open decision 2), `conventions.md` §13.11 against N-6 (open decision 3), and any other related question found. Each one left open needs the entry in 5A.4.
+6. **Consequence:** the resulting correction, or an explicit human-approved disposition that no correction is required, explaining how each differing wording reads consistently with the chosen behavior.
+7. **Location:** one dated record in `docs/execution-plan.md` §19.2, linked from the N-5 row in §19.2.9, naming the human decision-maker and the source of the instruction.
+8. **Evidence to inspect:** the record, every listed location in its current form, and the commit and hunks of any correction.
+
+**5A.3 Four separate states.** Each needs its own evidence.
+
+| State | Met when |
+|---|---|
+| Decided | The human owner has explicitly chosen a behavior, in their own instruction |
+| Recorded | The record has all eight items of 5A.2 |
+| Aligned | The correction is applied at every affected location, or the no-correction disposition accounts for each; and no open question is BLOCKING or UNABLE TO DETERMINE |
+| Verified | An assessor meeting §2 has checked the sources against the record and reported the result per location and per open question |
+
+A statement that N-5 was "discussed" or "decided" is not evidence of any later state. A correction made for N-5 is a later change under §3.5, and its G9 applicability is determined under §8.
+
+**5A.4 Open questions**
+
+For each question left open, the record states:
+1. The exact unresolved question.
+2. The affected contract wording and operations.
+3. Why it is left open.
+4. Whether the chosen restore behavior can be implemented and enforced without resolving it.
+5. Whether it could contradict, weaken, bypass or undermine the chosen behavior.
+6. Any interim restriction or fail-closed behavior needed while it is open.
+7. The owner and where its resolution is tracked.
+
+A question may remain open **only if both** hold: the human owner explicitly accepts that boundary, and the evidence establishes that it does not undermine the chosen behavior or the safety or correctness of the contract. The assessor reports each as:
+- **BOUNDED:** evidence establishes that it does not undermine. It still needs the owner's acceptance.
+- **BLOCKING:** it contradicts, weakens, bypasses or undermines.
+- **UNABLE TO DETERMINE:** its effect cannot be established.
+
+A BLOCKING or UNABLE TO DETERMINE item needs explicit human disposition. While it keeps that status, N-5 is not aligned or verified and Criterion 2 cannot pass. A disposition alone does not change the status; the question must be resolved or restricted, then re-assessed. "Left open" is not a disposition.
+
+For N-5 and its related questions, this section prevails over §5.1, §6.4 and §6.5.
+
+### 6. Other findings
+*These are new rules of this decision, not AWO-06-I rules.*
+
+1. A finding is **new** if it appears in neither AWO report nor in the plan's §19.2.9 record.
+2. A new, unresolved inconsistency **within the correction scope** that affects contract correctness or cross-document consistency **blocks** Criterion 2 until it has a verified correction or approved disposition.
+3. Other new findings are recorded and classified, or assigned to a gap or human decision. They do not block solely because they are class 4 or 5 or relate to another gap.
+4. Known historical findings and observations outside the frozen scope (including R-c, R-d, R-g, R-i, N-6, S-3, S-5, S-6, S-8 and §4.3) do not block automatically. The assessor reports each one's current status. If it concludes that one affects contract correctness or consistency within scope, the human owner must disposition it before accepting the result.
+5. Where scope, impact or ownership cannot be determined, the item is reported **UNABLE TO DETERMINE** and the human owner dispositions it before any acceptance claim that depends on it. §5A.4 is stricter for N-5.
+6. An issue **outside** the correction scope that could affect the safety or correctness of the planned implementation is reported, not treated as irrelevant. It needs an explicit human disposition before the result is accepted, and the assessor must not claim broader contract completeness.
+7. Earlier lists are kept; additions never replace or narrow them.
+
+### 7. Pass condition
+Criterion 2 is satisfied only when **all** hold:
+- a. Every frozen finding has a verified correction or approved disposition.
+- b. No blocking finding under §6 remains unresolved.
+- c. Dispositions required by §6.4 to §6.6 are recorded.
+- d. N-5's restore rule is decided, recorded, aligned and verified (§5A), with no open question BLOCKING or UNABLE TO DETERMINE and every BOUNDED one accepted.
+- e. The assessment covers the **original nine-file, 101-hunk baseline** and **every qualifying later class A change, inside or outside those files**, with no relevant hunk omitted (§3.6). It provides the inventory, the later-change classification and its evidence (§3.5), states exclusions and search limits, and gives enough evidence to determine every frozen finding. **Discovery under §3.5.6 is complete:** every inventory entry is accounted for as examined, grouped with a rationale, or listed as not fully examined with its human disposition; the coverage report is provided; and no claim goes beyond the evidence. A disposition never turns unexamined material into examined material and never excuses an omission under §3.6. UNABLE TO DETERMINE on the assessment, on a frozen finding or on N-5's verification does not satisfy this. Every class D change that a claim depends on, or that could affect it, has a human disposition.
+- f. The human owner explicitly accepts the result.
+- g. The result, assessor, model identifier, scope, endpoint, inventory, classification, coverage report, findings, dispositions and evidence are recorded in `docs/execution-plan.md` §19.2.9.
+
+No assessor verdict, including PASS, satisfies Criterion 2 by itself.
+
+### 8. G9
+
+**Decision G9, recorded in `docs/execution-plan.md` §19.2.9, controls.** Source quotation as inspected (plan 1.1.35, working tree); it identifies the provision and is not replacement wording:
+
+> If the approved closure or contract changes, the revised `EXE-P1.1.A` note needs a fresh full human approval. The previously approved AP-3–AP-8, DC-2–DC-4, confidence ranges, `compression_ratio` decision and the fixed `ContextItem [REDACTED-CUSTOM]` representation are preserved unless the human changes them.
+
+If this quotation and the plan differ, the plan governs.
+
+1. This decision does not interpret, expand, narrow, replace or supersede G9.
+2. **Applicability.** For any change assessed under §3.5, determine whether it changes or may change the approved closure or contract within the meaning of G9. Classification under §3.5 does not itself determine G9 applicability.
+3. A class A change does not by that fact make its file a contract document.
+4. That a change touches none of the seven documents of §3.3 does not by itself establish that G9 does not apply.
+5. **Uncertainty.** Where G9 applicability cannot be established from the authoritative plan wording, report the issue as UNABLE TO DETERMINE and refer it for explicit human interpretation. Do not assume that G9 applies or does not apply. Any approval or execution decision must be made under the existing authoritative plan requirements, not under an assumed interpretation.
+6. **Non-effects.** This decision establishes no `EXE-P1.1.A` eligibility or approval and creates no timing or sequencing requirement for it. All existing conditions and approval requirements in the authoritative execution plan remain applicable. This decision neither adds nor removes any such requirement.
+
+### 9. Preserving the historical reports
+This is a separate task needing a separate instruction.
+
+### 10. Non-effects
+Approving this decision does not: close or reclassify any source gap; satisfy Criterion 2 or 3; resolve the plan–note acceptance conflict (R1), downstream alignment (R3) or DC-5 alignment (R4); decide N-5; approve `EXE-P1.1.A`; make `EXE-P1.1.B` eligible or authorized; or authorize implementation, repository recording, commit or push. Other gates are unchanged.
+~~~~
+
 #### 19.2.10 N-6 and DC-5 — human decisions recorded (v1.1.31)
 
 > Refined at v1.1.32 by §19.2.11. Where the two differ, §19.2.11 governs. The v1.1.31 text is kept as history.
@@ -3978,3 +4304,5 @@ FINAL EXECUTION PLAN v1.1.33 — N-5 / N-6 / DC-5 PRECISION CORRECTION (2026-12-
 FINAL EXECUTION PLAN v1.1.34 — N-5 / N-6 / DC-5 CONSISTENCY CORRECTION (2026-12-02, human-directed; documentation/governance only): the N-5 comparison adds the second sentence of the TS-8 generated-item row and the fallback-only-after-checks wordings; the `conventions.md` §13.11 fallback wording is recorded with its standing under N-6 undecided; DC-5 timing cross-references added; eight human decisions are listed as open, adding whether `SOURCE-GAP-EXECPLAN-45` criterion (2) conditions `EXE-P1.1.B` and whether two further TS-5 sentences are in the adopted invariant; none is resolved; no approved N-6 or DC-5 decision changed; no implementation, no approval, no execution authorization; `EXE-P1.1.A` not approved, `EXE-P1.1.B` blocked; `SOURCE-GAP-EXECPLAN-44`, `-45` and `-46` to `-53` remain OPEN.
 
 FINAL EXECUTION PLAN v1.1.35 — v1.1.34 LOW-FINDING CLEANUP (2026-12-02, human-directed; documentation/governance only): the two v1.1.34 correction and assessment rounds are recorded; one `architecture.md` §49.7 reference is clarified; the cross-document finding and the `conventions.md` §13.11 fallback question are worded separately; DC-5 navigation pointers added without editing unit rows or changing any condition; all eight open human decisions remain open; no approved N-6 or DC-5 decision changed; no implementation, no approval, no execution authorization; `EXE-P1.1.A` not approved, `EXE-P1.1.B` blocked; `SOURCE-GAP-EXECPLAN-44`, `-45` and `-46` to `-53` remain OPEN.
+
+FINAL EXECUTION PLAN v1.1.36 — R2 CRITERION (2) ASSESSMENT STANDARD RECORDED (human-approved 2026-12-03 by a pasted approval block; documentation/governance only): R2-AMENDMENT-06 recorded verbatim in §19.2.9 (SHA-256 `bf8c6654…8209767`); the approval sets the standard and satisfies nothing; criterion (2) NOT SATISFIED; N-5 undecided; safe-mode validation and implementation not authorized; `EXE-P1.1.A` not approved, `EXE-P1.1.B` blocked and not authorized; `SOURCE-GAP-EXECPLAN-45` OPEN; no source gap closed; no commit or push authorized.
