@@ -459,6 +459,74 @@ class PackagedCliIT {
         assertThat(both.err()).contains("response truncated: provider token limit and output controls");
     }
 
+    @Test
+    void aStopResponseWithNoUsableText_isWithheldWithSix_afterExactlyOneCall() {
+        String noBlocks = body("end_turn", ANSWER).replaceFirst("\"content\":\\[[^\\]]*\\]", "\"content\":[]");
+        String onlyAnotherBlockType = body("end_turn", ANSWER)
+            .replaceFirst("\"type\":\"text\",\"text\"", "\"type\":\"thinking\",\"thinking\"");
+        Map<String, String> replies = new LinkedHashMap<>();
+        replies.put("empty text", body("end_turn", ""));
+        replies.put("whitespace only", body("end_turn", "  \\t\\r\\n \\n "));
+        replies.put("no content blocks", noBlocks);
+        replies.put("only a non-text block", onlyAnotherBlockType);
+        replies.forEach((name, answer) -> {
+            HITS.set(0);
+            reply = answer;
+            Result r = java(settings(), PROMPT, files("--run"));
+            assertThat(r.code()).as(name + " " + r.err()).isEqualTo(6);
+            assertThat(r.outBytes()).as(name).isEmpty();
+            assertThat(r.err()).contains("central_status=COMPLETED", "ledger_entry=recorded",
+                "response_detail=response text is empty or whitespace-only", "response_disposition=WITHHELD");
+            assertThat(r.err().strip()).endsWith("exit_code=6");
+            assertThat(HITS).as(name + ": no automatic retry").hasValue(1);
+        });
+        assertThat(noBlocks).contains("\"content\":[]").doesNotContain("MARKER-ANSWER");
+        assertThat(onlyAnotherBlockType).contains("\"thinking\"", "MARKER-ANSWER");
+
+        // the control: usable text through the same jar is written exactly, surrounding whitespace included
+        HITS.set(0);
+        reply = body("end_turn", "  " + ANSWER + " \\n");
+        Result accepted = java(settings(), PROMPT, files("--run"));
+        assertThat(accepted.code()).as(accepted.err()).isZero();
+        assertThat(accepted.outBytes()).isEqualTo(("  " + ANSWER + " \n").getBytes(StandardCharsets.UTF_8));
+        assertThat(HITS).hasValue(1);
+    }
+
+    /** The boundary of the rule: "blank" is {@code String.isBlank()}, which does not count these. */
+    @Test
+    void aNonBreakingSpaceOrZeroWidthSpace_isNotBlank_andIsWrittenExactly() {
+        Map<String, String> jsonEscapeToText = Map.of("\\u00a0", " ", "\\u200b", "​");
+        jsonEscapeToText.forEach((escape, text) -> {
+            HITS.set(0);
+            reply = body("end_turn", escape);
+            Result r = java(settings(), PROMPT, files("--run"));
+            assertThat(r.code()).as(escape + " " + r.err()).isZero();
+            assertThat(r.outBytes()).as(escape).isEqualTo(text.getBytes(StandardCharsets.UTF_8));
+            assertThat(r.err()).contains("response_disposition=ACCEPTED_AND_WRITTEN")
+                .doesNotContain("empty or whitespace-only");
+            assertThat(HITS).as(escape).hasValue(1);
+        });
+    }
+
+    /** A missing or null content array is an invalid reply, not blank text: its handling is unchanged. */
+    @Test
+    void aMissingOrNullContentField_staysAnInvalidProviderResponse_notABlankOne() {
+        String valid = body("end_turn", ANSWER);
+        String missing = valid.replaceFirst("\"content\":\\[[^\\]]*\\],", "");
+        String nulled = valid.replaceFirst("\"content\":\\[[^\\]]*\\]", "\"content\":null");
+        assertThat(missing).doesNotContain("\"content\"", "MARKER-ANSWER");
+        assertThat(nulled).contains("\"content\":null").doesNotContain("MARKER-ANSWER");
+        for (String answer : List.of(missing, nulled)) {
+            HITS.set(0);
+            reply = answer;
+            Result r = java(settings(), PROMPT, files("--run"));
+            assertUncertain(r);
+            assertThat(r.err()).contains("central_status=PROVIDER_FAILED")
+                .doesNotContain("empty or whitespace-only");
+            assertThat(HITS).as("no automatic retry").hasValue(1);
+        }
+    }
+
     // ---- code 7 ---------------------------------------------------------------------------------
 
     @Test

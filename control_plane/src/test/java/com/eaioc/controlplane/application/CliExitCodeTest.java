@@ -289,6 +289,92 @@ class CliExitCodeTest {
         assertThat(r.err()).contains("OUTPUT_REJECTED", "A rerun is a new execution and may bill again");
     }
 
+    private static final String BLANK_DETAIL = "response_detail=response text is empty or whitespace-only";
+
+    @Test
+    void code6_aStopResponseWithNoUsableText_isWithheld_afterExactlyOneCall() throws IOException {
+        for (String blank : List.of("", " ", "     ", "\t", "\t\t\t", "\n", "\r", "\r\n\r\n", " \t\r\n \n\t ", "\u3000", "\u2028")) {
+            ScriptedExecutionPort port = answering(blank);
+            EaiocCliTest.Result r = run(port);
+            assertWithheld(r, 6);
+            assertThat(r.err()).contains(BLANK_DETAIL, "response_disposition=WITHHELD",
+                "A rerun is a new execution and may bill again").doesNotContain("\t");
+            // the lifecycle and the accounting say what happened: the provider ran and was recorded
+            assertThat(r.err()).contains("central_status=COMPLETED", "provider_invoked=true", "result_received=true",
+                "provider_finish_reason=STOP", "ledger_entry=recorded", "ledger_verified=false",
+                "savings=NOT_MEASURED");
+            assertThat(port.callCount()).isEqualTo(1);
+        }
+    }
+
+    @Test
+    void aWithheldBlankResponse_leavesTheSameAccountingRecordAsAnAcceptedOne() throws IOException {
+        EaiocCliTest.Result accepted = run(answering("usable"));
+        EaiocCliTest.Result withheld = run(answering(""));
+        assertThat(accepted.code()).isZero();
+        assertThat(withheld.code()).isEqualTo(6);
+        assertThat(accountingFields(withheld)).isNotEmpty().isEqualTo(accountingFields(accepted));
+    }
+
+    /**
+     * The report's accounting section. A measurement keeps its name and whether it has a value; its number
+     * may differ (timings, local estimates). Every other line is kept whole.
+     */
+    private static List<String> accountingFields(EaiocCliTest.Result r) {
+        return r.err().lines().dropWhile(l -> !l.equals("accounting")).takeWhile(l -> !l.equals("limitations"))
+            .map(l -> l.strip().startsWith("measurement ")
+                ? l.strip().split("=", 2)[0] + (l.endsWith("NOT_MEASURED") ? " NOT_MEASURED" : " measured")
+                : l.strip())
+            .toList();
+    }
+
+    @Test
+    void code0_usableTextIsWrittenExactly_surroundingWhitespaceIncluded() throws IOException {
+        for (String usable : List.of("x", "0", ".", "  \t answer \r\n\r\n", "\n\nfirst\n\n  second  \n")) {
+            ScriptedExecutionPort port = answering(usable);
+            EaiocCliTest.Result r = run(port);
+            assertThat(r.code()).as(r.err()).isZero();
+            assertThat(r.out()).isEqualTo(usable);
+            assertThat(r.err()).contains("response_disposition=ACCEPTED_AND_WRITTEN");
+            assertThat(port.callCount()).isEqualTo(1);
+        }
+    }
+
+    /** Pins the defined boundary: "whitespace-only" is Java {@code String.isBlank()}, nothing wider. */
+    @Test
+    void code0_charactersJavaDoesNotCountAsWhitespaceAreNotBlank() throws IOException {
+        for (String notBlank : List.of("\u00a0", "\u2007", "\u202f", "\u200b", "\ufeff", String.valueOf((char) 0x85))) {
+            EaiocCliTest.Result r = run(answering(notBlank));
+            assertThat(r.code()).as(r.err()).isZero();
+            assertThat(r.out()).isEqualTo(notBlank);
+        }
+    }
+
+    @Test
+    void aBlankResponse_doesNotChangeWhatOtherFinishReasonsOrTruncationReport() throws IOException {
+        for (FinishReason reason : List.of(FinishReason.CONTENT_FILTER, FinishReason.ERROR, FinishReason.TOOL_CALLS)) {
+            EaiocCliTest.Result r = run(ScriptedExecutionPort.script(new ScriptedExecutionPort.Respond(
+                "  ", reason, new ExecutionUsage(5, 0, 0L, 0L), 3L, null, 0L, 0L)));
+            assertWithheld(r, 6);
+            assertThat(r.err()).contains("response_detail=finish reason is not STOP: " + reason);
+        }
+        EaiocCliTest.Result limit = run(ScriptedExecutionPort.script(new ScriptedExecutionPort.Respond(
+            "", FinishReason.MAX_TOKENS, new ExecutionUsage(5, 0, 0L, 0L), 3L, null, 0L, 0L)));
+        assertThat(limit.err()).contains("response_detail=response truncated: provider token limit");
+
+        EaiocCliTest.Result controls = run(() -> blankCompleted(FinishReason.STOP, true));
+        assertWithheld(controls, 6);
+        assertThat(controls.err()).contains("response_detail=response truncated: output controls");
+        EaiocCliTest.Result noReason = run(() -> blankCompleted(null, false));
+        assertWithheld(noReason, 6);
+        assertThat(noReason.err()).contains("response_detail=finish reason is not STOP: none");
+    }
+
+    private static ExecutionOutcome blankCompleted(FinishReason reason, boolean truncated) {
+        return new ExecutionOutcome(ExecutionOutcome.Status.COMPLETED, "r", "t", List.of(), List.of(),
+            new ValidatedOutput("  ", truncated, 1), null, null, true, reason);
+    }
+
     // ---- 7 --------------------------------------------------------------------------------------
 
     @Test

@@ -154,10 +154,16 @@ These are fixed constants of this tool, not configuration defaults:
 
 `central_status` is the central layer's lifecycle status. `COMPLETED` there, and in the log lines,
 does **not** mean the response was accepted: a content-filtered, errored, tool-call, truncated or
-missing-reason response is `COMPLETED` for the central layer and **withheld** by the command line.
+missing-reason response, or one whose text is empty or only whitespace, is `COMPLETED` for the central
+layer and **withheld** by the command line.
 Read `response_disposition` and the exit code. They are the last lines of the report.
 
-A response is accepted only when the provider finished with `STOP` and nothing truncated it. The
+A response is accepted only when the provider finished with `STOP`, nothing truncated it and its text
+is not blank. **Blank** means Java's `String.isBlank()`: empty, or only characters Java counts as
+whitespace (space, tab, line breaks and the like). Non-breaking spaces (U+00A0, U+2007, U+202F),
+U+0085, zero-width characters and a byte-order mark are **not** counted, so text made only of those is
+still accepted. A provider reply with no text block at all is blank. A blank response exits 6 with
+nothing on standard output; the provider ran, may have billed, and nothing is retried. The
 output controls count tokens with their own local estimator, so a response the provider finished with
 `STOP` can still exceed `maxOutputTokens` by that count; it is then withheld (exit 6). The report says
 which mechanism truncated.

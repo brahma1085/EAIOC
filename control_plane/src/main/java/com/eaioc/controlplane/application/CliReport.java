@@ -114,6 +114,10 @@ final class CliReport {
             return withheld("finish reason is not STOP: "
                 + (o.providerFinishReason() == null ? "none" : o.providerFinishReason()));
         }
+        // exit 0 must mean usable text: blank is String.isBlank(), judged on exactly what would be written
+        if (o.output().content().isBlank()) {
+            return withheld("response text is empty or whitespace-only");
+        }
         return new Verdict(ACCEPTED, Disposition.ACCEPTED_AND_WRITTEN, "response accepted",
             "A rerun is a new execution and may bill again.");
     }
