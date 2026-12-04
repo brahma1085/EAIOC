@@ -142,7 +142,9 @@ class ExecutionPortScopeTest {
             "ExecutionResult.java",
             "ExecutionTimeoutException.java",
             "ExecutionUsage.java",
-            "MissingTenantIdException.java");
+            "MissingTenantIdException.java",
+            "ProviderFactory.java",
+            "ProviderSelectionException.java");
     }
 
     @Test
@@ -290,7 +292,8 @@ class ExecutionPortScopeTest {
         assertThat(subDirs).as("no unscanned nested directory may appear under providers/adapters").containsExactly("anthropic");
         try (Stream<Path> s = Files.list(PACKAGE_DIR.resolve("anthropic"))) {
             assertThat(s.map(p -> p.getFileName().toString()).sorted().toList()).containsExactly(
-                "AnthropicConfig.java", "AnthropicMessagesExecutionPort.java", "HttpTransport.java", "JdkHttpTransport.java");
+                "AnthropicConfig.java", "AnthropicMessagesExecutionPort.java", "AnthropicProviderFactory.java",
+                "HttpTransport.java", "JdkHttpTransport.java");
         }
     }
 

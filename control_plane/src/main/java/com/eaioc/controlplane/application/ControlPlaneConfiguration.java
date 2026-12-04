@@ -13,6 +13,7 @@ import com.eaioc.controlplane.prompt_assembler.DuplicateBlockDecisionSink;
 import com.eaioc.controlplane.prompt_assembler.DuplicateBlockEliminator;
 import com.eaioc.controlplane.prompt_assembler.PromptAssembler;
 import com.eaioc.controlplane.providers.adapters.ExecutionPort;
+import com.eaioc.controlplane.providers.adapters.ProviderFactory;
 import com.eaioc.controlplane.providers.profiles.ConfiguredConversionSource;
 import com.eaioc.controlplane.providers.profiles.ConfiguredPricingSource;
 import com.eaioc.controlplane.providers.profiles.ConversionSource;
@@ -24,7 +25,11 @@ import java.util.List;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Condition;
+import org.springframework.context.annotation.ConditionContext;
+import org.springframework.context.annotation.Conditional;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.type.AnnotatedTypeMetadata;
 
 /**
  * Explicit production wiring of the approved P0 components ({@code REM-P0.6.C-01}, Q6). Registers
@@ -39,7 +44,8 @@ import org.springframework.context.annotation.Configuration;
  *   <li>the tokenizer defaults to {@link TokenizerSources#none()} (every hard-constrained request
  *       fails closed, Q5);
  *   <li>there is no {@link AssemblyOverhead} (unestablished, the layer fails closed);
- *   <li>there is no {@link ExecutionPort} (the application starts and refuses execution fail closed).
+ *   <li>there is no {@link ExecutionPort} unless {@code eaioc.provider} selects one (without it the
+ *       application starts and refuses execution fail closed).
  * </ul>
  * Each is an override seam: a later configuration unit, or a labelled test configuration in
  * {@code src/test}, supplies a bean of the corresponding type; nothing test-only exists in
@@ -50,6 +56,25 @@ public class ControlPlaneConfiguration {
 
     /** Stateless empty production default: no price is configured, so a missing price fails closed. */
     private static final PricingSource EMPTY_PRICING = new ConfiguredPricingSource(List.of());
+
+    /**
+     * A port exists only when {@code eaioc.provider} is set ({@code REM-P0.6.C-05}). Selection fails
+     * closed: a blank or unknown id, a duplicate or broken registration, a creation failure or a null
+     * port stops the context from starting; there is no default and no fallback.
+     */
+    @Bean
+    @Conditional(ProviderPropertyPresent.class)
+    ExecutionPort configuredExecutionPort(@Value("${eaioc.provider}") String providerId) {
+        return ProviderFactory.open(providerId, System.getenv(), ProviderFactory.class.getClassLoader());
+    }
+
+    /** Presence alone: any value, blank or "false" included, goes to selection and must name a provider. */
+    static final class ProviderPropertyPresent implements Condition {
+        @Override
+        public boolean matches(ConditionContext context, AnnotatedTypeMetadata metadata) {
+            return context.getEnvironment().containsProperty("eaioc.provider");
+        }
+    }
 
     @Bean
     Sanitizer sanitizer() {

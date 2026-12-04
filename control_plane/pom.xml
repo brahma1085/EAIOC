@@ -45,6 +45,9 @@
   <properties>
     <java.version>25</java.version>
     <maven.compiler.release>25</maven.compiler.release>
+    <!-- REM-P0.6.C-05: the command-line entry point of the executable jar. -->
+    <start-class>com.eaioc.controlplane.application.EaiocCli</start-class>
+    <project.build.outputTimestamp>2026-12-04T00:00:00Z</project.build.outputTimestamp>
   </properties>
 
   <dependencies>
@@ -75,4 +78,38 @@
       <version>1.1.0</version>
     </dependency>
   </dependencies>
+
+  <build>
+    <plugins>
+      <!-- REM-P0.6.C-05: executable jar (the repackage goal is bound by the Boot parent). -->
+      <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+      </plugin>
+      <!-- REM-P0.6.C-05: *IT tests run the packaged jar, after packaging. Running none of them fails the build. -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>packaged-jar-tests</id>
+            <phase>integration-test</phase>
+            <goals>
+              <goal>test</goal>
+            </goals>
+            <configuration>
+              <includes>
+                <include>**/*IT.java</include>
+              </includes>
+              <failIfNoTests>true</failIfNoTests>
+              <reportsDirectory>${project.build.directory}/surefire-reports-packaged</reportsDirectory>
+              <systemPropertyVariables>
+                <eaioc.jar>${project.build.directory}/${project.build.finalName}.jar</eaioc.jar>
+              </systemPropertyVariables>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
 </project>

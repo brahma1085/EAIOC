@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Logging for the command-line application only. The CLI selects this file before any logger is
+  initialized. Everything goes to stderr: stdout carries only an accepted response. Framework logging
+  is off so that no framework message (which could carry exception text) is printed.
+-->
+<configuration>
+  <statusListener class="ch.qos.logback.core.status.NopStatusListener"/>
+
+  <appender name="STDERR" class="ch.qos.logback.core.ConsoleAppender">
+    <target>System.err</target>
+    <encoder>
+      <pattern>%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX,UTC} %-5level %logger{0} %msg%n%nopex</pattern>
+      <charset>UTF-8</charset>
+    </encoder>
+  </appender>
+
+  <logger name="org.springframework" level="OFF"/>
+
+  <root level="OFF"/>
+
+  <logger name="com.eaioc" level="INFO" additivity="false">
+    <appender-ref ref="STDERR"/>
+  </logger>
+</configuration>

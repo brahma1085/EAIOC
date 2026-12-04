@@ -113,7 +113,8 @@ class ApplicationScopeTest {
             }
         }
         assertEquals(Set.of("AssemblyOverhead.java", "CentralExecutionLayer.java", "ControlPlaneConfiguration.java",
-            "EaiocApplication.java", "ExecutionCommand.java", "ExecutionOutcome.java"), names);
+            "EaiocApplication.java", "ExecutionCommand.java", "ExecutionOutcome.java",
+            "EaiocCli.java", "CliConfiguration.java", "CliReport.java"), names);
         assertTrue(Files.notExists(MAIN.resolve("core").resolve("schemas").resolve("ExecutionOutcome.java")));
     }
 }
