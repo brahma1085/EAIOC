@@ -110,7 +110,8 @@ The application does not enforce these, so it refuses them instead of ignoring t
 - `validationRequired=true`
 - a non-empty `modelAllowlist`, `modelDenylist`, `enabledStages`, `disabledStages` or `complianceFrameworks`
 - `piiHandling` other than `BLOCK`; `shadowMode=true`; any `maxMonthlyCost`
-- `rolloutPct` other than `1.0` (full coverage; staged rollout is not implemented)
+- `rolloutPct` other than `1.0` (full coverage; staged rollout is not implemented). The number is
+  compared exactly as written: `1` and `1.000` are one, `1.0000000000000000001` is not
 - different `organizationId` values in the two files
 
 Different `tenantId` values are blocked by the policy gate (exit 3). That is a consistency check, not
@@ -195,6 +196,7 @@ standard error itself is broken the exit code is the only signal.
 - An error or content-filtered provider response is not a success.
 - The other entry point (`EaiocApplication`) would also create a provider if `EAIOC_PROVIDER` is set.
 - No retries.
+- Configuration files and input are read whole into memory. **No size limit** is enforced.
 - No schema validation and no structured-output conformance.
 - Staged rollout is not implemented.
 - Latency requirements, `minQualityScore`, `qualityTier` and `allowDegraded` are accepted but not

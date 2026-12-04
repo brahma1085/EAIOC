@@ -232,6 +232,35 @@ class CliConfigurationTest {
     }
 
     @Test
+    void rolloutPctNumericallyEqualToOne_isAccepted_howeverSpelled() throws IOException {
+        for (String one : List.of("1", "1.0", "1.000", "1.0000000000000000000000", "+1", "1e0", "10e-1")) {
+            assertThat(load(runValues(), with(policyValues(), "rolloutPct", one)).policy().rolloutPct())
+                .as(one).isEqualTo(1.0);
+        }
+    }
+
+    @Test
+    void rolloutPctThatOnlyRoundsToOne_isRefused_aboveAndBelow() {
+        for (String above : List.of("1.0000000000000000001", "1.00000000000000001", "1.0000000000000001",
+                "1000000000000000001e-18")) {
+            assertRefused(runValues(), with(policyValues(), "rolloutPct", above), "rolloutPct other than 1.0");
+        }
+        for (String below : List.of("0.9999999999999999999", "0.99999999999999999", "-1")) {
+            assertRefused(runValues(), with(policyValues(), "rolloutPct", below), "rolloutPct other than 1.0");
+        }
+    }
+
+    @Test
+    void anUnparseableOrNonFiniteRolloutPct_isAnInvalidValue() {
+        for (String invalid : List.of("one", "NaN", "Infinity", "-Infinity", "1,0", "100%", "0x1p0", "1.0f", "1e400")) {
+            assertThatThrownBy(() -> load(runValues(), with(policyValues(), "rolloutPct", invalid)))
+                .as(invalid)
+                .isInstanceOf(CliConfiguration.Refusal.class)
+                .hasMessage("policy file: invalid value for key rolloutPct");
+        }
+    }
+
+    @Test
     void anExplicitEmptyPiiCategoryList_andAnyFullCoverageSpelling_areAccepted() throws IOException {
         assertThat(load(with(runValues(), "piiCategories", "[]"), policyValues()).classification().piiCategories())
             .isEmpty();

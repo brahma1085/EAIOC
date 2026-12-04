@@ -140,7 +140,7 @@ final class CliConfiguration {
 
         PricingDefinition pricingDefinition = pricing == null ? null : pricingDefinition(pricing);
 
-        refuseUnsupported(classification, quality, optimizationPolicy);
+        refuseUnsupported(classification, quality, optimizationPolicy, policy.exactDecimal("rolloutPct"));
         if (!run.text("organizationId").equals(optimizationPolicy.organizationId())) {
             throw new Refusal("organizationId differs between the run file and the policy file");
         }
@@ -176,7 +176,8 @@ final class CliConfiguration {
      * the per-request cost cap.
      */
     private static void refuseUnsupported(
-            SecurityClassification classification, QualityRequirements quality, OptimizationPolicy policy) {
+            SecurityClassification classification, QualityRequirements quality, OptimizationPolicy policy,
+            BigDecimal rolloutPct) {
         refuseIf(classification.level() != SecurityClassification.Level.PUBLIC, "run file: level other than PUBLIC");
         refuseIf(!Boolean.FALSE.equals(classification.containsPii()), "run file: containsPii other than false");
         refuseIf(classification.piiCategories() != null && !classification.piiCategories().isEmpty(),
@@ -193,7 +194,9 @@ final class CliConfiguration {
         refuseIf(!policy.complianceFrameworks().isEmpty(), "policy file: non-empty complianceFrameworks");
         refuseIf(policy.piiHandling() != OptimizationPolicy.PiiHandling.BLOCK, "policy file: piiHandling other than BLOCK");
         refuseIf(policy.shadowMode(), "policy file: shadowMode=true");
-        refuseIf(policy.rolloutPct() != 1.0d, "policy file: rolloutPct other than 1.0 (staged rollout is not implemented)");
+        // compared as written: as a double, values next to one round to 1.0 and would be accepted
+        refuseIf(rolloutPct.compareTo(BigDecimal.ONE) != 0,
+            "policy file: rolloutPct other than 1.0 (staged rollout is not implemented)");
         refuseIf(policy.maxMonthlyCost() != null, "policy file: maxMonthlyCost");
     }
 
@@ -340,6 +343,11 @@ final class CliConfiguration {
                 throw invalid(key);
             }
             return value;
+        }
+
+        /** The number as written, without rounding. Only for a key that {@link #decimal} has accepted. */
+        BigDecimal exactDecimal(String key) {
+            return new BigDecimal(text(key));
         }
 
         Instant instant(String key) {

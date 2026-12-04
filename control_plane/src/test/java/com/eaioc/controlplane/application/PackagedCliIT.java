@@ -349,6 +349,28 @@ class PackagedCliIT {
         assertThat(HITS).hasValue(0);
     }
 
+    @Test
+    void aRolloutPctThatOnlyRoundsToOne_exitsTwo_beforeAnyProviderSettingIsRead() {
+        for (String pct : List.of("1.0000000000000000001", "0.9999999999999999999")) {
+            Map<String, String> unsupported = policy("rolloutPct", pct);
+            // with no provider setting at all, a run that got as far as provider creation would exit 7
+            for (Result r : List.of(
+                    java(settings(), PROMPT, files("--run", CliConfigurationTest.runValues(), unsupported)),
+                    java(Map.of(), PROMPT, files("--run", CliConfigurationTest.runValues(), unsupported)),
+                    java(Map.of(), "", files("--validate", CliConfigurationTest.runValues(), unsupported)))) {
+                assertThat(r.code()).as(pct + " " + r.err()).isEqualTo(2);
+                assertThat(r.outBytes()).isEmpty();
+                assertThat(r.err()).contains("rolloutPct other than 1.0");
+            }
+        }
+        // the control for the claim above: an accepted value with no setting does reach provider creation
+        Result accepted = java(Map.of(), PROMPT,
+            files("--run", CliConfigurationTest.runValues(), policy("rolloutPct", "1.000")));
+        assertThat(accepted.code()).as(accepted.err()).isEqualTo(7);
+        assertThat(accepted.err()).contains("CREATION_FAILED");
+        assertThat(HITS).hasValue(0);
+    }
+
     // ---- code 3 ---------------------------------------------------------------------------------
 
     @Test
