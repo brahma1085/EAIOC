@@ -2,7 +2,7 @@
 
 **Unit:** `REM-P0.6.C-06` — Anthropic Reasoning-Usage Fidelity and Inclusive Output Accounting (Separately Authorized; anchored to `P0.6.C` for numbering only). Governing text: `docs/execution-plan.md` §18.14.9 (plan v1.1.53).
 **Created:** 2026-12-18 (about 19:45 +05:30), by Claude Code in a retroactive reconciliation session, from recovered evidence. Nothing here is backdated and nothing is an original signed or agent-authored report.
-**Status words used here:** IMPLEMENTED and COMMITTED (in a general checkpoint commit); TESTED (fresh run 2026-12-18); AI-VERIFIED (`PASS WITH DOCUMENTED NON-BLOCKING GAP`, §9); **HUMAN ACCEPTANCE: PENDING** (`Approve REM-P0.6.C-06` NOT YET GIVEN).
+**Status words used here:** IMPLEMENTED and COMMITTED (in a general checkpoint commit); TESTED (fresh run 2026-12-18); AI-VERIFIED (`PASS WITH DOCUMENTED NON-BLOCKING GAP`, §9); **HUMAN-APPROVED 2026-12-18** (see the addendum at the end; this text was written while acceptance was still pending).
 
 ## 1. Why this record is reconstructed
 The plan (§18.14.9, "Review and verification") calls for a GOVERNANCE RECORD annex. The original, reported as `evidence-REM-P0.6.C-06\RECORD.md` (5,905 bytes, mtime 2026-12-17 11:23), was **NOT LOCATED**. Searches performed: the repository tree (including `docs/evidence/`), the known scratchpads `s\861626760542`, `s\873430020134`, `s\277292609640`, the Temp roots (`EAIOC-C06-baseline/dev/post-*`, `eaioc_audit`) and `D:\GenAI` to depth 3. If it is found later it must be preserved beside this file, not merged or overwritten.
@@ -96,3 +96,6 @@ Raw evidence (logs, XML, reports, recovered artifacts, perf data) is not in Git.
 
 ## 13. Outstanding and not done here
 `Approve REM-P0.6.C-06` NOT YET GIVEN (human acceptance pending). No capability gate, `REM-P0.6.C-05` (human approval pending), ADR (`ADR-0005` stays `PROPOSED`), Master Plan decision or other unit was approved or touched. Follow-ups retained as backlog: R-02, R-03, X-03, X-07; X-02 stays unexplained. `CLAUDE.md` may still describe C-06 as registered; it was not edited here.
+
+## Addendum (2026-12-18, after creation) — human approval
+The operator issued `Approve REM-P0.6.C-06` in the Claude Code session on 2026-12-18, after the AI verification above (no stable message ID; none invented). It approves this unit only, with the documented non-blocking gaps in §10. §13's statement that the command was not yet given described the state at creation and is superseded by this addendum. No gate, `REM-P0.6.C-05`, ADR, Master Plan decision or other unit is approved. Recorded in plan v1.1.54.

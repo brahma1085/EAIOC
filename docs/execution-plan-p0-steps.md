@@ -2722,11 +2722,11 @@ Approve REM-P0.6.C-05
 - **Schedule (targets):** registration 2026-12-07 (recorded 2026-12-03), implementation 12-14, testing 12-18, packaging and demonstration 12-22, independent review 12-24, six contingency hours through 12-31; 47 hours at 15 focused hours per week.
 - **Unchanged:** `SOURCE-GAP-EXECPLAN-45` OPEN and blocking; criterion (2) NOT SATISFIED; R1 and N-5 unresolved; `EXE-P1.1.A` not approved; `EXE-P1.1.B` blocked and unauthorized; `ADR-0005` `PROPOSED`.
 
-### Separately Authorized unit — `REM-P0.6.C-06` — implemented and AI-verified retroactively; human acceptance pending (plan v1.1.53, 2026-12-18)
+### Separately Authorized unit — `REM-P0.6.C-06` — implemented, AI-verified retroactively and HUMAN-APPROVED 2026-12-18 (plan v1.1.54)
 
 *Additive note. It supersedes the v1.1.51/v1.1.52 text of this section ("REGISTERED / NOT EXECUTED"). The governing record is `docs/execution-plan.md` §18.14.9 ("Update in v1.1.53"); on any difference the plan wins.*
 
-- **`REM-P0.6.C-06` — Anthropic Reasoning-Usage Fidelity and Inclusive Output Accounting: IMPLEMENTED and COMMITTED; AI VERIFICATION `PASS WITH DOCUMENTED NON-BLOCKING GAP` (retroactive); HUMAN ACCEPTANCE PENDING.** The code was first committed in the general checkpoint commit `86447b5` (not a unit commit) and is in `main`. No new implementation run took place; do **not** send `Execute REM-P0.6.C-06` again.
+- **`REM-P0.6.C-06` — Anthropic Reasoning-Usage Fidelity and Inclusive Output Accounting: IMPLEMENTED and COMMITTED; AI VERIFICATION `PASS WITH DOCUMENTED NON-BLOCKING GAP` (retroactive); HUMAN-APPROVED 2026-12-18 (this unit only).** The code was first committed in the general checkpoint commit `86447b5` (not a unit commit) and is in `main`. No new implementation run took place; do **not** send `Execute REM-P0.6.C-06` again.
 - **Authorization history:** `Execute REM-P0.6.C-06` was given as session text (session `6e37734e` line 1442, 2026-12-16T17:55Z; fallback authorization line 2575, 2026-12-17T12:25Z; session `aa063c09` line 89). Transcript references only, not a repository record. The Product Owner's 2026-12-18 approval of the retroactive verification and reconciliation package (R-01 Option A; findings classified) is recorded as an operator approval in the session.
 - **Purpose:** record Anthropic thinking tokens as a subset of billed output tokens, never charge them twice, and leave cost not measured where pricing cannot support an allocation (a conservative EAIOC policy, not a provider billing fact). One provider-specific increment, not completion of usage or cost accounting.
 - **R-01 Option A:** only after the strict parser refuses a document, a duplicate key or an over-long numeric token *inside the one uniquely located, discarded `output_tokens_details` value* no longer rejects a billed response; everything else (including malformed JSON, duplicates elsewhere, mandatory and cache fields) still rejects. The 4,194,304-character scanner limit is a local guard, not a provider limit.
@@ -2735,8 +2735,4 @@ Approve REM-P0.6.C-05
 - **Record and evidence:** `docs/evidence/REM-P0.6.C-06/RECONSTRUCTED-GOVERNANCE-RECORD.md` (the original `RECORD.md` was not located) and `docs/evidence/REM-P0.6.C-06/MANIFEST-sha256.txt`. Raw evidence stays outside Git.
 - **Accepted non-blocking findings:** R-02..R-08 and X-01..X-12 as classified in the plan (backlog: R-02, R-03, X-03, X-07; X-02 unexplained historical timeout).
 - **Independence:** `REM-P0.6.C-05` is not a dependency and stays HUMAN APPROVAL PENDING; D-37 to D-40 stay open; D-34 unchanged; no capability gate, ADR (`ADR-0005` PROPOSED) or source gap is affected.
-- **Human acceptance:** only after your review of the AI verification and the evidence; it approves this unit only. It has **not** been given:
-
-```text
-Approve REM-P0.6.C-06
-```
+- **Human approval:** the operator's command `Approve REM-P0.6.C-06` was issued in the session on 2026-12-18, after the AI verification. It approves this unit only; no gate, `REM-P0.6.C-05`, ADR or other unit is approved, and nothing further is execution-authorized. Plan v1.1.54 records it.
