@@ -2722,31 +2722,20 @@ Approve REM-P0.6.C-05
 - **Schedule (targets):** registration 2026-12-07 (recorded 2026-12-03), implementation 12-14, testing 12-18, packaging and demonstration 12-22, independent review 12-24, six contingency hours through 12-31; 47 hours at 15 focused hours per week.
 - **Unchanged:** `SOURCE-GAP-EXECPLAN-45` OPEN and blocking; criterion (2) NOT SATISFIED; R1 and N-5 unresolved; `EXE-P1.1.A` not approved; `EXE-P1.1.B` blocked and unauthorized; `ADR-0005` `PROPOSED`.
 
-### Separately Authorized unit — `REM-P0.6.C-06` — registered, not executed (plan v1.1.51, 2026-12-16; corrected in v1.1.52)
+### Separately Authorized unit — `REM-P0.6.C-06` — implemented and AI-verified retroactively; human acceptance pending (plan v1.1.53, 2026-12-18)
 
-*Additive note. It adds this unit only. The governing record is `docs/execution-plan.md` §18.14.9; on any difference the plan wins.*
+*Additive note. It supersedes the v1.1.51/v1.1.52 text of this section ("REGISTERED / NOT EXECUTED"). The governing record is `docs/execution-plan.md` §18.14.9 ("Update in v1.1.53"); on any difference the plan wins.*
 
-- **`REM-P0.6.C-06` — Anthropic Reasoning-Usage Fidelity and Inclusive Output Accounting: REGISTERED / NOT EXECUTED.** No checkpoint has been performed.
-- **Purpose:** record Anthropic thinking tokens as a subset of billed output tokens, never charge them twice, and leave cost not measured where pricing cannot support an allocation. One provider-specific increment, not completion of usage or cost accounting.
-- **Dependencies:** `REM-P0.5.C-01` and `REM-P0.1.B-04` (executed and human-approved).
-- **Preconditions (none completed):** Capability Gates P0.1–P0.6 approved; dependencies approved; no open Human Decision Request. The Architect pre-flight revalidates the repository baseline, exact file scope, worktree collisions and dependencies, and records the targeted-test and full-suite commands, working directory, environment and execution location. A green baseline is obtained only after `Execute REM-P0.6.C-06`. The test strategy must be evidence-safe, to preserve the gitignored E1 evidence: do not run `mvn clean` in the original workspace.
-- **Cost rule (`cost.output`):**
-  1. Reasoning usage explicitly `0`: existing computation `output_tokens × output rate`, even with a distinct reasoning rate.
-  2. `INCLUDED_IN_OUTPUT`, positive reasoning: rate absent or equal to the output rate, inclusive output cost once; distinct rate, output cost and actual total cost `NOT_MEASURED`.
-  3. `INCLUDED_IN_OUTPUT`, unreported reasoning: rate absent or equal to the output rate, inclusive output cost once; distinct rate, output cost and actual total cost `NOT_MEASURED`.
-  4. `UNKNOWN`: existing resolver rule.
-  5. Thinking tokens are never added to billed output tokens, or charged separately when already included.
-- **Adapter boundary:** only the registered changes to the operator-directed adapter are covered. Its original introduction is not approved or regularized, and `REM-P0.6.C-05` is not approved (still HUMAN APPROVAL PENDING).
-- **Independence from C-05:** `REM-P0.6.C-05` is not a prerequisite, and D-37 to D-40 are not prerequisites for this bounded non-CLI production change unless an adopted rule says otherwise. No CLI production code is in scope; `CliReportTest.java` is conditional. No C-05 approval, gate approval, ADR ratification or source-gap closure is implied.
-- **D-34:** not waived, satisfied, amended, repealed or relaxed. The unit creates no verified entry, calculation, savings claim or comparison.
-- **Commit and calls:** no commit, no push and no live provider call are authorized. The API-version compatibility of the field is derived, not observed.
-- **Execution:** registration is not execution authorization. This command is yours alone and has **not** been issued:
-
-```text
-Execute REM-P0.6.C-06
-```
-
-- **Human approval:** only after execution and a satisfactory AI Verification; it approves this unit only. It has **not** been given:
+- **`REM-P0.6.C-06` — Anthropic Reasoning-Usage Fidelity and Inclusive Output Accounting: IMPLEMENTED and COMMITTED; AI VERIFICATION `PASS WITH DOCUMENTED NON-BLOCKING GAP` (retroactive); HUMAN ACCEPTANCE PENDING.** The code was first committed in the general checkpoint commit `86447b5` (not a unit commit) and is in `main`. No new implementation run took place; do **not** send `Execute REM-P0.6.C-06` again.
+- **Authorization history:** `Execute REM-P0.6.C-06` was given as session text (session `6e37734e` line 1442, 2026-12-16T17:55Z; fallback authorization line 2575, 2026-12-17T12:25Z; session `aa063c09` line 89). Transcript references only, not a repository record. The Product Owner's 2026-12-18 approval of the retroactive verification and reconciliation package (R-01 Option A; findings classified) is recorded as an operator approval in the session.
+- **Purpose:** record Anthropic thinking tokens as a subset of billed output tokens, never charge them twice, and leave cost not measured where pricing cannot support an allocation (a conservative EAIOC policy, not a provider billing fact). One provider-specific increment, not completion of usage or cost accounting.
+- **R-01 Option A:** only after the strict parser refuses a document, a duplicate key or an over-long numeric token *inside the one uniquely located, discarded `output_tokens_details` value* no longer rejects a billed response; everything else (including malformed JSON, duplicates elsewhere, mandatory and cache fields) still rejects. The 4,194,304-character scanner limit is a local guard, not a provider limit.
+- **Fresh test evidence:** `mvn -o -B clean verify` in an isolated worktree at `9b69f95`, 2026-12-18 19:23-19:31 +05:30, exit 0, 846 tests / 0 failures / 0 errors / 3 skipped; `PackagedCliIT` 17/17; no provider call. Historic 834/42/381, performance and mutation figures are recovered, not reproduced.
+- **Reviews:** Architect `APPROVED WITH CONDITIONS` (conditions met); Reviewer `PASS WITH REQUIRED FOLLOW-UP`; Verifier `CONFORMANT WITH DOCUMENTED GAPS` (Reviewer and Verifier files are transcript-derived copies).
+- **Record and evidence:** `docs/evidence/REM-P0.6.C-06/RECONSTRUCTED-GOVERNANCE-RECORD.md` (the original `RECORD.md` was not located) and `docs/evidence/REM-P0.6.C-06/MANIFEST-sha256.txt`. Raw evidence stays outside Git.
+- **Accepted non-blocking findings:** R-02..R-08 and X-01..X-12 as classified in the plan (backlog: R-02, R-03, X-03, X-07; X-02 unexplained historical timeout).
+- **Independence:** `REM-P0.6.C-05` is not a dependency and stays HUMAN APPROVAL PENDING; D-37 to D-40 stay open; D-34 unchanged; no capability gate, ADR (`ADR-0005` PROPOSED) or source gap is affected.
+- **Human acceptance:** only after your review of the AI verification and the evidence; it approves this unit only. It has **not** been given:
 
 ```text
 Approve REM-P0.6.C-06
