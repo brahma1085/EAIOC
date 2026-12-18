@@ -17,6 +17,7 @@
 - 1.2.1 (2026-12-10) — Corrected outdated interface-count references. The §2.1 package layout no longer enumerates a fixed historical range and points to the canonical index (INTF §36); the schema-section range there is replaced by a pointer to INTF; the §27 coverage row records the current index count of 72, including `INTF-072`. No interface definition or schema changed, and no scenario coverage of `INTF-072` is implied.
 - 1.2.2 (2026-12-11) — Documentation reference synchronization. The §2.1 `interfaces/` comment now states that it is a conceptual grouping and that an interface index entry does not fix where its Java types live; the §4 and §5 traceability lines and the §4.2 required-field rule now refer to INTF as a whole, with §36 as its interface index, instead of the range §1–42, which omitted §43 and §44 (for §4.2 this extends the stated rule to those sections, including INTF-063–072); the stale `v1.0.0` closing version line was corrected. No interface definition, schema, package directory or implementation changed.
 - 1.2.3 (2026-12-11) — Scope correction by Product Owner decision (Option A, preserve the original mandatory-rule scope). The §4.2 required-field rule is limited to INTF §1–42 again; the extension of that rule to §43–44 stated in the 1.2.2 entry is withdrawn. Contract-specific constraints in INTF-063–072 are unaffected. No interface definition, schema or implementation changed.
+- (no revision change; document Revision remains 1.2.3) 2026-12-18 — Citation correction only, in the §13.1 SEC-009 row: `CacheWriteRequest` has no `ttl` field; the TTL is `CacheEntry.ttl_seconds` (INTF §6.3), carried in `CacheWriteRequest.entry` (INTF §6.4). No requirement, rule or enforcement scope changed.
 
 > [!IMPORTANT]
 > This document defines the engineering conventions that ALL future implementation must follow.
@@ -959,7 +960,7 @@ Every read from `MemoryStore` that could inform a decision affecting execution t
 | SEC-006 | Tool-result filtering must not remove auth/audit fields | Required fields list is defined per-tool before filtering runs |
 | SEC-007 | Semantic cache reuse must verify authorization and freshness | Four-check gate (§9.1) is mandatory |
 | SEC-008 | All optimization transformations must be auditable | AuditRecord emitted for every transformation |
-| SEC-009 | Configurable data-retention policies | Enforced via `MemoryRetentionPolicy` and `CacheWriteRequest.ttl` |
+| SEC-009 | Configurable data-retention policies | Enforced via `MemoryRetentionPolicy` and `CacheEntry.ttl_seconds` (carried in `CacheWriteRequest.entry`, INTF §6.3–6.4) |
 | SEC-010 | Provider-specific caching must not weaken security | Provider profiles specify security constraints; never assumed generic |
 
 ### 13.2 Tenant Isolation Rules (Non-Negotiable)
