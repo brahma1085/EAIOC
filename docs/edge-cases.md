@@ -9,11 +9,12 @@
 **Architecture cross-reference:** `architecture.md` (EAIOC-ARCH-001)
 **Interfaces cross-reference:** `interfaces.md` (EAIOC-INTF-001)
 **Conventions cross-reference:** `conventions.md` (EAIOC-CONV-001)
-**Date:** 2026-09-09 (Rev 1.1 hardening pass: 2026-09-10; Rev 1.2 hardening pass: 2026-09-15, propagated 2026-09-16; Rev 1.2.1 correction: 2026-10-08; Rev 1.3.0 tenant-scope pass: 2026-10-26)
-**Version:** 1.3.0
+**Date:** 2026-09-09 (Rev 1.1 hardening pass: 2026-09-10; Rev 1.2 hardening pass: 2026-09-15, propagated 2026-09-16; Rev 1.2.1 correction: 2026-10-08; Rev 1.3.0 tenant-scope pass: 2026-10-26; Rev 1.3.1 count correction: 2026-12-10)
+**Version:** 1.3.1
 **Correction history:**
 - 1.2.1 (2026-10-08) — `EC-060`'s Fallback/Recovery and Expected Behavior item 3 corrected from "default (permissive) policy on fetch failure" to fail-closed/most-conservative, resolving a direct contradiction with root `CLAUDE.md` rule 2. Human decision HDR-1, EAIOC P0→P1 Architecture Readiness Review (2026-10-08). Resolves `CONTRA-EXECPLAN-02` at source (`execution-plan.md` §38), superseding its prior Capability-4-only local resolution. No other edge case changed.
 - 1.3.0 (2026-10-26) — Tenant-scope pass for `SOURCE-GAP-EXECPLAN-45`, human-authorized (decisions G1–G9, `docs/execution-plan.md` v1.1.19 §19.2.9; ARCH §49, INTF §27.3–27.4): `EC-001` and `EC-028` amended (additive paragraphs; their original text is unchanged); new Section 45 adds `EC-214`–`EC-222` (4 CRITICAL, 5 HIGH). Inventory, totals and the risk-coverage and traceability tables updated (213 to 222 edge cases). `scenario-matrix.md` and `requirements-traceability.md` have **not** been reconciled to the new entries (outside this pass's authorized files; `SOURCE-GAP-EXECPLAN-52`). Metric names and event types in the new entries are proposed and not registered.
+- 1.3.1 (2026-12-10) — Count correction only. The severity footer was corrected from `CRITICAL: 52 | HIGH: 130` to `CRITICAL: 55 | HIGH: 127` (MEDIUM 35 and LOW 5 unchanged), and the Risk Coverage Matrix row for `EC-005`–`EC-010` from `4 HIGH, 2 MEDIUM` to `5 HIGH, 1 MEDIUM`, both to match the individual entries. No individual severity classification or edge-case definition changed. The inventory total remains 222.
 
 ---
 
@@ -8388,7 +8389,7 @@ When multiple edge cases occur simultaneously, apply this priority order:
 | Risk Domain | EC Coverage | Severity |
 |---|---|---|
 | Request ingestion and validation | EC-001 – EC-004 | 1 CRITICAL, 3 HIGH |
-| Classification and entity extraction | EC-005 – EC-010 | 4 HIGH, 2 MEDIUM |
+| Classification and entity extraction | EC-005 – EC-010 | 5 HIGH, 1 MEDIUM |
 | Context window boundary | EC-011 – EC-012 | 1 CRITICAL, 1 MEDIUM |
 | Pruning | EC-013 – EC-015 | 1 CRITICAL, 2 HIGH |
 | Deduplication | EC-016 – EC-017 | 2 HIGH |
@@ -8675,7 +8676,7 @@ When multiple edge cases occur simultaneously, apply this priority order:
 | EC-222 | Mandatory Security Audit Write Fails During Isolation Violation | Cross-cutting | HIGH |
 
 **Total: 222 edge cases** (213 through Rev 1.2.1, plus EC-214–EC-222 added in Rev 1.3.0)
-**CRITICAL: 52 | HIGH: 130 | MEDIUM: 35 | LOW: 5**
+**CRITICAL: 55 | HIGH: 127 | MEDIUM: 35 | LOW: 5**
 
 ---
 

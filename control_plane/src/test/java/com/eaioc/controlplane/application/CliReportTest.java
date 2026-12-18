@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.eaioc.controlplane.output_controls.ValidatedOutput;
 import com.eaioc.controlplane.providers.adapters.ExecutionResult.FinishReason;
+import com.eaioc.controlplane.providers.adapters.ExecutionUsage;
+import com.eaioc.controlplane.providers.adapters.ScriptedExecutionPort;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
@@ -96,5 +98,18 @@ class CliReportTest {
             CliReport.classify(outcome));
         assertThat(report).contains("correlation_id=c?exit_code=0?response_disposition=FORGED");
         assertThat(report.lines().filter(l -> l.strip().startsWith("exit_code="))).hasSize(1);
+    }
+
+    @Test
+    void unreportedReasoningTokens_printNotMeasured_neverZero() throws IOException { // REM-P0.6.C-06
+        ExecutionUsage usage = new ExecutionUsage(11, 3, 0L, null,
+            ExecutionUsage.ReasoningInclusion.INCLUDED_IN_OUTPUT);
+        EaiocCliTest.Result r = EaiocCliTest.invoke(
+            new EaiocCliTest.TestBackend(ScriptedExecutionPort.script(
+                ScriptedExecutionPort.respond("RESPONSE-MARKER", usage))), "PROMPT-MARKER", args(dir, "--run"));
+
+        assertThat(r.code()).as(r.err()).isZero();
+        assertThat(r.err().lines().filter(l -> l.contains("measurement model.reasoning_tokens")).toList())
+            .singleElement().asString().endsWith("NOT_MEASURED").doesNotContain(" 0 ");
     }
 }

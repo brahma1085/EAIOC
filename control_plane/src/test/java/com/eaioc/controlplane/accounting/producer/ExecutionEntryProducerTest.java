@@ -347,4 +347,42 @@ class ExecutionEntryProducerTest {
         assertThat(new UnevidencedMemberException(List.of("quality.correctness_score")).getMessage())
             .contains("1 non-nullable member(s)").doesNotContain("synthetic");
     }
+
+    // ---------------------------------------------------------------- inclusive reasoning (REM-P0.6.C-06)
+
+    private ProducedEntry produceIncluded(String requestId, Long reasoning, String reasoningRate) {
+        ExecutionUsage usage = new ExecutionUsage(1000L, 200L, 0L, reasoning,
+            ExecutionUsage.ReasoningInclusion.INCLUDED_IN_OUTPUT);
+        PricingResolution pricing = PricingResolution.found(ProducerFixtures.pricingFor("provider-x", "model-x",
+            new BigDecimal("0.50"), new BigDecimal("1.50"),
+            reasoningRate == null ? null : new BigDecimal(reasoningRate), reasoningRate != null));
+        return producer.produce(evidence(request("tenant-a", requestId),
+            result(requestId, usage, null, 0L, 0L), pricing, LocalMeasurements.none()));
+    }
+
+    @Test
+    void includedReasoning_reachesTheEntry_isNotDoubleCharged_andStaysUnverified() {
+        ProducedEntry p = produceIncluded("r-included", 50L, null);
+
+        assertThat(p.entry().model().reasoningTokens()).isEqualTo(50L);
+        assertThat(p.entry().actualOutputTokens()).isEqualTo(200L);
+        assertThat(p.entry().cost().output()).isEqualTo(0.3);
+        assertThat(p.entry().actualCost()).isEqualTo(0.8);
+        assertThat(p.fieldProvenance().get("model.reasoning_tokens")).isEqualTo(Provenance.DIRECTLY_MEASURED);
+        assertThat(p.fieldProvenance().get("cost.output")).isEqualTo(Provenance.DERIVED);
+        assertThat(p.entry().verified()).isFalse();
+    }
+
+    @Test
+    void anUnreportedDetail_orADistinctRate_isNotMeasured_neverShownAsAMeasuredZero() {
+        ProducedEntry unreported = produceIncluded("r-unreported", null, null);
+        ProducedEntry distinct = produceIncluded("r-distinct", 50L, "3.00");
+
+        assertThat(unreported.fieldProvenance().get("model.reasoning_tokens")).isEqualTo(Provenance.NOT_MEASURED);
+        assertThat(unreported.entry().model().reasoningTokens()).isNull();
+        assertThat(distinct.fieldProvenance().get("cost.output")).isEqualTo(Provenance.NOT_MEASURED);
+        assertThat(distinct.fieldProvenance().get("retained.actual_cost")).isEqualTo(Provenance.NOT_MEASURED);
+        assertThat(distinct.entry().model().reasoningTokens()).isEqualTo(50L);
+        assertThat(distinct.entry().verified()).isFalse();
+    }
 }

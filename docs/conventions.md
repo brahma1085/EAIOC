@@ -2,7 +2,7 @@
 ## Enterprise Agent & LLM Inference Optimization Control Plane
 
 **Document ID:** EAIOC-CONV-001  
-**Revision:** 1.2.0 — Tenant Scope Conventions (2026-10-26 amendment)  
+**Revision:** 1.2.3 — Required-field rule scope restored (2026-12-11); previous: 1.2.2 Interface reference synchronization (2026-12-11); 1.2.1 Interface-count reference correction (2026-12-10); 1.2.0 Tenant Scope Conventions (2026-10-26 amendment)  
 **Status:** Authoritative — PRE-IMPLEMENTATION (foundational documents remain PRE-APPROVAL; see below)  
 **Authoritative Sources (in order of authority):**
 - `Ent_Agent_LLM_Inference_Opt_Control_Plane_problemstatement.txt` (as hardened 2026-09-15, PS §52; reconciled 2026-09-16, PS §51.13) — highest authority
@@ -14,6 +14,9 @@
 - 1.0.0 (2026-09-08 baseline, extended 2026-09-10) — Baseline conventions across §1–27, including the Dynamic Execution package structure (`execution/`: ESM, CVM, WVM, CPM, RE, CIG, CEC, PRV, DPE, CAR, SRP, SPM, RCO — ARCH §46; INTF §42).
 - 1.1.0 (2026-09-16) — Hardening conventions propagated for ARCH §47 / INTF §43 / PS §52 (H01–H20): new `governance/` package (SGE, DGE, TMG, HAG, CIS), `execution/cross_execution/` (XEC), `intelligence/self_protection/` (SPC), `intelligence/verifier_calibration/` (VCL), `providers/feasibility_tier/` (FTR); operating-mode, decision-ownership, net-economics, spend-governance, data-governance, tool/MCP-trust, human-approval, content-integrity, memory-authority, and cross-execution-concurrency conventions added to the relevant topical sections (§7, §12, §13, §16, §22, §23, §24, §27). Corrected: the Engineering Specification (EAIOC-SPEC-001) was previously absent from the Authoritative Sources list and the Problem Statement was mislabeled with the Engineering Specification's document ID; both are corrected above.
 - 1.2.0 (2026-10-26) — Tenant-scope conventions for `SOURCE-GAP-EXECPLAN-45`, human-authorized (decisions G1–G9, `docs/execution-plan.md` v1.1.19 §19.2.9), propagating ARCH §49 / INTF §27.3–27.4: §4.4 propagation rows; §5.1 context-operation extension; new §13.11; §16.2 rows for pre-pipeline identity resolution and tenant-scope verification; §17.4 unattributed-event rule. **T0 documentary correction:** the earlier descriptions of `T0.x` as "Request Normalization & Gateway" / "Normalization" (§2.1, §3.1, §16.2, §19 latency budget) conflicted with `architecture.md` §10, where T0.1–T0.3 are the Model Router, Task/Complexity Analyzer and Reasoning Budget Controller and request normalization is T1.1 Sanitizer; `architecture.md` is authoritative (documented precedence) and the labels were corrected. No component, directory name or implementation path was renamed or changed (`CONTRA-EXECPLAN-03`). Other `T<n>.<N>` example identifiers in §3.1 that also differ from `architecture.md` are not corrected here (`SOURCE-GAP-EXECPLAN-52`). Nothing described is implemented.
+- 1.2.1 (2026-12-10) — Corrected outdated interface-count references. The §2.1 package layout no longer enumerates a fixed historical range and points to the canonical index (INTF §36); the schema-section range there is replaced by a pointer to INTF; the §27 coverage row records the current index count of 72, including `INTF-072`. No interface definition or schema changed, and no scenario coverage of `INTF-072` is implied.
+- 1.2.2 (2026-12-11) — Documentation reference synchronization. The §2.1 `interfaces/` comment now states that it is a conceptual grouping and that an interface index entry does not fix where its Java types live; the §4 and §5 traceability lines and the §4.2 required-field rule now refer to INTF as a whole, with §36 as its interface index, instead of the range §1–42, which omitted §43 and §44 (for §4.2 this extends the stated rule to those sections, including INTF-063–072); the stale `v1.0.0` closing version line was corrected. No interface definition, schema, package directory or implementation changed.
+- 1.2.3 (2026-12-11) — Scope correction by Product Owner decision (Option A, preserve the original mandatory-rule scope). The §4.2 required-field rule is limited to INTF §1–42 again; the extension of that rule to §43–44 stated in the 1.2.2 entry is withdrawn. Contract-specific constraints in INTF-063–072 are unaffected. No interface definition, schema or implementation changed.
 
 > [!IMPORTANT]
 > This document defines the engineering conventions that ALL future implementation must follow.
@@ -129,8 +132,8 @@ All optimization decisions must be:
 ```
 control_plane/
 ├── core/
-│   ├── interfaces/          # All 71 interface definitions, INTF-001–INTF-071 (INTF §36)
-│   ├── schemas/             # All 260+ schema types (INTF §1–43)
+│   ├── interfaces/          # Conceptual grouping of interface contracts (index: INTF §36); an index entry alone does not fix where its Java types live
+│   ├── schemas/             # All 260+ schema types (as defined in INTF)
 │   └── errors/              # ControlPlaneError taxonomy (INTF §25)
 │
 ├── execution/               # Dynamic Execution Layer — ESM, CVM, WVM, CPM, RE, CIG, CEC, PRV, DPE, CAR, SRP, SPM, RCO (ARCH §46; INTF §42, INTF-050–062)
@@ -373,7 +376,7 @@ Error codes follow the taxonomy in INTF §25.2:
 
 ## 4. Interface Contracts
 
-*Traceability: INTF §1–42; ARCH §5–18, §46*
+*Traceability: INTF (interface index: §36); ARCH §5–18, §46*
 
 ### 4.1 Interface as the Only Contract Boundary
 
@@ -385,6 +388,8 @@ Every component exposes behavior exclusively through the interface it implements
 ### 4.2 Required Fields Are Non-Negotiable
 
 Every field marked as non-null in INTF §1–42 must be present in every production invocation. Optional fields (typed as `T | null`) may be omitted only when semantically absent — never as a shortcut.
+
+The complete interface contract index is maintained in INTF §36; that index does not extend this general rule beyond INTF §1–42. Contracts and types defined in INTF §43–44 (including INTF-063–072) remain governed by their own definitions, including any constraints stated there, and by every other applicable convention, unless a separate, explicitly approved rule extension establishes otherwise.
 
 ### 4.3 Schema Versioning on Every Request/Response
 
@@ -425,7 +430,7 @@ Every async operation must accept a `cancellation_token`. On cancellation:
 
 ## 5. Schema and Type Conventions
 
-*Traceability: INTF §1–42; ARCH §27*
+*Traceability: INTF (interface index: §36); ARCH §27*
 
 ### 5.1 Universal Required Fields
 
@@ -1620,7 +1625,7 @@ Every implementation artifact must be traceable to at least one authoritative re
 | Developer-Agent Modules (DA-001–025) | 25 | All present — ARCH §44.5 |
 | Dynamic Execution Components (ESM, CVM, WVM, CPM, RE, CIG, CEC, PRV, DPE, CAR, SRP, SPM, RCO) | 13 | All covered — ARCH §46; §2.1 package layout |
 | Hardening Components (SGE, DGE, TMG, HAG, CIS, FTR, XEC, SPC, VCL) | 9 | All covered — ARCH §47; §2.1 package layout |
-| Interface Definitions | 71 (INTF-001–INTF-071) | Fully specified in EAIOC-INTF-001, incl. §42 Dynamic Execution Interfaces (INTF-050–062) and §43 Hardening Interfaces (INTF-063–071) |
+| Interface Definitions | 72 (INTF-001–INTF-072) | Fully specified in EAIOC-INTF-001, incl. §42 Dynamic Execution Interfaces (INTF-050–062), §43 Hardening Interfaces (INTF-063–071) and §44 T1.1 Sanitizer Contract (INTF-072); live index: INTF §36 |
 | Schema Types | 260+ | Fully specified in EAIOC-INTF-001 |
 
 ### 27.1 Hardening Requirements (H01–H20) Convention Coverage
@@ -1729,7 +1734,7 @@ All integration modes use the same underlying interface contracts. Mode-specific
 
 ---
 
-*End of EAIOC-CONV-001 — Engineering Conventions v1.0.0*
+*End of EAIOC-CONV-001 — Engineering Conventions v1.2.3*
 
 *Authoritative sources:*
 - *`Ent_Agent_LLM_Inference_Opt_Control_Plane_problemstatement.txt` (EAIOC-SPEC-001)*

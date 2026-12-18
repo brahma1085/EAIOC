@@ -21,8 +21,10 @@ import java.util.Map;
  *   <li>The corpus does not say whether provider {@code input_tokens} includes cached tokens or
  *       {@code output_tokens} includes reasoning tokens, and {@code ModelPricing} carries no cache-write
  *       rate. So {@code cost.input} is computed only when cached-input tokens are reported as
- *       <b>zero</b>; {@code cost.output} only when reasoning tokens are reported as zero or the model has
- *       no reasoning at all; {@code cost.cache} is zero only when cached-input, cache-read and
+ *       <b>zero</b>; {@code cost.output} only when reasoning tokens are reported as zero, or are unreported
+ *       and the model has no reasoning at all, or ({@code REM-P0.6.C-06}) the reporting adapter declares
+ *       them included in {@code output_tokens} and the reasoning rate is absent or numerically equal to the
+ *       output rate (charged once, never added); {@code cost.cache} is zero only when cached-input, cache-read and
  *       cache-write tokens are <b>all reported as zero</b>. Cache-read or cache-write tokens reported
  *       <b>above zero</b> leave {@code cost.input} (the same inclusion question), {@code cost.cache}
  *       (no cache-write rate exists) and the actual cost not measured; {@code cost.output} is unaffected.
@@ -161,8 +163,13 @@ final class MemberResolver {
         }
 
         Long reasoning = u.reasoningTokens();
+        // REM-P0.6.C-06: reasoning declared part of output_tokens is billed once, at the output rate, when no
+        // differing reasoning rate is configured. With a differing rate no allocation rule exists.
+        boolean included = u.reasoningInclusion() == ExecutionUsage.ReasoningInclusion.INCLUDED_IN_OUTPUT;
         boolean reasoningUnambiguous = (reasoning != null && reasoning == 0L)
-            || (reasoning == null && !pricing.reasoningApplicable());
+            || (reasoning == null && !pricing.reasoningApplicable())
+            || (included && (pricing.reasoningPricePer1k() == null
+                || pricing.reasoningPricePer1k().compareTo(pricing.outputPricePer1k()) == 0));
         if (reasoningUnambiguous) {
             BigDecimal output = cost(u.outputTokens(), pricing.outputPricePer1k());
             if (output != null) {
@@ -172,8 +179,9 @@ final class MemberResolver {
                 out.put(LedgerMember.COST_OUTPUT, ResolvedMember.notMeasured("cost outside the supported magnitude/precision"));
             }
         } else {
-            out.put(LedgerMember.COST_OUTPUT, ResolvedMember.notMeasured(
-                "reasoning tokens are not reported as zero; output inclusion semantics are undefined"));
+            out.put(LedgerMember.COST_OUTPUT, ResolvedMember.notMeasured(included
+                ? "reasoning tokens are part of output tokens, the reasoning rate differs, and no allocation rule exists"
+                : "reasoning tokens are not reported as zero; output inclusion semantics are undefined"));
         }
 
         if (cached != null && cached == 0L

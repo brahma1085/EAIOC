@@ -731,6 +731,8 @@ None found. Every cross-reference checked during this generation (SGE↔authoriz
 
 ## 36. Final Report
 
+> **Current inventory note (added 2026-12-11):** The figures in this section, including 15 security-control catalog entries and 4 source gaps, describe the document as generated on 2026-09-17 and are retained as recorded; the report has not been re-performed. Counted in this document on 2026-12-11: §28 holds **18** catalog entries (`SC-001`–`SC-018`; `SC-016`–`SC-018` were added by the 2026-10-26 amendment), and the §35 source-gap table holds **5** entries (`SOURCE-GAP-SECURITY-01`–`05`; `-05` was added by the same amendment; `-04` is inherited from `SOURCE-GAP-ARCH-01`, so 4 are not inherited). The §35 table has no status column and records none of the five as resolved. These are counts of documented records only. They do not show that any control is implemented, verified or effective, or that any gap has been accepted or closed. `SOURCE-GAP-*` identifiers of other registers cited in this document are not counted. §28 and §35 remain the authoritative lists; if this note differs from them, they govern.
+
 - **Document status:** Generated, Level 0 — RESEARCH / PRE-IMPLEMENTATION.
 - **`GSP-NNN` entry count:** 5/5 (`GSP-001`–`005`), in `architecture.md` §47.2's order, each with all 22 required fields (§6 of the generation prompt).
 - **`SC-NNN` security-control catalog:** 15 entries (§28).

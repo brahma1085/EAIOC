@@ -13,6 +13,9 @@
 - 2026-09-10 — Section 41 added: Dynamic Execution State & Context Lifecycle Management hardening pass, OBJ-015–022 (Rev 1.2).
 - 2026-09-15 — Section 42 added: Operating Model, Governance, and Trust Boundaries hardening pass, propagating PS §52 (H01–H20), OBJ-023–035, SEC-011–016, NFR-014, AC-039–053 (Rev 1.3).
 - 2026-09-16 — Final Foundational Document Reconciliation: corrected stale "Section 42.26" references (now Section 42.22/42.23) and a stale "Section 42.25/25" reference (Section 21); resolved SOURCE-GAP-ES-03 (OBJ-015–022 now canonically labeled at PS §51.13; see Section 41.11 and the registry at EAIOC-ARCH-001 §44.12) (Rev 1.4).
+- 2026-12-08 — (no revision change) Section 31 lead sentence corrected so that AC-039–053 are not read as excluded from the mandatory acceptance criteria. No criterion was changed.
+- 2026-12-08 — (no revision change) Section 31 lead sentence reworded to state that all 53 acceptance criteria (AC-001–AC-053) are mandatory. Reference clarification only; no criterion, ID or requirement changed.
+- 2026-12-08 — (no revision change) Section 41.10 PII detector failure behaviour aligned with Problem Statement §51.10 under Product Owner confirmation. Request rejection and security-event logging are mandatory; no pass-through behaviour is permitted. No requirement definition or interface schema changed.
 
 ---
 
@@ -2260,7 +2263,7 @@ KV/prefix cache optimization, Continuous batching, Speculative decoding, Quantiz
 
 ## 31. Acceptance Criteria
 
-All 38 acceptance criteria are mandatory:
+All 53 acceptance criteria are mandatory. AC-001–AC-053 are tabled below; AC-039–AC-053 (added 2026-09-15) are traced in Section 42.
 
 | ID | Criterion |
 |---|---|
@@ -2944,7 +2947,7 @@ Stale results must be **rejected** (not served) in all of the following cases:
 |---|---|---|
 | Optimization stage failure | Fail-Open | Pipeline continues with unoptimized content; failure is logged |
 | Security check failure (SEC-001–010) | Fail-Closed | Request rejected; security event logged; never pass-through |
-| PII detection failure | Fail-Closed | Request rejected or classified CONFIDENTIAL conservatively |
+| PII detection failure | Fail-Closed | Request rejected; security event logged; never pass-through |
 | Authorization check failure | Fail-Closed | Request rejected; access violation logged |
 | Mandatory audit record write failure | Fail-Closed | Optimization stage blocked; unoptimized content used |
 | Reversibility record write failure | Fail-Closed | Destructive transformation blocked |

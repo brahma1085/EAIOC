@@ -14,6 +14,8 @@
 6. `edge-cases.md` (EAIOC-EDGE-001) — EDGE
 **Date:** 2026-09-14 (Reconciliation Pass: 2026-09-16 — reconciled against the 2026-09-15 hardening amendment to PS/SPEC/ARCH/INTF and the resulting `conventions.md` Rev 1.1.0 / `edge-cases.md` Rev 1.2.0; current baseline: 71 interfaces, 213 edge cases, 263 scenarios)
 
+> **Historical coverage baseline (note added 2026-12-10):** The edge-case and interface coverage figures in this document (213 edge cases and 71 interfaces) represent the reconciliation baseline dated 2026-09-16; where this document calls them "current", it means current at that date. The current edge-case inventory contains 222 entries in `edge-cases.md`, and the current interface index contains 72 entries in `interfaces.md` §36. `EC-214`–`EC-222` have not been reconciled in this scenario baseline; the related existing `SOURCE-GAP-EXECPLAN-52` remains open. `INTF-072` is likewise outside this historical coverage baseline and has not been reconciled here. The readiness assessment in §49 applies to the 2026-09-16 baseline only.
+
 ---
 
 > [!IMPORTANT]
@@ -13236,6 +13238,8 @@ No component listed in ARCH §10–22, §46, or §47 was invented for this table
 ---
 ## 38. Interface Coverage
 
+> **2026-09-16 baseline:** The counts and coverage in this section do not include `INTF-072`. See the historical coverage baseline note at the top of this document.
+
 Complete coverage table for all 71 interfaces defined in `interfaces.md` (INTF-001-INTF-071), recalculated directly from this matrix's Traceability sections rather than copied from any prior version or assumed from a keyword mention. **DIRECT** means the interface ID is explicitly cited in at least one scenario's Traceability section. **THIN** means only an adjacent/analogous scenario exercises the underlying concept without citing the interface ID directly. **NOT COVERED** means no scenario, direct or adjacent, was found.
 
 | Interface | Direct Scenario(s) | Coverage | Notes |
@@ -13316,6 +13320,8 @@ Complete coverage table for all 71 interfaces defined in `interfaces.md` (INTF-0
 
 ---
 ## 39. Edge-Case Coverage
+
+> **2026-09-16 baseline:** The counts and coverage in this section do not include `EC-214`–`EC-222`. See the historical coverage baseline note at the top of this document.
 
 Complete reverse index for all 213 edge cases defined in `edge-cases.md` (EC-001-EC-213), recalculated directly from this matrix's Traceability sections. Classification: **DIRECTLY COVERED** (an existing scenario's Traceability section explicitly cites the EC ID and its Expected Behavior genuinely validates it), **PARTIALLY COVERED** (a genuinely related scenario exists but does not isolate this exact trigger/behavior — closest scenario and reason given, not force-fit), **NOT COVERED** (no related scenario found), **DUPLICATE/SEMANTIC-DUPLICATE** (`edge-cases.md` itself documents this EC as a restatement of another EC).
 
@@ -13534,6 +13540,8 @@ Complete reverse index for all 213 edge cases defined in `edge-cases.md` (EC-001
 | EC-211 | Verifier Uncertainty Combined With a Model-Downgrade Decision | SCN-QUAL-004, SCN-CMP-088 | PARTIALLY COVERED | SCN-QUAL-004/SCN-CMP-088 cover verifier uncertainty driving ESCALATION (upgrade to a higher-tier model); neither addresses verifier uncertainty combined with a model-DOWNGRADE decision — the inverse direction. Genuinely not isolated. |
 | EC-212 | Residency Change Combined With Already-Cached Sensitive Data | SCN-CMP-090 | DIRECTLY COVERED |  |
 | EC-213 | Security Event During a Long-Running Execution | SCN-CMP-091 | DIRECTLY COVERED |  |
+
+> **Historical pre-targeted-fix figures:** The following result paragraphs retain the earlier 163 DIRECT / 48 PARTIAL / 1 NOT COVERED / 1 DUPLICATE result for historical traceability. These figures were superseded by the reconciled table above, which records 177 DIRECT / 35 PARTIAL / 0 NOT COVERED / 1 DUPLICATE across the 213-case baseline. The subsequent `EC-151` statement also belongs to that earlier result and is superseded by the table's direct-coverage entry.
 
 **Result: 163/213 (77%) DIRECTLY COVERED; 48/213 (23%) PARTIALLY COVERED (nearest scenario identified with an honest reason, per the instruction not to force-fit); 1/213 (0.5%, EC-151 — SPC's own internal failure) NOT COVERED, a genuine and explicitly-flagged gap, not fabricated coverage; 1/213 (0.5%, EC-207) DUPLICATE/SEMANTIC-DUPLICATE, which `edge-cases.md` itself documents as a cross-reference restatement of EC-186. All 213 edge cases were individually reconciled — none were skipped or assumed covered.**
 
@@ -13755,6 +13763,8 @@ Both the normal lifecycle and the failure path have at least one scenario at eve
 ---
 
 ## 49. Scenario Matrix Readiness
+
+> **2026-09-16 baseline:** The readiness verdict below applies to this baseline only. See the historical coverage baseline note at the top of this document.
 
 **READY FOR DOCUMENTATION BASELINE FREEZE**
 

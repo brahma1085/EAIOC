@@ -90,7 +90,7 @@ At each interval:
 7. Send the corresponding `Approve ...` command.
 8. Continue only when you are ready.
 
-Before resuming a paused session, check §20 ("Current Position") so the next command is the right one.
+Before resuming a paused session, check `docs/execution-plan.md` for the current authorized position; §20 holds dated records and execution evidence.
 
 You can stop for hours or days after any approval checkpoint. Nothing in this runbook assumes continuous execution.
 
@@ -153,6 +153,8 @@ Review CAPABILITY-GATE P0.<capability>
 Asks Claude Code to perform the Gate review and AI Gate Verification. It authorizes no implementation and no approval.
 
 ## Remediation units (history-specific, v1.0.4)
+
+*(Historical: every `REM-P0.1.A` and `REM-P0.1.B` command in the two blocks below has been executed and approved and must not be sent again.)*
 
 ```text
 Execute REM-P0.1.A-01
@@ -531,6 +533,8 @@ This order is followed strictly even when the dependency model says some early c
 
 # 7. P0 Execution Checklist
 
+*The `Execute` blocks and "Next execution command" notes in this runbook record the original procedure. They are not current execution authorization; consult `docs/execution-plan.md` for the current authorized position.*
+
 ## CAPABILITY 1 — Token Accounting and Cost Ledger
 
 **Working label:** `EXE-P0.1`
@@ -766,13 +770,13 @@ Approve CAPABILITY-GATE P0.1
 
 Then wait.
 
-Next execution command:
+Next execution command in the original procedure (historical: `EXE-P0.2.A` has since been executed (`0e92261`) and must not be sent again):
 
 ```text
 Execute EXE-P0.2.A
 ```
 
-> In this repository `EXE-P0.2.A` is already executed and approved (commit `0e92261`, reconciled `PASS`). The next command after the Gate is therefore `Execute EXE-P0.2.B` — see §20.
+> In this repository `EXE-P0.2.A` is already executed and approved (commit `0e92261`, reconciled `PASS`). *(Historical: this note then named `Execute EXE-P0.2.B` as the next command; it has since been executed and must not be sent again. See `docs/execution-plan.md` for current authorization and status.)*
 
 ---
 
@@ -824,7 +828,7 @@ Approve REM-P0.2.B-01
 
 This approves the remediation only. It does **not** unblock `EXE-P0.2.B`. Next, you direct a source-contract correction that writes your decisions into the contract and closes `SOURCE-GAP-EXECPLAN-07`/`-08`. Only after that is committed may `Execute EXE-P0.2.B` be sent.
 
-*(v1.0.11: that source-contract correction is DB-3, `execution-plan.md` §18.14.8. The next step is Step 1b.)*
+*(v1.0.11: that source-contract correction is DB-3, `execution-plan.md` §18.14.8. The next step at that time was Step 1b (since done).)*
 
 ### Step 1b — Retrieval Realization (v1.0.11)
 
@@ -976,7 +980,7 @@ Approve CAPABILITY-GATE P0.2
 
 Then wait.
 
-Next execution command:
+Next execution command in the original procedure (historical: `EXE-P0.3.A` has since been executed (`e4519d7`) and must not be sent again):
 
 ```text
 Execute EXE-P0.3.A
@@ -1102,7 +1106,7 @@ Approve CAPABILITY-GATE P0.3
 
 Then wait.
 
-Next execution command:
+Next execution command in the original procedure (historical: `EXE-P0.4.A` has since been executed (`775ce56`) and must not be sent again):
 
 ```text
 Execute EXE-P0.4.A
@@ -1228,7 +1232,7 @@ Approve CAPABILITY-GATE P0.4
 
 Then wait.
 
-Next execution command:
+Next execution command in the original procedure (historical: `EXE-P0.5.A` has since been executed (`a579e72`) and must not be sent again):
 
 ```text
 Execute EXE-P0.5.A
@@ -1354,7 +1358,7 @@ Approve CAPABILITY-GATE P0.5
 
 Then wait.
 
-Next execution command:
+Next execution command in the original procedure (historical: `EXE-P0.6.A` has since been executed (`c61c803`) and must not be sent again):
 
 ```text
 Execute EXE-P0.6.A
@@ -1682,6 +1686,8 @@ Nothing beyond that boundary should occur. Also stop it if it asks for approval 
 
 Use this section as a manual checklist. From v1.0.4 each unit has three ticks: executed, AI verified (write the verdict — PASS, NOT APPLICABLE, or PASS WITH DOCUMENTED NON-BLOCKING GAP), and approved. The actual position of this repository at the v1.0.4 correction is recorded in §20.
 
+*(This is a manual checklist, not a status record, and it has not been kept current: an unticked box does not mean that a unit is pending. See `docs/execution-plan.md` for unit state.)*
+
 ## Capability 1 — Token Accounting
 
 ```text
@@ -1926,7 +1932,7 @@ For a brand-new run of this plan from scratch, the first command is:
 Execute EXE-P0.1.A
 ```
 
-**For this repository, the next command is not `EXE-P0.1.A`** — do not restart it: Capability 1 is closed (Gate P0.1 approved 2026-09-23). `EXE-P0.2.B` is done (executed, AI-verified `PASS`, approved — `a2d022f`, 2026-09-27; 92/92 tests passing). The next command — sent only when you choose to proceed — is:
+**For this repository, the next command is not `EXE-P0.1.A`** — do not restart it: Capability 1 is closed (Gate P0.1 approved 2026-09-23). `EXE-P0.2.B` is done (executed, AI-verified `PASS`, approved — `a2d022f`, 2026-09-27; 92/92 tests passing). *(Historical, 2026-09-27: the next command was the one below; it has since been executed and must not be sent again. This section names no current next command; see `docs/execution-plan.md` for current authorization and status.)*
 
 ```text
 Execute EXE-P0.2.C
@@ -1954,7 +1960,7 @@ Execute REM-P0.2.B-01
 
 *(Historical: at v1.0.7 this section named `Execute REM-P0.1.B-02`, since executed and approved — `c378dc9`.)*
 
-See §20 for the full remaining sequence.
+§20 retains the earlier sequences as historical records; it names no current execution command (the pending `Approve REM-P0.6.C-05` recorded there remains the operator's own decision).
 
 Do not start with a broad instruction such as "implement P0".
 
@@ -2004,9 +2010,11 @@ Any AI VERIFICATION BLOCKED → no approval → remediation → re-Execute
 
 ---
 
-# 20. Current Position (current governing baseline: `execution-plan.md` v1.1.26; the position blocks below are dated historical records, each naming the plan version in force when it was written — the earliest names v1.0.12)
+# 20. Current Position (the current execution-plan version is stated in the `execution-plan.md` header; the position blocks below are dated historical records, each naming the plan version in force when it was written — the earliest names v1.0.12)
 
-The earliest blocks below were taken from the git history and `execution-plan.md` §18.14 / §18.18 as of v1.0.12 (historical); the current governing baseline is v1.1.26, and the dated position blocks at the end of this document record later states. Check `git log --oneline` for anything newer. Where this runbook and the plan differ, the plan wins.
+The earliest blocks below were taken from the git history and `execution-plan.md` §18.14 / §18.18 as of v1.0.12 (historical); the execution-plan header states the current version, and the dated position blocks at the end of this document record later states. Check `git log --oneline` for anything newer. Where this runbook and the plan differ, the plan wins.
+
+*(Historical, 2026-10-05: the block below records the position at that time. Later records, including the Capability Gate P0.2 approval, supersede its Gate and Capability 3 statements. It does not state the current position.)*
 
 ```text
 Position updated after EXE-P0.2.H (2026-10-05) — supersedes the "after EXE-P0.2.B" block below.
@@ -2063,6 +2071,8 @@ Capability Gate P0.2:     NOT AUTHORIZED. Not reachable until Sub-phases C-H are
                           executed and approved.
 SOURCE-GAP-EVAL-01, SOURCE-GAP-IRG-02: OPEN (unchanged)
 ```
+
+*(Historical, 2026-09-27: the next step in the block below, `Execute EXE-P0.2.C`, has since been executed (`dd1e4c2`) and must not be sent again.)*
 
 ```text
 NEXT STEP (sent only when you choose to proceed)
@@ -2152,7 +2162,7 @@ Detail per unit:
 | `EXE-P0.2.C` | — | **Not executed, not authorized** — `Approve EXE-P0.2.B` covers only that sub-phase |
 | `c3d6ecf`, `a764689` | — | Not implementation commits (`CLAUDE.md` / `.vscode/`) — not counted |
 
-**Remaining sequence up to `EXE-P0.2.B` (v1.0.11, updated after `REM-P0.2.B-02`)** — one line at a time, with Claude Code stopping after every step:
+**Remaining sequence up to `EXE-P0.2.B` (v1.0.11, updated after `REM-P0.2.B-02`)** — one line at a time, with Claude Code stopping after every step: *(Historical: `EXE-P0.2.B` has since been executed and approved (`a2d022f`). Do not send the `Execute EXE-P0.2.B` or `Approve EXE-P0.2.B` lines below again.)*
 
 ```text
 DONE: v1.0.11 correction committed (196e112)
@@ -2183,7 +2193,7 @@ Approve EXE-P0.2.B
 
 *(Historical v1.0.7 sequence — `REM-P0.1.B-02`, the G/H approvals and the Capability 1 Gate — is complete: all issued and approved on 2026-09-23.)*
 
-After `EXE-P0.2.B`, continue with §8's Capability 2 steps from `Execute EXE-P0.2.C`.
+After `EXE-P0.2.B`, continue with §8's Capability 2 steps from `Execute EXE-P0.2.C`. *(Historical: `EXE-P0.2.C` has since been executed (`dd1e4c2`); do not send it again.)*
 
 ---
 
@@ -2682,24 +2692,28 @@ Documentation sync only. Plan v1.1.2 is the governing version (`docs/execution-p
 - **AI verification:** Subagent verdicts recorded in-session (self-attested, not human approval): Architect pre-flight `APPROVED WITH CONDITIONS` (conditions applied); Reviewer `PASS WITH REQUIRED FOLLOW-UP` at the original review and at the delta re-review (all findings fixed; two final LOW follow-ups were test-only additions made after the delta report — the post-assembly test now also asserts both gate phases ran, and an `ExecutionCommand.toString` redaction test — and were **not independently re-reviewed**); Verifier `CONFORMANT WITH DOCUMENTED GAPS` at both reviews (it did not run Maven); unit verdict `PASS WITH DOCUMENTED NON-BLOCKING GAP`.
 - **State separation:** IMPLEMENTED yes; TESTED yes; COMMITTED yes (`158609a`); AI-VERIFIED yes; HUMAN-APPROVED yes (this unit and that commit only); **the composition root and central execution layer now exist and are wired to the approved components, proved against a deterministic test adapter only — there is no real provider, so this is not a runnable product**; Capability Gate P0.6 is not reopened and **no gate is approved by this record**. `SOURCE-GAP-EXECPLAN-40`: the implementation remediation is delivered but the gap is **not closed** (its closure needs its own independent verification and a separate human approval, §18.14.9 Definition of Done (3)); `-12`, `-15`, `-45`, `-46`, `-52` and Requests A and B are unchanged and open.
 - **Residuals carried, none closed:** duplicate admission is best-effort and **not atomic** (`ConcurrentResubmissionTest` characterizes it: both concurrent callers reach the provider, one response is returned, the loser fails closed with `ACCOUNTING_RECORD_FAILED`, one ledger entry remains, both attempts are kept in the measurement record); a failed first execution **permanently consumes its request id** (Q9 consequence; no retry or reset semantics exist in any source and none was built); **no durable audit sink** (gate WARNINGs are logged and carried in the outcome; `SOURCE-GAP-EXECPLAN-01`/`-35` open); the prompt-region flattening (newline-joined, empty regions skipped) is an **interim unit-local choice**; with production defaults (empty pricing, no tokenizer, no `AssemblyOverhead`, no `ExecutionPort`) every request is BLOCKed or refused, so a real execution still needs a provider adapter (a human decision beyond Q12; `ADR-0005` stays `PROPOSED`), an operator-supplied framing-allowance value and, for hard cost or input constraints, Request B; `CENTRAL_EXECUTION_COMPLETED`/`CENTRAL-EXECUTION` are local identifiers and `span_id` is a fresh UUID (`SOURCE-GAP-EXECPLAN-29`); there is no test for the reconciliation-skipped warning line and none asserting the writer's duplicate-rejected warning; no standalone design record exists for the unit (its limitations live in the class Javadoc); the journey-test content evidence is self-recorded (removing exactly the added Javadoc paragraph reproduces the SHA-256 recorded before the edit, `b48cdd9d…c4c5` and `2e9179ca…664a`; the files were untracked, so no independent baseline exists).
-- **Registered, not executed — `REM-P0.6.C-02` (E1, local layer-overhead measurement experiment):** Registered on the operator's instruction of 2026-11-27; **not execution-authorized.** **H-R1 disposition (accepted by the operator for this registration):** REM-P0.6.C-02 is accepted provisionally as the identifier for this bounded execution-overhead measurement experiment. The REM prefix is retained under the current plan grammar without introducing a new identifier class or changing the grammar. This decision applies to this registered experiment and does not establish a blanket naming precedent. Measurement-only, local, deterministic, non-network, non-provider, no production or `pom.xml` change. **Prerequisite:** `REM-P0.6.C-01` committed and approved (met). **Not prerequisites:** Request A, Request B, provider selection, credentials, a provider adapter, real-provider execution, real pricing, a certified tokenizer. Design: control = equivalent direct port call, treatment = `CentralExecutionLayer.execute` constructed without Spring; workloads 1 KB and 8 KB; five fresh JVM runs; 10,000 warm-up invocations per arm and 10,000 measured per workload; alternating arm order; `System.nanoTime` latency pass and a separate allocation/CPU pass; two logging variants; no concurrency experiment; raw samples under `control_plane/target/e1/`. Hard acceptance criteria are integrity checks; repeatability is **reported as observations, not pass/fail**; no significance claim and no percentage of any provider latency. **It is NOT execution-authorized:** a separate explicit `Execute REM-P0.6.C-02` is required.
+- **Registered, not executed — `REM-P0.6.C-02` (E1, local layer-overhead measurement experiment):** Registered on the operator's instruction of 2026-11-27; **not execution-authorized.** **H-R1 disposition (accepted by the operator for this registration):** REM-P0.6.C-02 is accepted provisionally as the identifier for this bounded execution-overhead measurement experiment. The REM prefix is retained under the current plan grammar without introducing a new identifier class or changing the grammar. This decision applies to this registered experiment and does not establish a blanket naming precedent. Measurement-only, local, deterministic, non-network, non-provider, no production or `pom.xml` change. **Prerequisite:** `REM-P0.6.C-01` committed and approved (met). **Not prerequisites:** Request A, Request B, provider selection, credentials, a provider adapter, real-provider execution, real pricing, a certified tokenizer. Design: control = equivalent direct port call, treatment = `CentralExecutionLayer.execute` constructed without Spring; workloads 1 KB and 8 KB; five fresh JVM runs; 10,000 warm-up invocations per arm and 10,000 measured per workload; alternating arm order; `System.nanoTime` latency pass and a separate allocation/CPU pass; two logging variants; no concurrency experiment; raw samples under `control_plane/target/e1/`. Hard acceptance criteria are integrity checks; repeatability is **reported as observations, not pass/fail**; no significance claim and no percentage of any provider latency. **It is NOT execution-authorized:** a separate explicit `Execute REM-P0.6.C-02` is required. *(Superseded as to status by the v1.1.47 correction below; retained as history.)*
 - **Still open, unchanged:** Request A (policy cost-cap currency), Request B (production tokenizer), `SOURCE-GAP-EXECPLAN-11`, `-12`, `-15`, `-40`, `-45`, `-46`, `-52`; `ADR-0005` (`PROPOSED`). No gate is approved by this record; Gates P0.1–P0.6 are not reopened; no unit is execution-authorized.
-- **Next candidate only:** `REM-P0.6.C-02`, which still needs its own pre-flight (a green full-workspace `mvn clean test` baseline at the start, no uncommitted change inside its file scope, the operator's pre-existing modifications excluded) and the operator's explicit `Execute REM-P0.6.C-02`.
+- **Next candidate only:** `REM-P0.6.C-02`, which still needs its own pre-flight (a green full-workspace `mvn clean test` baseline at the start, no uncommitted change inside its file scope, the operator's pre-existing modifications excluded) and the operator's explicit `Execute REM-P0.6.C-02`. *(Superseded as to status by the v1.1.47 correction below; retained as history. `REM-P0.6.C-02` is no longer a candidate: see below.)*
 
-### Separately Authorized unit — `REM-P0.6.C-05` — implemented and committed, human approval pending (plan v1.1.42, 2026-12-05)
+- **`REM-P0.6.C-02` — status correction (v1.1.47, 2026-12-09; the plan's §18.14.9 row and §18.18 are authoritative and win on any conflict):** The two entries above record the v1.1.26 position and are stale. **Execution and closure:** the bounded local layer-overhead measurement unit was EXECUTED and its evidence finalized in commit `e0a91de` (2026-11-28; the experiment record `E1_LayerOverheadExperiment.md`, the results record `E1_LayerOverheadResults.md`, the test-tree harness `LayerOverheadExperiment.java`, and the plan v1.1.27 synchronization). **Independent review outcome:** PASS WITH DOCUMENTED GAPS (five runs only, load-confounded medians, CPU time not measured, no significance claim, no provider cost or savings claim; the plan's record states them). **Human authorization:** HUMAN-APPROVED as a bounded measurement unit through the operator's bounded authorization on 2026-11-28; **no literal `Approve REM-P0.6.C-02` command was issued** and none is recorded. The approval covers this unit only. **Gates and scope:** no capability gate was approved by it, Capability Gates P0.1–P0.6 are unchanged, it is not an implementation capability gate or a broader product-milestone approval, and it closes no source gap, completes no provider integration and authorizes no further unit. Nothing in this correction authorizes an `Execute` command.
+
+### Separately Authorized unit — `REM-P0.6.C-05` — implemented and committed, human approval pending (plan records through v1.1.46)
 
 *Additive note. It adds this unit only; it does not resynchronize this runbook with other plan changes after v1.1.26. The governing plan is `docs/execution-plan.md` §18.14.9; on any difference the plan wins.*
 
-- **`REM-P0.6.C-05` — Local Command-Line Interface and Packaged Application: IMPLEMENTED, TESTED, COMMITTED, AI-VERIFIED; HUMAN APPROVAL PENDING.** Commits: `bb9832c`, the corrective `b2809d5` and the blank-response amendment commit; not pushed. A one-time Separately Authorized exception (H1) for a new feature under the `REM-` identifier; no precedent; closes no gate or source gap. Authorization evidence, Architect verdicts and open items: plan §18.14.9, "State record (v1.1.41)" and "Amendment and state record (v1.1.42)".
-- **Operator commands** (`Execute` was issued 2026-12-04; `Approve` has **not** been issued and is yours alone):
+- **`REM-P0.6.C-05` — Local Command-Line Interface and Packaged Application: IMPLEMENTED, TESTED, COMMITTED, AI-VERIFIED; HUMAN APPROVAL PENDING.** Commits: `bb9832c`, the corrective `b2809d5` and the blank-response amendment commit; not pushed. A one-time Separately Authorized exception (H1) for a new feature under the `REM-` identifier; no precedent; closes no gate or source gap. Authorization evidence, Architect verdicts and open items: plan §18.14.9, "State record (v1.1.41)" and "Amendment and state record (v1.1.42)" "Authorization clarification (v1.1.43)" and "Authorization chronology correction (v1.1.44)".
+- **Operator commands** (`Execute` was issued 2026-12-04; `Approve` has **not** been issued and is yours alone; do not send `Execute REM-P0.6.C-05` again):
 
 ```text
 Execute REM-P0.6.C-05
 Approve REM-P0.6.C-05
 ```
 
-- **Steps performed:** status check, preserved reports, baseline, Architect pre-flight (`APPROVED WITH CONDITIONS`), decisions, Architect follow-up (`BLOCKED for implementation`), plan amendment, implementation, `mvn -o clean verify`, packaged loopback demonstration, Reviewer and Verifier, commit; then an independent technical review and a corrective cycle (2026-12-05); then your blank-response decision, a fresh Architect assessment, the amendment (plan v1.1.42), implementation, build, demonstration, Reviewer, Verifier and commit (2026-12-05). **Deviations (first cycle, `bb9832c`):** the Architect did not re-assess after the v1.1.40 amendment and before implementation; no literal implementation authorization command was given after a review of the boundaries (your "continue" instruction of 2026-12-04 was treated as it).
-- **Latest evidence (2026-12-05, after the amendment):** exit 0; 819 unit tests (3 skipped, as before) and 17 packaged tests, 0 failures; 32 loopback scenarios with a fake key. No live provider. **Next steps are yours:** confirm or reject the recorded 2026-12-04 implementation authorization, then approve or not.
+- **Steps performed:** status check, preserved reports, baseline, Architect pre-flight (`APPROVED WITH CONDITIONS`), decisions, Architect follow-up (`BLOCKED for implementation`), plan amendment, implementation, `mvn -o clean verify`, packaged loopback demonstration, Reviewer and Verifier, commit; then an independent technical review and a corrective cycle (2026-12-05); then your blank-response decision, a fresh Architect assessment, the amendment (plan v1.1.42), implementation, build, demonstration, Reviewer, Verifier and commit (2026-12-05). **Deviations (first cycle, `bb9832c`):** the Architect did not re-assess after the v1.1.40 amendment and before implementation; `Execute` had been issued (13:55 UTC, 2026-12-04), but the separate boundary-review statement that v1.1.40 called for was not given and no new `Execute` followed the pause. Your "continue" instruction (14:34 UTC) preceded the first production write (14:38 UTC) and was relied on; on 2026-12-05, after implementation, you confirmed it was your authorization in substance, which is not approval of the unit.
+- **Latest evidence (2026-12-05, after the amendment):** exit 0; 819 unit tests (3 skipped, as before) and 17 packaged tests, 0 failures; 32 loopback scenarios with a fake key. No live provider. The authorization history is recorded in plan v1.1.44 with its procedural exceptions. **Next step is yours:** approve or not.
+- **Record supplement (plan v1.1.45):** further procedural exceptions and the provenance of the two 4 December instructions are recorded in plan §18.14.9. The authorization classification is disputed and unresolved (D-37). Nothing is approved or authorized by it.
+- **Record supplement (plan v1.1.46, 2026-12-08):** report chronology, instruction provenance, E-05 and E-10 detail and the two differing AI assessments are in plan §18.14.9. Nothing is approved or authorized by it.
 - **Reading results:** the central status `COMPLETED` is a lifecycle status, not proof of an accepted response. Check the CLI response disposition and exit code; existing logs may say `COMPLETED` for a response the CLI rejects (content-filtered, error, tool call, truncated, or empty or whitespace-only text).
 - **Exit codes:** 0 accepted; 1 unexpected error before execution; 2 configuration refusal; 3 gate block or duplicate; 4 provider failed with a definite answer; 5 outcome unknown, do not rerun automatically; 6 response rejected or withheld, truncated responses included; 7 provider unavailable or other fail-closed result. The plan's table governs.
 - **Data:** synthetic, non-sensitive input only. `containsPii=false` is your declaration, not PII detection; undeclared PII is not detected.
@@ -2707,3 +2721,33 @@ Approve REM-P0.6.C-05
 - **Boundaries:** no API key, paid or live provider call; offline Maven (ask before any online download); only the three guard file-list updates listed in the plan row (see also the plan's implementation boundaries); `.vscode/settings.json` and other existing user changes stay out of every commit.
 - **Schedule (targets):** registration 2026-12-07 (recorded 2026-12-03), implementation 12-14, testing 12-18, packaging and demonstration 12-22, independent review 12-24, six contingency hours through 12-31; 47 hours at 15 focused hours per week.
 - **Unchanged:** `SOURCE-GAP-EXECPLAN-45` OPEN and blocking; criterion (2) NOT SATISFIED; R1 and N-5 unresolved; `EXE-P1.1.A` not approved; `EXE-P1.1.B` blocked and unauthorized; `ADR-0005` `PROPOSED`.
+
+### Separately Authorized unit — `REM-P0.6.C-06` — registered, not executed (plan v1.1.51, 2026-12-16; corrected in v1.1.52)
+
+*Additive note. It adds this unit only. The governing record is `docs/execution-plan.md` §18.14.9; on any difference the plan wins.*
+
+- **`REM-P0.6.C-06` — Anthropic Reasoning-Usage Fidelity and Inclusive Output Accounting: REGISTERED / NOT EXECUTED.** No checkpoint has been performed.
+- **Purpose:** record Anthropic thinking tokens as a subset of billed output tokens, never charge them twice, and leave cost not measured where pricing cannot support an allocation. One provider-specific increment, not completion of usage or cost accounting.
+- **Dependencies:** `REM-P0.5.C-01` and `REM-P0.1.B-04` (executed and human-approved).
+- **Preconditions (none completed):** Capability Gates P0.1–P0.6 approved; dependencies approved; no open Human Decision Request. The Architect pre-flight revalidates the repository baseline, exact file scope, worktree collisions and dependencies, and records the targeted-test and full-suite commands, working directory, environment and execution location. A green baseline is obtained only after `Execute REM-P0.6.C-06`. The test strategy must be evidence-safe, to preserve the gitignored E1 evidence: do not run `mvn clean` in the original workspace.
+- **Cost rule (`cost.output`):**
+  1. Reasoning usage explicitly `0`: existing computation `output_tokens × output rate`, even with a distinct reasoning rate.
+  2. `INCLUDED_IN_OUTPUT`, positive reasoning: rate absent or equal to the output rate, inclusive output cost once; distinct rate, output cost and actual total cost `NOT_MEASURED`.
+  3. `INCLUDED_IN_OUTPUT`, unreported reasoning: rate absent or equal to the output rate, inclusive output cost once; distinct rate, output cost and actual total cost `NOT_MEASURED`.
+  4. `UNKNOWN`: existing resolver rule.
+  5. Thinking tokens are never added to billed output tokens, or charged separately when already included.
+- **Adapter boundary:** only the registered changes to the operator-directed adapter are covered. Its original introduction is not approved or regularized, and `REM-P0.6.C-05` is not approved (still HUMAN APPROVAL PENDING).
+- **Independence from C-05:** `REM-P0.6.C-05` is not a prerequisite, and D-37 to D-40 are not prerequisites for this bounded non-CLI production change unless an adopted rule says otherwise. No CLI production code is in scope; `CliReportTest.java` is conditional. No C-05 approval, gate approval, ADR ratification or source-gap closure is implied.
+- **D-34:** not waived, satisfied, amended, repealed or relaxed. The unit creates no verified entry, calculation, savings claim or comparison.
+- **Commit and calls:** no commit, no push and no live provider call are authorized. The API-version compatibility of the field is derived, not observed.
+- **Execution:** registration is not execution authorization. This command is yours alone and has **not** been issued:
+
+```text
+Execute REM-P0.6.C-06
+```
+
+- **Human approval:** only after execution and a satisfactory AI Verification; it approves this unit only. It has **not** been given:
+
+```text
+Approve REM-P0.6.C-06
+```

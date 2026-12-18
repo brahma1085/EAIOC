@@ -1,5 +1,7 @@
 # EAIOC — P1 Step-by-Step Claude Code Execution Runbook
 
+> **STALE BASE — do not execute from this runbook (notice added 2026-12-08).** It was generated from plan v1.1.15. `EXE-P1.1.A` has since been registered and executed (`9fa58f8`), so statements below that no `EXE-P1` unit has been executed are out of date; its revised note is not approved and `EXE-P1.1.B` is blocked. Later P1 decisions, `interfaces.md` 1.4.0, `architecture.md` §49, `conventions.md` 1.2.0 and EC-214–EC-222 are not reflected. **`docs/execution-plan.md` §19 is authoritative.** Text below is unchanged. This notice authorizes nothing.
+
 **Document class:** Downstream operator runbook (execution-governance layer). Generated in MODE A — P1 execution-plan generation — documentation only. No P1 source code, test, or configuration was written in producing it.  
 **Based on:** `docs/execution-plan.md` v1.1.15 (header version; see `P1-RB-OBS-13` for a stale Document Control row), repository state `2825c70` (HEAD = origin/main at generation).  
 **Procedural precedent:** `docs/execution-plan-p0-steps.md` (P0 operator runbook).  

@@ -372,4 +372,84 @@ class MemberResolverTest {
         assertThatThrownBy(() -> new ResolvedMember(Provenance.DERIVED, BigDecimal.ONE, null, List.of(), "x"))
             .isInstanceOf(IllegalArgumentException.class);
     }
+
+    // ---------------------------------------------------------------- inclusive reasoning (REM-P0.6.C-06)
+
+    private static PricingResolution reasoningPricing(String reasoningRate, boolean supportsReasoning) {
+        return PricingResolution.found(pricingFor("provider-x", "model-x", new BigDecimal("0.50"),
+            new BigDecimal("1.50"), reasoningRate == null ? null : new BigDecimal(reasoningRate), supportsReasoning));
+    }
+
+    private static EnumMap<LedgerMember, ResolvedMember> reasoned(
+            Long reasoning, ExecutionUsage.ReasoningInclusion inclusion, PricingResolution pricing) {
+        ExecutionUsage usage = new ExecutionUsage(1000L, 200L, 0L, reasoning, inclusion);
+        return resolve(result("r1", usage, null, 0L, 0L), pricing);
+    }
+
+    /** 200 output tokens x 1.50 / 1000, charged once; actual = 0.5 input + 0.3 output + 0 cache. */
+    private static void assertChargedOnce(EnumMap<LedgerMember, ResolvedMember> r) {
+        assertThat(r.get(LedgerMember.COST_OUTPUT).number()).isEqualByComparingTo("0.3");
+        assertThat(r.get(LedgerMember.R_ACTUAL_COST).number()).isEqualByComparingTo("0.8");
+        assertThat(r.get(LedgerMember.R_ACTUAL_OUTPUT_TOKENS).number()).isEqualByComparingTo("200");
+    }
+
+    private static void assertOutputAndActualNotMeasured(EnumMap<LedgerMember, ResolvedMember> r) {
+        assertNotMeasured(r, LedgerMember.COST_OUTPUT);
+        assertNotMeasured(r, LedgerMember.R_ACTUAL_COST);
+        assertThat(r.get(LedgerMember.COST_INPUT).number()).isEqualByComparingTo("0.5");
+    }
+
+    @Test
+    void includedReasoning_withNoReasoningRate_chargesTheOutputTokensOnce() {
+        for (Long reasoning : new Long[] {null, 0L, 50L, 200L}) {
+            assertChargedOnce(reasoned(reasoning,
+                ExecutionUsage.ReasoningInclusion.INCLUDED_IN_OUTPUT, reasoningPricing(null, false)));
+        }
+    }
+
+    @Test
+    void includedReasoning_withARateEqualByValueAtAnotherScale_chargesTheOutputTokensOnce() {
+        assertThat(new BigDecimal("1.5000")).isNotEqualTo(new BigDecimal("1.50")); // the scales really differ
+        for (Long reasoning : new Long[] {null, 50L}) {
+            assertChargedOnce(reasoned(reasoning,
+                ExecutionUsage.ReasoningInclusion.INCLUDED_IN_OUTPUT, reasoningPricing("1.5000", true)));
+        }
+    }
+
+    @Test
+    void includedReasoning_withADistinctRate_isNotMeasured_unlessReasoningIsExplicitlyZero() {
+        for (Long reasoning : new Long[] {null, 50L}) {
+            EnumMap<LedgerMember, ResolvedMember> r = reasoned(reasoning,
+                ExecutionUsage.ReasoningInclusion.INCLUDED_IN_OUTPUT, reasoningPricing("3.00", true));
+
+            assertOutputAndActualNotMeasured(r);
+            assertThat(r.get(LedgerMember.COST_OUTPUT).note()).contains("no allocation rule");
+        }
+        assertChargedOnce(reasoned(0L,
+            ExecutionUsage.ReasoningInclusion.INCLUDED_IN_OUTPUT, reasoningPricing("3.00", true)));
+    }
+
+    @Test
+    void unknownInclusion_keepsTheExistingRule() {
+        ExecutionUsage.ReasoningInclusion unknown = ExecutionUsage.ReasoningInclusion.UNKNOWN;
+
+        assertOutputAndActualNotMeasured(reasoned(50L, unknown, reasoningPricing(null, false)));
+        assertOutputAndActualNotMeasured(reasoned(50L, unknown, reasoningPricing("1.50", true)));
+        assertOutputAndActualNotMeasured(reasoned(null, unknown, reasoningPricing("1.50", true)));
+        assertChargedOnce(reasoned(null, unknown, reasoningPricing(null, false)));
+        assertChargedOnce(reasoned(0L, unknown, reasoningPricing("3.00", true)));
+    }
+
+    @Test
+    void includedReasoning_isStillMeasuredAsReported_andACacheWriteStillBlocksActualCostOnly() {
+        ExecutionUsage usage = new ExecutionUsage(1000L, 200L, 0L, 50L,
+            ExecutionUsage.ReasoningInclusion.INCLUDED_IN_OUTPUT);
+
+        EnumMap<LedgerMember, ResolvedMember> r = resolve(result("r1", usage, null, 0L, 40L), foundPricing());
+
+        assertThat(r.get(LedgerMember.MODEL_REASONING_TOKENS).number()).isEqualByComparingTo("50");
+        assertThat(r.get(LedgerMember.COST_OUTPUT).number()).isEqualByComparingTo("0.3");
+        assertNotMeasured(r, LedgerMember.COST_INPUT);
+        assertNotMeasured(r, LedgerMember.R_ACTUAL_COST);
+    }
 }

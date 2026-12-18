@@ -107,7 +107,8 @@ enum LedgerMember {
     COST_INPUT("cost.input", MONEY, false, DERIVED,
         "input tokens x configured input rate, only when cached-input, cache-read and cache-write tokens are reported as zero"),
     COST_OUTPUT("cost.output", MONEY, false, DERIVED,
-        "output tokens x configured output rate, only when reasoning tokens are unambiguous"),
+        "output tokens x configured output rate, only when reasoning tokens are unambiguous or are declared "
+            + "included in output tokens with no differing reasoning rate"),
     COST_CACHE("cost.cache", MONEY, false, DERIVED,
         "zero only when cached-input, cache-read and cache-write tokens are all reported as zero; no cache-write rate exists"),
     COST_COMPRESSION("cost.compression", MONEY, false, NOT_YET_MEASURED,

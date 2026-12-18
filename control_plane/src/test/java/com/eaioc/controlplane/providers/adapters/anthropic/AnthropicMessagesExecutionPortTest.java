@@ -10,17 +10,28 @@ import com.eaioc.controlplane.providers.adapters.ExecutionProviderException;
 import com.eaioc.controlplane.providers.adapters.ExecutionRequest;
 import com.eaioc.controlplane.providers.adapters.ExecutionResult;
 import com.eaioc.controlplane.providers.adapters.ExecutionTimeoutException;
+import com.eaioc.controlplane.providers.adapters.ExecutionUsage;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.net.InetSocketAddress;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
 import org.slf4j.LoggerFactory;
+import tools.jackson.core.StreamReadConstraints;
+import tools.jackson.core.StreamReadFeature;
+import tools.jackson.core.TokenStreamFactory;
+import tools.jackson.core.json.JsonFactory;
+import tools.jackson.core.json.JsonReadFeature;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Adapter tests. No test makes a real provider call: a scripted transport and a loopback
@@ -602,5 +613,444 @@ class AnthropicMessagesExecutionPortTest {
 
     private static ExecutionRequest req(String prompt) {
         return new ExecutionRequest("req-h", "tenant-a", "m", "anthropic", prompt, 10, 2000, "req-h", Map.of());
+    }
+
+    // ---------------------------------------------------------------- reasoning usage (REM-P0.6.C-06)
+
+    private static final String INVALID_DETAIL = "PROVIDER_USAGE_DETAIL_INVALID";
+
+    private static String usageBody(String usageMembers) {
+        return "{\"content\":[{\"type\":\"text\",\"text\":\"x\"}],\"stop_reason\":\"end_turn\",\"usage\":{"
+            + usageMembers + "}}";
+    }
+
+    private static String withDetails(String details) {
+        return "\"input_tokens\":1000,\"output_tokens\":200,\"output_tokens_details\":" + details;
+    }
+
+    /** Runs {@code action} and returns the adapter's invalid-detail log events. */
+    private static List<ILoggingEvent> detailWarnings(Runnable action) {
+        Logger adapterLog = (Logger) LoggerFactory.getLogger(AnthropicMessagesExecutionPort.class);
+        ListAppender<ILoggingEvent> appender = new ListAppender<>();
+        appender.start();
+        adapterLog.addAppender(appender);
+        try {
+            action.run();
+        } finally {
+            adapterLog.detachAppender(appender);
+        }
+        return appender.list.stream().filter(e -> e.getFormattedMessage().contains(INVALID_DETAIL)).toList();
+    }
+
+    private static ExecutionUsage usageOf(String usageMembers, List<ILoggingEvent> warnings) {
+        List<ExecutionUsage> out = new ArrayList<>();
+        warnings.addAll(detailWarnings(
+            () -> out.add(port(respond(200, usageBody(usageMembers))).invoke(request(10)).usage())));
+        return out.get(0);
+    }
+
+    @Test
+    void thinkingTokens_areReportedAsAPartOfOutputTokens_neverAddedToThem() {
+        for (long thinking : new long[] {0, 50, 200}) { // zero stays zero; equal to output_tokens is valid
+            List<ILoggingEvent> warnings = new ArrayList<>();
+
+            ExecutionUsage u = usageOf(withDetails("{\"thinking_tokens\":" + thinking + "}"), warnings);
+
+            assertThat(u.reasoningTokens()).isEqualTo(thinking);
+            assertThat(u.outputTokens()).isEqualTo(200);
+            assertThat(u.inputTokens()).isEqualTo(1000);
+            assertThat(u.reasoningInclusion()).isEqualTo(ExecutionUsage.ReasoningInclusion.INCLUDED_IN_OUTPUT);
+            assertThat(warnings).isEmpty();
+        }
+    }
+
+    @Test
+    void anAbsentOrNullDetail_staysNull_notZero_andIsNotWarnedAbout() {
+        for (String members : List.of("\"input_tokens\":1000,\"output_tokens\":200", withDetails("null"),
+                withDetails("{}"), withDetails("{\"thinking_tokens\":null}"))) {
+            List<ILoggingEvent> warnings = new ArrayList<>();
+
+            ExecutionUsage u = usageOf(members, warnings);
+
+            assertThat(u.reasoningTokens()).as(members).isNull();
+            assertThat(u.reasoningInclusion()).isEqualTo(ExecutionUsage.ReasoningInclusion.INCLUDED_IN_OUTPUT);
+            assertThat(warnings).as(members).isEmpty();
+        }
+    }
+
+    @Test
+    void anUnusableDetail_isDroppedWithOneContentFreeWarning_andTheBilledResponseIsKept() {
+        for (String details : List.of("{\"thinking_tokens\":-1}", "{\"thinking_tokens\":1.5}",
+                "{\"thinking_tokens\":5.0}", "{\"thinking_tokens\":\"VALUE-MARKER\"}", "{\"thinking_tokens\":true}",
+                "{\"thinking_tokens\":[1]}", "{\"thinking_tokens\":{}}", "{\"thinking_tokens\":201}",
+                "{\"thinking_tokens\":987654321}", "{\"thinking_tokens\":123456789012345678901234567890}",
+                "\"VALUE-MARKER\"", "[1]", "5", "true")) {
+            List<ILoggingEvent> warnings = new ArrayList<>();
+
+            ExecutionUsage u = usageOf(withDetails(details), warnings);
+
+            assertThat(u.reasoningTokens()).as(details).isNull();
+            assertThat(u.inputTokens()).isEqualTo(1000);
+            assertThat(u.outputTokens()).isEqualTo(200);
+            assertThat(u.reasoningInclusion()).isEqualTo(ExecutionUsage.ReasoningInclusion.INCLUDED_IN_OUTPUT);
+            assertThat(warnings).as(details).hasSize(1);
+            assertThat(warnings.get(0).getLevel().toString()).isEqualTo("WARN");
+            assertThat(warnings.get(0).getFormattedMessage())
+                .contains("tenant_id=tenant-a").contains("request_id=req-1").contains("component_id=PROVIDER-ADAPTER")
+                .doesNotContain("VALUE-MARKER").doesNotContain("987654321").doesNotContain("123456789012345678901234567890")
+                .doesNotContain(PROMPT).doesNotContain(KEY);
+        }
+    }
+
+    @Test
+    void theAcceptedRange_isZeroToLongMax_boundedByOutputTokens() {
+        String max = Long.toString(Long.MAX_VALUE);
+        String overMax = "9223372036854775808";
+        String head = "\"input_tokens\":1,\"output_tokens\":" + max + ",\"output_tokens_details\":{\"thinking_tokens\":";
+        List<ILoggingEvent> warnings = new ArrayList<>();
+
+        assertThat(usageOf(head + max + "}", warnings).reasoningTokens()).isEqualTo(Long.MAX_VALUE);
+        assertThat(warnings).isEmpty();
+        assertThat(usageOf(head + overMax + "}", warnings).reasoningTokens()).isNull();
+        assertThat(warnings).hasSize(1);
+    }
+
+    @Test
+    void aRejectedResponse_logsNoDetailWarning_andMandatoryUsageFailuresAreUnchanged() {
+        for (String members : List.of(
+                "\"input_tokens\":1,\"output_tokens\":-1,\"output_tokens_details\":{\"thinking_tokens\":\"x\"}",
+                "\"input_tokens\":1,\"output_tokens\":1,\"cache_read_input_tokens\":-2,"
+                    + "\"output_tokens_details\":{\"thinking_tokens\":\"x\"}")) {
+            List<ILoggingEvent> warnings = detailWarnings(() -> assertThatThrownBy(
+                () -> port(respond(200, usageBody(members))).invoke(request(10)))
+                    .isInstanceOf(ExecutionProviderException.class));
+
+            assertThat(warnings).as(members).isEmpty();
+        }
+    }
+
+    // ------------------------------------------------ bounded fallback for an unparsable optional detail
+
+    /** Distinctive text before the target: escapes, an escaped brace, a surrogate pair, multibyte characters. */
+    private static final String FB_TEXT_JSON = "h\\u00e9llo \\\"}\\\\ \uD83D\uDE00 \u65E5\u672C";
+    private static final String FB_TEXT = "h\u00e9llo \"}\\ \uD83D\uDE00 \u65E5\u672C";
+    private static final String FB_HEAD = "{\"id\":\"msg_1\",\"model\":\"claude-alias\",\"content\":[{\"type\":\"text\","
+        + "\"text\":\"" + FB_TEXT_JSON + "\"}],\"stop_reason\":\"end_turn\",\"usage\":{\"input_tokens\":10,"
+        + "\"output_tokens\":200,";
+    /** Valid siblings after the target: a later usage member and a later root member. */
+    private static final String FB_TAIL = ",\"cache_read_input_tokens\":3},\"zz\":{\"k\":[1,2,{\"q\":\"}\"}]}}";
+
+    private static String digits(int n) {
+        return "1".repeat(n);
+    }
+
+    private static String fallbackBody(String detailValue) {
+        return FB_HEAD + "\"output_tokens_details\":" + detailValue + FB_TAIL;
+    }
+
+    private static ExecutionResult accepted(String body, List<ILoggingEvent> warnings) {
+        List<ExecutionResult> out = new ArrayList<>();
+        warnings.addAll(detailWarnings(() -> out.add(port(respond(200, body)).invoke(request(10)))));
+        return out.get(0);
+    }
+
+    /** The billed response is kept, the detail is unknown (never zero) and exactly one content-free warning is logged. */
+    private static void assertDroppedAndKept(String label, ExecutionResult r, List<ILoggingEvent> warnings) {
+        assertThat(r.usage().inputTokens()).as(label).isEqualTo(10);
+        assertThat(r.usage().outputTokens()).as(label).isEqualTo(200);
+        assertThat(r.usage().reasoningTokens()).as(label).isNull();
+        assertThat(r.usage().reasoningInclusion()).isEqualTo(ExecutionUsage.ReasoningInclusion.INCLUDED_IN_OUTPUT);
+        assertThat(r.cacheReadTokens()).as(label).isEqualTo(3L);
+        assertThat(r.content()).as(label).isEqualTo(FB_TEXT);
+        assertThat(r.finishReason()).isEqualTo(ExecutionResult.FinishReason.STOP);
+        assertThat(warnings).as(label).hasSize(1);
+        assertThat(warnings.get(0).getFormattedMessage()).contains("tenant_id=tenant-a").contains("request_id=req-1")
+            .doesNotContain("1111").doesNotContain(FB_TEXT).doesNotContain(PROMPT).doesNotContain(KEY);
+    }
+
+    private static void assertRejectedWithoutDetailWarning(String label, String body) {
+        List<ILoggingEvent> warnings = detailWarnings(() -> assertThatThrownBy(
+            () -> port(respond(200, body)).invoke(request(10))).as(label)
+                .isInstanceOf(ExecutionProviderException.class));
+        assertThat(warnings).as(label).isEmpty();
+    }
+
+    @Test
+    void anOptionalDetailThatTheStrictParserRefuses_isDiscarded_andTheBilledResponseIsKept() {
+        for (String detail : List.of(
+                "{\"thinking_tokens\":" + digits(1001) + "}",                         // just over the strict limit
+                "{\"thinking_tokens\":" + digits(1500) + "}",
+                "{\"thinking_tokens\":1,\"thinking_tokens\":2}",                      // duplicate in the detail
+                "{\"a\":{\"b\":1,\"b\":2},\"c\":[{\"d\":1,\"d\":2}]}",                // nested duplicates only inside it
+                "{\"thinking_tokens\":" + digits(1001) + ",\"thinking_tokens\":" + digits(1001) + "}",
+                "[" + digits(1001) + "]",                                              // array with an oversized number
+                "[[{\"x\":" + digits(1200) + "}],{\"y\":1,\"y\":2}]",
+                digits(1001),                                                          // the value is itself an oversized number
+                "-" + digits(1001),
+                "1." + digits(1001),
+                "1e" + digits(1001))) {
+            List<ILoggingEvent> warnings = new ArrayList<>();
+
+            ExecutionResult r = accepted(fallbackBody(detail), warnings);
+
+            assertDroppedAndKept(detail.length() > 40 ? detail.substring(0, 40) : detail, r, warnings);
+        }
+    }
+
+    @Test
+    void aStrictlyValidBody_neverEntersTheFallback_soAValidDetailIsNeverDiscarded() {
+        // had the scanner run first, the valid detail would have been dropped to null with a warning
+        List<ILoggingEvent> warnings = new ArrayList<>();
+
+        ExecutionResult r = accepted(fallbackBody("{\"thinking_tokens\":50}"), warnings);
+
+        assertThat(r.usage().reasoningTokens()).isEqualTo(50L);
+        assertThat(r.content()).isEqualTo(FB_TEXT);
+        assertThat(warnings).isEmpty();
+        assertThat(new ExecutionUsage(1, 1, null, null).reasoningInclusion())
+            .isEqualTo(ExecutionUsage.ReasoningInclusion.UNKNOWN);
+    }
+
+    @Test
+    void aStringDetailWithNumericContent_isStrictlyValid_andTakesTheOrdinaryOneWarningPath() {
+        List<ILoggingEvent> warnings = new ArrayList<>();
+
+        ExecutionResult r = accepted(fallbackBody("\"" + digits(1500) + "\""), warnings);
+
+        assertDroppedAndKept("string detail", r, warnings);
+    }
+
+    @Test
+    void theFallback_keepsTheServedModelAndStopReasonOfTheAcceptedTree() {
+        List<AnthropicMessagesExecutionPort.Observation> seen = new ArrayList<>();
+        List<ILoggingEvent> warnings = detailWarnings(() -> new AnthropicMessagesExecutionPort(config(),
+            respond(200, fallbackBody("{\"thinking_tokens\":" + digits(1001) + "}")), seen::add).invoke(request(10)));
+
+        assertThat(warnings).hasSize(1);
+        assertThat(seen).hasSize(1);
+        assertThat(seen.get(0).outcome()).isEqualTo("SUCCESS");
+        assertThat(seen.get(0).providerStopReason()).isEqualTo("end_turn");
+        assertThat(seen.get(0).providerServedModel()).isEqualTo("claude-alias");
+        assertThat(seen.get(0).cacheReadInputTokens()).isEqualTo(3L);
+    }
+
+    @Test
+    void theFallback_acceptsNearTheTransportBodyCap_andDeclinesOneDigitBeyondTheScannerLimit() {
+        int cap = 4 * 1024 * 1024;                 // JdkHttpTransport.MAX_BODY_BYTES; the number limit is aligned to it
+        String shell = fallbackBody("{\"thinking_tokens\":}");
+        String near = fallbackBody("{\"thinking_tokens\":" + digits(cap - shell.length()) + "}");
+        assertThat(near.length()).isEqualTo(cap);
+        List<ILoggingEvent> warnings = new ArrayList<>();
+
+        ExecutionResult r = accepted(near, warnings);
+
+        assertDroppedAndKept("near cap", r, warnings);
+        String limit = fallbackBody("{\"thinking_tokens\":" + digits(4_194_304) + "}");
+        warnings.clear();
+        assertDroppedAndKept("at scanner limit", accepted(limit, warnings), warnings);
+        assertRejectedWithoutDetailWarning("beyond scanner limit",
+            fallbackBody("{\"thinking_tokens\":" + digits(4_194_305) + "}"));
+    }
+
+    @Test
+    void theFallback_handlesLargeValuesAndDeepButPermittedNesting() {
+        String bigString = "x".repeat(2_000_000);
+        for (String detail : List.of(
+                "{\"s\":\"" + bigString + "\",\"s\":1}",                                      // large string + duplicate
+                "[".repeat(497) + digits(1001) + "]".repeat(497),                              // depth 2 + 497 + number
+                "{\"a\":1".repeat(1) + ",\"a\":2}")) {
+            List<ILoggingEvent> warnings = new ArrayList<>();
+
+            assertDroppedAndKept("large/deep", accepted(fallbackBody(detail), warnings), warnings);
+        }
+        // one level beyond the nesting limit of 500 (root + usage + 499 arrays) is a rejection, never an acceptance
+        assertRejectedWithoutDetailWarning("depth 501", fallbackBody("[".repeat(499) + digits(1001) + "]".repeat(499)));
+    }
+
+    @Test
+    void layoutAndEncoding_areCarriedByExactUtf16Offsets_withWhitespaceAndCrlf() {
+        String detail = "{\r\n  \"thinking_tokens\" :\r\n " + digits(1100) + " ,\r\n  \"t\\u00e9\":\"\uD83D\uDE00}\"\r\n}";
+        String spaced = FB_HEAD + "\"output_tokens_details\"\r\n  :\r\n\t" + detail + "\r\n  " + FB_TAIL;
+        List<ILoggingEvent> warnings = new ArrayList<>();
+
+        assertDroppedAndKept("crlf", accepted(spaced, warnings), warnings);
+        // member order: details first, then more members, then a late root sibling
+        String first = "{\"usage\":{\"output_tokens_details\":{\"a\":" + digits(1100) + "},\"input_tokens\":10,"
+            + "\"output_tokens\":200,\"cache_read_input_tokens\":3},\"content\":[{\"type\":\"text\",\"text\":\""
+            + FB_TEXT_JSON + "\"}],\"stop_reason\":\"end_turn\",\"model\":\"claude-alias\"}";
+        warnings.clear();
+        assertDroppedAndKept("first", accepted(first, warnings), warnings);
+    }
+
+    @Test
+    void theScannerRange_isTheExactValueText_forEveryTokenKind() throws Exception {
+        for (String value : List.of("5", "-7", "1.5", "-2.5e+3", "1E9", "true", "false", "null", "\"\"", "\"a b\"",
+                "\"esc \\\" \\\\ \\u00e9 } {\"", "\"\uD83D\uDE00 \u65E5\u672C\"", "{}", "[]", "{\"a\":[1,{\"b\":\"}\"}]}",
+                "[[],{},[{}]]", "\"" + "z".repeat(300_000) + "\"")) {
+            for (String layout : List.of("%s", " \r\n\t%s \r\n", "%s ")) {
+                String v = layout.formatted(value);
+                String body = "{\"a\":\"\uD83D\uDE00 {\\\"usage\\\":1}\",\"usage\":{\"x\":[1,2],\"output_tokens_details\":" + v
+                    + ",\"y\":{\"output_tokens_details\":3}},\"z\":null}";
+
+                int[] range = locate(body);
+
+                assertThat(range).as(value.length() > 30 ? value.substring(0, 30) : value).isNotNull();
+                assertThat(body.substring(range[0], range[1])).isEqualTo(value);
+            }
+        }
+    }
+
+    @Test
+    void theScannerDeclines_whateverIsAmbiguousIncompleteOrNotThePath() throws Exception {
+        String u = "\"usage\":{\"input_tokens\":1,\"output_tokens\":1,\"output_tokens_details\":5}";
+        String ok = "{" + u + "}";
+        assertThat(locate(ok)).isNotNull();
+        for (String bad : List.of(
+                "[" + u + "]", "\"x\"", "5", "", "{",                                               // not a root object
+                "{" + u + ",\"usage\":{\"output_tokens_details\":6}}",                              // duplicate root usage
+                "{\"usage\":{\"output_tokens_details\":5,\"output_tokens_details\":6}}",           // duplicate details
+                "{\"usage\":{\"input_tokens\":1}}", "{\"x\":1}",                                    // missing member
+                "{\"usage\":[{\"output_tokens_details\":5}]}", "{\"usage\":\"s\"}", "{\"usage\":null}",
+                "{\"x\":{" + u + "}}",                                                              // usage not at the root
+                "{\"x\":{\"output_tokens_details\":5}}",                                            // details not in usage
+                "{\"usage\":{\"x\":{\"output_tokens_details\":5}}}",                                // details nested deeper
+                "{\"s\":\"\\\"usage\\\":{\\\"output_tokens_details\\\":5}\"}",                      // names only inside a string
+                "{\"usage\":{\"output_tokens_details\":}}", "{\"usage\":{\"output_tokens_details\":5,}}",
+                // the four cases where skipChildren() returns normally although the document is not complete
+                "{\"usage\":{\"input_tokens\":1,\"output_tokens_details\":{\"a\":1}}",              // root brace swallowed
+                "{\"usage\":{\"output_tokens_details\":{\"a\":1}}",                                 // truncated
+                ok + "garbage", ok + "}", ok + " {\"x\":1}", ok + ",", ok + "[")) {
+            assertThat(locate(bad)).as(bad).isNull();
+        }
+    }
+
+    @Test
+    void theFallback_rejectsWhatIsMalformedInsideTheDetail_orOutsideIt() {
+        String big = "{\"thinking_tokens\":" + digits(1001) + "}";
+        List<String> malformed = List.of("{", "{\"a\"", "{\"a\":", "{\"a\":1", "{\"a\" 1}", "{\"a\":1,}", "{,}", "{\"a\":1 \"b\":2}",
+            "[", "[1", "[1,,2]", "[1,]", "[1 2]", "[1}", "{\"a\":1]", "\"abc", "\"\\q\"", "\"\\u12\"", "\"a\nb\"",
+            "tru", "nul", "01", "1.", "-", ".5", "+1", "{a:1}", "{'a':1}", "NaN", "Infinity", "1e", "0x1", "[}", "{]", "}",
+            "]", ":", ",");
+        for (String m : malformed) {
+            // inside the target (the oversized number keeps the strict parser failing for a second reason too)
+            assertRejectedWithoutDetailWarning("in target " + m, fallbackBody("[" + digits(1001) + "," + m + "]"));
+            assertRejectedWithoutDetailWarning("target is " + m, fallbackBody(m));
+            // elsewhere while the target is a perfectly discardable one
+            assertRejectedWithoutDetailWarning("before " + m, FB_HEAD + "\"p\":" + m + ",\"output_tokens_details\":" + big + FB_TAIL);
+            assertRejectedWithoutDetailWarning("after " + m, fallbackBody(big).replace("\"zz\":", "\"q\":" + m + ",\"zz\":"));
+            assertRejectedWithoutDetailWarning("tail " + m, fallbackBody(big) + m);
+        }
+    }
+
+    @Test
+    void theFallback_rejectsTheFourIncompleteDocumentsThatSkipChildrenWouldNotRevealAlone() {
+        String big = "{\"thinking_tokens\":" + digits(1001) + "}";
+        String head = "{\"content\":[],\"stop_reason\":\"end_turn\",\"usage\":{\"input_tokens\":1,\"output_tokens\":1,"
+            + "\"output_tokens_details\":";
+        String ok = head + big + "}}";
+        assertDroppedAndKept2(ok);                                                     // valid control, nothing after the target
+        String withSiblings = head + big + ",\"cache_read_input_tokens\":2},\"extra\":{\"k\":[1]}}";
+        assertDroppedAndKept2(withSiblings);                                           // valid control with later siblings
+        assertRejectedWithoutDetailWarning("missing target brace",
+            head + "{\"thinking_tokens\":" + digits(1001) + "}}");                     // target, usage swallow the root's close
+        assertRejectedWithoutDetailWarning("truncated", head + big + ",\"cache_read_input_tokens\":2},\"extra\":{\"k\":[1");
+        assertRejectedWithoutDetailWarning("trailing garbage", ok + "garbage");
+        assertRejectedWithoutDetailWarning("extra closing brace", ok + "}");
+        assertRejectedWithoutDetailWarning("second root", ok + ok);
+    }
+
+    private static void assertDroppedAndKept2(String body) {
+        List<ILoggingEvent> warnings = new ArrayList<>();
+        ExecutionResult r = accepted(body, warnings);
+        assertThat(r.usage().inputTokens()).isEqualTo(1);
+        assertThat(r.usage().reasoningTokens()).isNull();
+        assertThat(warnings).hasSize(1);
+    }
+
+    @Test
+    void theFallback_rejectsAmbiguityAndInvalidContentOutsideTheExactTarget() {
+        String big = digits(1001);
+        String d = "\"output_tokens_details\":{\"thinking_tokens\":" + big + "}";
+        String content = "\"content\":[{\"type\":\"text\",\"text\":\"x\"}],\"stop_reason\":\"end_turn\"";
+        for (String body : List.of(
+                // duplicate root usage / duplicate direct details / duplicate mandatory / duplicate unrelated keys
+                "{" + content + ",\"usage\":{\"input_tokens\":1,\"output_tokens\":1," + d + "},\"usage\":{\"input_tokens\":1,\"output_tokens\":1}}",
+                "{" + content + ",\"usage\":{\"input_tokens\":1,\"output_tokens\":1," + d + "," + d + "}}",
+                "{" + content + ",\"usage\":{\"input_tokens\":1,\"input_tokens\":2,\"output_tokens\":1," + d + "}}",
+                "{" + content + ",\"usage\":{\"input_tokens\":1,\"output_tokens\":1,\"output_tokens\":2," + d + "}}",
+                "{" + content + ",\"k\":1,\"k\":2,\"usage\":{\"input_tokens\":1,\"output_tokens\":1," + d + "}}",
+                "{" + content + ",\"usage\":{\"input_tokens\":1,\"output_tokens\":1," + d + ",\"u\":{\"w\":1,\"w\":2}}}",
+                // usage or details at the wrong place, or the names only inside strings
+                "{\"x\":{\"usage\":{\"input_tokens\":1,\"output_tokens\":1," + d + "}}," + content + "}",
+                "{" + content + ",\"usage\":{\"input_tokens\":1,\"output_tokens\":1,\"n\":{" + d + "}}}",
+                "{" + content + ",\"" + "output_tokens_details\":{\"thinking_tokens\":" + big + "},\"usage\":{\"input_tokens\":1,\"output_tokens\":1}}",
+                "{\"content\":[{\"type\":\"text\",\"text\":\"\\\"usage\\\":{\\\"output_tokens_details\\\":1}\"}],"
+                    + "\"stop_reason\":\"end_turn\",\"usage\":{\"input_tokens\":1,\"output_tokens\":1},\"n\":" + big + "}",
+                // missing usage / missing details / wrong-shaped usage
+                "{" + content + ",\"n\":" + big + "}",
+                "{" + content + ",\"usage\":{\"input_tokens\":1,\"output_tokens\":1},\"n\":" + big + "}",
+                "{" + content + ",\"usage\":[{\"input_tokens\":1,\"output_tokens\":1," + d + "}]}",
+                "{" + content + ",\"usage\":\"" + big + "\",\"n\":" + big + "}",
+                // oversized numbers outside the target, in mandatory fields, or in siblings of the target
+                "{" + content + ",\"usage\":{\"input_tokens\":" + big + ",\"output_tokens\":1," + d + "}}",
+                "{" + content + ",\"usage\":{\"input_tokens\":1,\"output_tokens\":" + big + "," + d + "}}",
+                "{" + content + ",\"usage\":{\"input_tokens\":1,\"output_tokens\":1,\"cache_read_input_tokens\":" + big + "," + d + "}}",
+                "{" + content + ",\"usage\":{\"input_tokens\":1,\"output_tokens\":1," + d + ",\"s\":" + big + "}}",
+                "{" + content + ",\"usage\":{\"input_tokens\":1,\"output_tokens\":1," + d + "},\"s\":[" + big + "]}",
+                // a complete JSON value at the wrong semantic place is never the one removed
+                "{" + content + ",\"usage\":{\"input_tokens\":1,\"output_tokens\":1,\"output_tokens_details\":null,\"n\":" + big + "}}",
+                // not an object root
+                "[" + big + "]", big, "\"" + big + "\"")) {
+            assertRejectedWithoutDetailWarning(body.length() > 60 ? body.substring(0, 60) : body, body);
+        }
+        // a mandatory field that is invalid after a successful discard is still the ordinary rejection
+        assertRejectedWithoutDetailWarning("invalid mandatory after discard",
+            "{" + content + ",\"usage\":{\"input_tokens\":1,\"output_tokens\":-1," + d + "}}");
+        assertRejectedWithoutDetailWarning("invalid cache after discard",
+            "{" + content + ",\"usage\":{\"input_tokens\":1,\"output_tokens\":1,\"cache_read_input_tokens\":-3," + d + "}}");
+        assertRejectedWithoutDetailWarning("no content after discard",
+            "{\"stop_reason\":\"end_turn\",\"usage\":{\"input_tokens\":1,\"output_tokens\":1," + d + "}}");
+    }
+
+    @Test
+    void theScannerFactory_matchesTheStrictOne_exceptTheNumberLengthLimit() throws Exception {
+        Field m = AnthropicMessagesExecutionPort.class.getDeclaredField("MAPPER");
+        Field l = AnthropicMessagesExecutionPort.class.getDeclaredField("LOCATOR_FACTORY");
+        m.setAccessible(true);
+        l.setAccessible(true);
+        JsonMapper strict = (JsonMapper) m.get(null);
+        JsonFactory strictFactory = (JsonFactory) strict.tokenStreamFactory();
+        JsonFactory locator = (JsonFactory) l.get(null);
+
+        for (StreamReadFeature f : StreamReadFeature.values()) {
+            assertThat(locator.isEnabled(f)).as(f.name()).isEqualTo(strictFactory.isEnabled(f));
+        }
+        for (JsonReadFeature f : JsonReadFeature.values()) {
+            assertThat(locator.isEnabled(f)).as(f.name()).isEqualTo(strictFactory.isEnabled(f)).isFalse();
+        }
+        for (TokenStreamFactory.Feature f : TokenStreamFactory.Feature.values()) {
+            assertThat(locator.isEnabled(f)).as(f.name()).isEqualTo(strictFactory.isEnabled(f));
+        }
+        assertThat(strictFactory.isEnabled(StreamReadFeature.STRICT_DUPLICATE_DETECTION)).isFalse();   // factory level
+        assertThat(locator.isEnabled(StreamReadFeature.STRICT_DUPLICATE_DETECTION)).isFalse();
+        // the strict mapper still rejects duplicates and trailing tokens at read time
+        assertThat(strict.isEnabled(StreamReadFeature.STRICT_DUPLICATE_DETECTION)).isTrue();
+        assertThat(strict.isEnabled(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)).isTrue();
+
+        StreamReadConstraints s = strictFactory.streamReadConstraints();
+        StreamReadConstraints c = locator.streamReadConstraints();
+        assertThat(c.getMaxNestingDepth()).isEqualTo(s.getMaxNestingDepth()).isEqualTo(500);
+        assertThat(c.getMaxStringLength()).isEqualTo(s.getMaxStringLength()).isEqualTo(100_000_000);
+        assertThat(c.getMaxNameLength()).isEqualTo(s.getMaxNameLength()).isEqualTo(50_000);
+        assertThat(c.getMaxDocumentLength()).isEqualTo(s.getMaxDocumentLength()).isEqualTo(-1L);
+        assertThat(c.getMaxTokenCount()).isEqualTo(s.getMaxTokenCount()).isEqualTo(-1L);
+        assertThat(s.getMaxNumberLength()).isEqualTo(1000);
+        assertThat(c.getMaxNumberLength()).isEqualTo(4_194_304);
+    }
+
+    private static int[] locate(String body) throws Exception {
+        Method m = AnthropicMessagesExecutionPort.class.getDeclaredMethod("locateOptionalDetail", String.class);
+        m.setAccessible(true);
+        return (int[]) m.invoke(null, body);
     }
 }

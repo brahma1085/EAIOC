@@ -1,8 +1,11 @@
 # EAIOC — Architectural Decision Record Index
 
 **EAIOC ADR Set ID:** `EAIOC-ADR-001`
-**Phase:** Level 0 — PRE-IMPLEMENTATION (RESEARCH)
-**Chain position:** Final artifact, generated after `requirements-traceability.md` (12th generated document). No further documentation artifact follows this set.
+**Phase:** Level 0 — PRE-IMPLEMENTATION (RESEARCH) *(original pass; see the as-of note at the top of this index)*
+**Chain position:** Final artifact, generated after `requirements-traceability.md` (12th generated document). No further documentation artifact follows this set. *(As of the original pass; see the as-of note below.)*
+
+> **As-of note (added 2026-12-09; historical text below is unchanged).** The chain position, "Implementation has NOT started", "next required phase" and "all 7 files" statements in this index are snapshots of the original ADR-generation pass, when no `control_plane/` code existed. Since then the Implementation Readiness Gate (`docs/implementation-readiness-gate.md`) was generated, `ADR-0007` was added (2026-10-08, `ACCEPTED`), and implementation began under `docs/execution-plan.md`, which is the authoritative record of current execution state (header, unit records and "Position at v1.1.47", §18.18; its own maturity statement governs). `ADR-0001`–`ADR-0006` remain `PROPOSED`; this note changes no ADR status and makes no maturity claim.
+
 **Generation prompt:** `docs/prompts/generate-adr-set.prompt.md`
 
 ## Candidate-Set Verification
@@ -102,9 +105,11 @@ Implementation has NOT started.
 The next required phase is the Implementation Readiness Gate.
 ```
 
+*(Historical snapshot of the original generation pass; see the as-of note at the top of this index and `docs/execution-plan.md` for current state.)*
+
 ## Correction Pass — Final Report (Surgical ADR Correction & Consistency Pass)
 
-**Files modified:** `0000-index.md`, `0001-cache-backing-store.md`, `0002-execution-truth-state-store.md`, `0003-ci-cd-platform.md`, `0004-telemetry-backend.md`, `0005-provider-adapter-implementation-pattern.md`, `0006-xec-coordination-mechanism.md` — all 7 files under `docs/adr/`, no others.
+**Files modified:** `0000-index.md`, `0001-cache-backing-store.md`, `0002-execution-truth-state-store.md`, `0003-ci-cd-platform.md`, `0004-telemetry-backend.md`, `0005-provider-adapter-implementation-pattern.md`, `0006-xec-coordination-mechanism.md` — all 7 files under `docs/adr/`, no others. *[Original pass: the index plus ADR-0001–ADR-0006; the directory now also holds ADR-0007.]*
 
 **Corrections applied:**
 
@@ -124,14 +129,14 @@ The next required phase is the Implementation Readiness Gate.
 **Validation results** (independently re-verified, not carried forward from the original generation pass):
 
 ```text
-ADR count: 6
-PROPOSED ADR count: 6 (grep-confirmed: every "| Status | `PROPOSED` |" row, zero "ACCEPTED" status rows — every "ACCEPTED" occurrence in the corpus is either explanatory ("not ACCEPTED because...") or a forward-looking acceptance criterion)
+ADR count: 6   [original generation pass only; current inventory verified 2026-12-09 against docs/adr/: 7 ADRs - see "Updated totals including ADR-0007" below]
+PROPOSED ADR count: 6 [still current: ADR-0001 to ADR-0006] (grep-confirmed in the original pass: every "| Status | `PROPOSED` |" row, zero "ACCEPTED" status rows [original pass only; ADR-0007, added 2026-10-08, is ACCEPTED, so the current ACCEPTED count is 1] — every "ACCEPTED" occurrence in the corpus is either explanatory ("not ACCEPTED because...") or a forward-looking acceptance criterion)
 BLOCKED BY ADR count: 0 (independently re-confirmed against requirements-traceability.md, consistent with ADR-candidate ≠ implementation-blocker semantics)
 Upstream files modified: 0
 New source gaps introduced: 0
 Existing source gaps formally closed: 0
-Cross-ADR consistency: PASS — Status/decision/blocker semantics consistent across all 7 files; AuditRecord/execution-state/reversibility_records distinction now applied consistently in ADR-0002 and cross-referenced correctly from ADR-0004; XEC coordination-vs-locking distinction now explicit in ADR-0006 and consistent with ADR-0001's/ADR-0002's references to it; cache backing-store-vs-application-layer boundary consistent across ADR-0001's Decision Drivers and Security/Governance Impact; ADR-0005 introduces no provider leakage; ADR-0003 has no unsupported sequencing dependency after correction; ADR-0004 preserves audit immutability, fail-closed-where-source-defined, and ordinary-telemetry-non-blocking-where-source-defined; every OBJ/SEC/NFR/H/AC ID spot-checked against requirements-traceability.md and security.md resolved to a real, correctly-described requirement (OBJ-032, AC-049, H12, NFR-006/007/010/011/013, SEC-013 all confirmed)
-File-scope validation: PASS — git status confirms only the 7 docs/adr/ files changed
+Cross-ADR consistency: PASS — Status/decision/blocker semantics consistent across all 7 files [original pass: index plus ADR-0001–ADR-0006]; AuditRecord/execution-state/reversibility_records distinction now applied consistently in ADR-0002 and cross-referenced correctly from ADR-0004; XEC coordination-vs-locking distinction now explicit in ADR-0006 and consistent with ADR-0001's/ADR-0002's references to it; cache backing-store-vs-application-layer boundary consistent across ADR-0001's Decision Drivers and Security/Governance Impact; ADR-0005 introduces no provider leakage; ADR-0003 has no unsupported sequencing dependency after correction; ADR-0004 preserves audit immutability, fail-closed-where-source-defined, and ordinary-telemetry-non-blocking-where-source-defined; every OBJ/SEC/NFR/H/AC ID spot-checked against requirements-traceability.md and security.md resolved to a real, correctly-described requirement (OBJ-032, AC-049, H12, NFR-006/007/010/011/013, SEC-013 all confirmed)
+File-scope validation: PASS — git status confirms only the 7 docs/adr/ files changed [original pass; the directory now also holds ADR-0007]
 ```
 
 ## ADR Set Readiness
@@ -157,8 +162,8 @@ File-scope validation: PASS — git status confirms only the 7 docs/adr/ files c
 - Cross-ADR conflicts: `0` (one genuine open dependency recorded — `0002`↔`0006`'s shared co-location question — but this is an unresolved question, not a conflict between the two ADRs' content)
 - Downstream documents requiring updates: `0` mandatory now; `5` rows recorded for future reference upon eventual acceptance (see Downstream-Impact Register)
 - Implementation blockers introduced: `0`
-- Implementation status: `NOT STARTED`
-- Next phase: `Implementation Readiness Gate`
+- Implementation status: `NOT STARTED` *(original pass; see the as-of note at the top of this index)*
+- Next phase: `Implementation Readiness Gate` *(original pass; see the as-of note at the top of this index)*
 
 ```
 The ADR documentation phase is complete, but the EAIOC system itself remains PRE-IMPLEMENTATION — Level 0 (RESEARCH).
@@ -170,6 +175,8 @@ Implementation has NOT started.
 The next required phase is the Implementation Readiness Gate.
 ```
 
-**File-scope confirmation:** only the 7 files under `docs/adr/` (this index plus `0001`–`0006`) were created in this pass. No upstream document (`problemStatement.txt`, Engineering Spec, `architecture.md`, `interfaces.md`, `conventions.md`, `edge-cases.md`, `scenario-matrix.md`) or any of the twelve generated downstream documents was modified. `CLAUDE.md` was not modified as part of ADR generation itself (its own sync happens separately, on request, per this repository's established pattern).
+*(Historical snapshot of the original generation pass; see the as-of note at the top of this index and `docs/execution-plan.md` for current state.)*
 
-ADR SET COMPLETE — READY FOR IMPLEMENTATION READINESS GATE
+**File-scope confirmation:** only the 7 files under `docs/adr/` (this index plus `0001`–`0006`) were created in this pass *(original pass; `ADR-0007` was added later)*. No upstream document (`problemStatement.txt`, Engineering Spec, `architecture.md`, `interfaces.md`, `conventions.md`, `edge-cases.md`, `scenario-matrix.md`) or any of the twelve generated downstream documents was modified. `CLAUDE.md` was not modified as part of ADR generation itself (its own sync happens separately, on request, per this repository's established pattern).
+
+ADR SET COMPLETE — READY FOR IMPLEMENTATION READINESS GATE *(original pass; see the as-of note at the top of this index)*

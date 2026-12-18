@@ -119,14 +119,29 @@ class ExecutionTypesTest {
     // ----- ExecutionUsage --------------------------------------------------------------------
 
     @Test
-    void usage_membersAreExactlyTheFour_inputAndOutputArePrimitives_theOthersNullable() throws Exception {
+    void usage_membersAreExactlyTheFive_inputAndOutputArePrimitives_countsNullable_inclusionNever() throws Exception {
         assertThat(componentNames(ExecutionUsage.class))
-            .containsExactly("inputTokens", "outputTokens", "cachedInputTokens", "reasoningTokens");
+            .containsExactly("inputTokens", "outputTokens", "cachedInputTokens", "reasoningTokens",
+                "reasoningInclusion"); // the fifth member: REM-P0.6.C-06
         // nullability exactly as interfaces.md §7.2 LLMUsage declares: input/output are non-nullable integers
         assertThat(ExecutionUsage.class.getDeclaredField("inputTokens").getType()).isEqualTo(long.class);
         assertThat(ExecutionUsage.class.getDeclaredField("outputTokens").getType()).isEqualTo(long.class);
         assertThat(ExecutionUsage.class.getDeclaredField("cachedInputTokens").getType()).isEqualTo(Long.class);
         assertThat(ExecutionUsage.class.getDeclaredField("reasoningTokens").getType()).isEqualTo(Long.class);
+        assertThat(ExecutionUsage.class.getDeclaredField("reasoningInclusion").getType())
+            .isEqualTo(ExecutionUsage.ReasoningInclusion.class);
+        assertThat(ExecutionUsage.ReasoningInclusion.values()).containsExactly(
+            ExecutionUsage.ReasoningInclusion.INCLUDED_IN_OUTPUT, ExecutionUsage.ReasoningInclusion.UNKNOWN);
+    }
+
+    @Test
+    void usage_theFourArgumentConstructorDeclaresUnknownInclusion_andInclusionIsNeverNull() {
+        ExecutionUsage four = new ExecutionUsage(10, 20, 0L, 5L);
+
+        assertThat(four.reasoningInclusion()).isEqualTo(ExecutionUsage.ReasoningInclusion.UNKNOWN);
+        assertThat(four).isEqualTo(
+            new ExecutionUsage(10, 20, 0L, 5L, ExecutionUsage.ReasoningInclusion.UNKNOWN));
+        assertThatThrownBy(() -> new ExecutionUsage(10, 20, 0L, 5L, null)).isInstanceOf(NullPointerException.class);
     }
 
     @Test

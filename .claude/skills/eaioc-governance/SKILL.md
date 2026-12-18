@@ -26,16 +26,16 @@ Working method, always: **investigate → inspect → compare → cite evidence 
 
 Paths are as of this skill's creation. **Re-verify them against the live tree (`ls docs docs/adr`)
 and each document's header (Version/Revision/Status) every run** — documents get versioned and
-corrected (e.g. `execution-plan.md` has had seven correction passes).
+corrected (read each header for its current version).
 
 The five tiers below are a *document-family grouping* used to locate sources and decide coverage.
 **They are not a conflict-resolution order** — for conflicts, §2's documented precedence governs.
 
 | Tier | Family | Live files |
 |---|---|---|
-| 1 — Authoritative foundation | Problem Statement, Engineering Spec, Architecture, Interfaces, Conventions; ADRs only where one governs an explicit decision | `docs/Ent_Agent_LLM_Inference_Opt_Control_Plane_problemstatement.txt`; `docs/Ent_Agent_LLM_Inference_Opt_Control_Plane_Engineering_Spec.md` (Rev 1.4); `docs/architecture.md` (Rev 1.3); `docs/interfaces.md` (v1.2.0, §28.1 corrected by plan v1.0.6/v1.0.7); `docs/conventions.md` (Rev 1.1.0, §14.1 corrected by plan v1.0.6/v1.0.7); `docs/adr/0001`–`0006` + `0000-index.md` — **all six ADRs are `PROPOSED`, none `ACCEPTED`, so none currently governs any decision** |
-| 2 — Engineering controls | Execution/implementation plans, quality, security, observability, traceability | `docs/execution-plan.md` (v1.0.7), `docs/implementation-plan.md`, `docs/implementation-readiness-gate.md`, `docs/quality-gates.md`, `docs/security.md`, `docs/observability.md`, `docs/requirements-traceability.md` (v1.0.1) |
-| 3 — Domain references | Edge cases, scenarios, technique/provider/cache/agent/inference/eval/scaling references | `docs/edge-cases.md` (v1.2.0), `docs/scenario-matrix.md` (header status `DRAFT`), `docs/optimization-catalog.md`, `docs/provider-matrix.md`, `docs/cache-strategy.md`, `docs/agent-optimization.md`, `docs/inference-optimization.md`, `docs/eval.md`, `docs/SCALING.md` |
+| 1 — Authoritative foundation | Problem Statement, Engineering Spec, Architecture, Interfaces, Conventions; ADRs only where one governs an explicit decision | `docs/Ent_Agent_LLM_Inference_Opt_Control_Plane_problemstatement.txt`; `docs/Ent_Agent_LLM_Inference_Opt_Control_Plane_Engineering_Spec.md`; `docs/architecture.md`; `docs/interfaces.md` (§28.1 corrected by plan v1.0.6/v1.0.7); `docs/conventions.md` (§14.1 corrected by plan v1.0.6/v1.0.7); `docs/adr/0001`–`0007` + `0000-index.md` — **inspect each ADR's own `Status`: `ADR-0007` is `ACCEPTED`; a `PROPOSED` ADR governs no decision** |
+| 2 — Engineering controls | Execution/implementation plans, quality, security, observability, traceability | `docs/execution-plan.md`, `docs/implementation-plan.md`, `docs/implementation-readiness-gate.md`, `docs/quality-gates.md`, `docs/security.md`, `docs/observability.md`, `docs/requirements-traceability.md` |
+| 3 — Domain references | Edge cases, scenarios, technique/provider/cache/agent/inference/eval/scaling references | `docs/edge-cases.md`, `docs/scenario-matrix.md` (header status `DRAFT`), `docs/optimization-catalog.md`, `docs/provider-matrix.md`, `docs/cache-strategy.md`, `docs/agent-optimization.md`, `docs/inference-optimization.md`, `docs/eval.md`, `docs/SCALING.md` |
 | 4 — Implementation evidence | Source, tests, build, config | `control_plane/pom.xml` (Java 25, Spring Boot 4.1.0), `control_plane/src/main/java/com/eaioc/controlplane/**`, `control_plane/src/test/java/**`, `control_plane/src/main/resources/**` if present. No CI/CD, Docker, or infrastructure definitions exist (ADR-0003 `PROPOSED`) |
 | 5 — Historical / informational | Design notes, runbook, old prompts, strategy, scratch, git history | `control_plane/**/*.md` design notes (e.g. `accounting/ledger/LedgerEntry.md` is superseded; `LedgerContractReconciliation.md`, `core/CoreFoundation.md`, `evaluation/EvaluationFramework.md` are approved unit artifacts), `docs/execution-plan-p0-steps.md` (operator runbook — the plan wins on conflict), `docs/implementation-env-readiness-check-p0.md`, `docs/prompts/**`, `docs/strategy/**` and `docs/scratch/**` (explicitly **non-authoritative**), prior commits |
 
@@ -52,7 +52,7 @@ Apply **only** precedence the corpus itself states, and cite where. Known statem
    Interfaces > `conventions.md`.
 2. **`execution-plan.md` §4:** (1) frozen docs — PS, Spec, `architecture.md`, `interfaces.md`,
    `conventions.md`, `edge-cases.md`, `scenario-matrix.md`; (2) `requirements-traceability.md`;
-   (3) ADRs (all `PROPOSED`); (4) `implementation-readiness-gate.md`; (5) `implementation-plan.md`;
+   (3) ADRs (all `PROPOSED` — historical wording of §4; `ADR-0007` is now `ACCEPTED`, so read each ADR's `Status`); (4) `implementation-readiness-gate.md`; (5) `implementation-plan.md`;
    (6) repository structure; (7) scratch tech-stack brainstorm; (8) general engineering knowledge.
 3. **Downstream documents' own headers / `## SOURCE CONTRADICTIONS` sections** declare themselves
    subordinate to the original seven (e.g. `security.md` line 7 lists PS → Spec → architecture →

@@ -1,5 +1,7 @@
 # LedgerEntry — Contract & Design Note
 
+> **SUPERSEDED — historical `EXE-P0.1.A` note (notice added 2026-12-08).** Its status line describes the repository at that commit. The ledger is implemented; the contract is `interfaces.md` §28.1 with `conventions.md` §14.1. `LedgerContractReconciliation.md` is design history. Text below is unchanged. This notice authorizes nothing.
+
 **Execution unit:** `EXE-P0.1.A` (Capability 1 — Token Accounting and Cost Ledger, Sub-phase A — Contract & Design)
 **Status:** Design note only — **not yet code**. No Java source, no Maven project, and no other file exists in `control_plane/` as of this commit.
 **Sources:** `architecture.md` §27.1 (Standard Ledger Fields), §27.3 (Cost Model) — consumed as-is, per `docs/execution-plan.md` §18.4's `EXE-P0.1.A` row. `implementation-plan.md` §8.1 (exemplar capability treatment, cited). `docs/execution-plan.md` §18.4 (this capability's atomic-unit definition).

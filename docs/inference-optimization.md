@@ -95,7 +95,7 @@ Eleven entries, `INFOPT-001` through `INFOPT-011`, in `architecture.md` §26's e
 | **Existing Component Interaction** | Downstream of T0.1 (Model Router) and `cache-strategy.md`'s cache-aware prompt assembly (`CE-002`); upstream of measurement (§19) |
 | **Measurement Separation Requirement** | Any latency/cost effect attributed to this capability is recorded in the `inference_serving.*` namespace, never merged with `cache-strategy.md`'s EAIOC-owned `EXACT`/`SEMANTIC` cache savings (`AC-036`, `EC-076`) |
 | **Fallback Behavior** | If detection is Unknown/Not exposed, or negotiation fails, the request proceeds without the hint — fail-open, no request block (§47.8) |
-| **Cross-Provider Variance** | `provider-matrix.md` §8 row 1: Anthropic **Yes** (VERIFIED, `claude.com/pricing`, 17-09-2026), OpenAI **Yes** (VERIFIED, `developers.openai.com/api/docs/pricing`, 17-09-2026), Azure OpenAI **Conditional** (`SOURCE-GAP-PROVMTX-04`) — never assumed to generalize |
+| **Cross-Provider Variance** | `provider-matrix.md` §8 row 1: Anthropic **Yes** (see `provider-matrix.md` §8 row 1; verification status and source access date are recorded in its §3), OpenAI **Yes** (support and pricing depend on model generation; see `provider-matrix.md` §8 row 1, with verification status and source access date in its §3), Azure OpenAI **Conditional** (`SOURCE-GAP-PROVMTX-04`) — never assumed to generalize |
 | **Security/Authorization/Policy Constraints** | Negotiation never bypasses authorization/policy already established for the request; a cache-affinity hint carries no PII/security-classified content itself |
 | **Data Governance Constraints** | Content eligible for provider-side prefix caching must already be cache-eligible under `cache-strategy.md`'s governance gate (§8.2 there) — cited, not redefined |
 | **Non-Goals** | KV-cache engine internals, eviction policy, memory layout — provider-owned |
@@ -128,14 +128,14 @@ Eleven entries, `INFOPT-001` through `INFOPT-011`, in `architecture.md` §26's e
 |---|---|
 | **Capability** | Continuous batching |
 | **Control-Plane Role** | Awareness / detection / negotiation / measurement only |
-| **Detection Mechanism** | CAR checks §25's "batch support" profile dimension; `provider-matrix.md` §8 row 3 distinguishes continuous batching (server-side, not client-controllable — Unknown for all three catalogued providers) from the separate, client-visible async **Batch API** discount product feature (VERIFIED for Anthropic/OpenAI) |
+| **Detection Mechanism** | CAR checks §25's "batch support" profile dimension; `provider-matrix.md` §8 row 3 distinguishes continuous batching (server-side, not client-controllable — Unknown for all three catalogued providers) from the separate, client-visible async **Batch API** discount product feature (a pricing fact; its evidence status and freshness for Anthropic/OpenAI are recorded in `provider-matrix.md` §3 and §8 row 3) |
 | **Applicability Conditions** | Continuous-batching *negotiation* is inapplicable today (Unknown exposure); the Batch API product feature is a distinct, already-defined optimization owned by `architecture.md` §13.5 (T3.5 Batch/Async Optimizer) — this entry does not redefine it, only notes the boundary so the two are never conflated |
 | **Routing/Negotiation Policy** | No continuous-batching-specific negotiation exists today; T3.5's own asynchronous/interactive-priority separation (§13.5) governs whether a request is Batch-API-eligible, which is a separate decision from this entry |
 | **Provider Adapter Negotiation** | N/A for continuous batching itself; a batching-eligibility hint would be the reserved slot if a provider ever exposes client-influenceable continuous batching |
 | **Existing Component Interaction** | T3.5 Batch/Async Optimizer (cited, not redefined) — an interactive request is never routed to a batch-eligible path for freshness/latency reasons (§13.5's caution) |
 | **Measurement Separation Requirement** | Continuous-batching effects, if ever detected, are measured in `inference_serving.*`; Batch API discount effects are already a T3.5/Layer-1 concern with its own accounting, never merged with this entry's namespace (`AC-036`) |
 | **Fallback Behavior** | Fail-open — no continuous-batching negotiation is attempted when Unknown |
-| **Cross-Provider Variance** | Unknown for continuous batching across all three; Batch API discount VERIFIED separately for Anthropic and OpenAI (`provider-matrix.md` §8 row 3) |
+| **Cross-Provider Variance** | Unknown for continuous batching across all three; the Batch API discount is a separate pricing fact for Anthropic and OpenAI whose evidence status and freshness are recorded in `provider-matrix.md` §3 and §8 row 3 |
 | **Security/Authorization/Policy Constraints** | A request must remain interactive-latency-appropriate before any batch-eligible routing is even considered by T3.5 — this entry never overrides that |
 | **Data Governance Constraints** | None beyond what T3.5 already requires for batch eligibility |
 | **Non-Goals** | Continuous-batching queueing algorithms, provider scheduler implementation — provider-owned |
@@ -577,9 +577,9 @@ Summary only — derived from the per-entry fields in §7–§17; not a second s
 
 | INFOPT | Capability | Anthropic | OpenAI | Azure OpenAI | Source |
 |---|---|---|---|---|---|
-| `INFOPT-001` | Prefix/KV-cache reuse | Yes (VERIFIED, `claude.com/pricing`, 17-09-2026) | Yes (VERIFIED, `developers.openai.com/api/docs/pricing`, 17-09-2026) | Conditional (`SOURCE-GAP-PROVMTX-04`) | `provider-matrix.md` §8 row 1 |
+| `INFOPT-001` | Prefix/KV-cache reuse | Yes (see `provider-matrix.md` §8 row 1 and §3) | Yes (depends on model generation; see `provider-matrix.md` §8 row 1 and §3) | Conditional (`SOURCE-GAP-PROVMTX-04`) | `provider-matrix.md` §8 row 1 |
 | `INFOPT-002` | KV-cache compression | Unknown | Unknown | Unknown | `provider-matrix.md` §8 row 2 |
-| `INFOPT-003` | Continuous batching | Unknown (Batch API discount VERIFIED as a separate feature) | Unknown (Batch API discount VERIFIED as a separate feature) | Unknown | `provider-matrix.md` §8 row 3 |
+| `INFOPT-003` | Continuous batching | Unknown (the Batch API discount is a separate pricing fact; status and freshness in `provider-matrix.md` §3 and §8 row 3) | Unknown (the Batch API discount is a separate pricing fact; status and freshness in `provider-matrix.md` §3 and §8 row 3) | Unknown | `provider-matrix.md` §8 row 3 |
 | `INFOPT-004` | Request scheduling | Not exposed | Not exposed | Not exposed | `provider-matrix.md` §8 row 4 |
 | `INFOPT-005` | Prefill optimization | Not exposed | Not exposed | Not exposed | `provider-matrix.md` §8 row 5 |
 | `INFOPT-006` | Decode optimization | Not exposed | Not exposed | Not exposed | `provider-matrix.md` §8 row 6 |

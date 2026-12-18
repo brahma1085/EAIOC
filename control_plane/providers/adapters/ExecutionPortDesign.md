@@ -19,7 +19,7 @@
 |---|---|
 | `ExecutionPort` | Single-attempt `ExecutionResult invoke(ExecutionRequest)` |
 | `ExecutionRequest` | The row's request members: `requestId`, `tenantId`, `modelId`, `providerId`, `promptContent`, nullable `maxOutputTokens`, `timeoutMs`, `costTrackingId`, opaque `providerHints` |
-| `ExecutionUsage` | `inputTokens`, `outputTokens` (non-nullable), nullable `cachedInputTokens`, `reasoningTokens` |
+| `ExecutionUsage` | `inputTokens`, `outputTokens` (non-nullable), nullable `cachedInputTokens`, `reasoningTokens`, non-null `reasoningInclusion` (`INCLUDED_IN_OUTPUT` / `UNKNOWN`; added by `REM-P0.6.C-06` beyond the §7.2 subset; the four-argument constructor yields `UNKNOWN`) |
 | `ExecutionResult` (+ `FinishReason`) | Identifiers, `content`, `finishReason`, `usage`, `latencyMs`, nullable `timeToFirstTokenMs`, `cacheReadTokens`, `cacheWriteTokens` |
 | `ExecutionFailureException` (sealed) → `ExecutionProviderException`, `ExecutionTimeoutException` | Unit-local typed failures |
 | `MissingTenantIdException` | Package-local rejection of a null/blank tenant |

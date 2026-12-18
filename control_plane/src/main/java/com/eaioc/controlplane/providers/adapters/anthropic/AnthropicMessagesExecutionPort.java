@@ -16,7 +16,12 @@ import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.regex.Pattern;
 import tools.jackson.core.JacksonException;
+import tools.jackson.core.JsonParser;
+import tools.jackson.core.JsonToken;
+import tools.jackson.core.ObjectReadContext;
+import tools.jackson.core.StreamReadConstraints;
 import tools.jackson.core.StreamReadFeature;
+import tools.jackson.core.json.JsonFactory;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -46,9 +51,29 @@ import org.slf4j.LoggerFactory;
  * is the provider's <em>non-cache</em> input count, not total input; no total is computed here (the
  * adapter never fabricates or sums), and the accounting layer does not present it as a total when cache
  * tokens above zero are reported. An absent optional member stays
- * {@code null}, never zero. No reasoning-token member is reported by the API, so {@code reasoningTokens}
- * stays {@code null}. Cost is never taken from the provider; it is computed by EAIOC from usage and
+ * {@code null}, never zero. Cost is never taken from the provider; it is computed by EAIOC from usage and
  * operator-configured pricing. {@code time_to_first_token} is not measured (non-streaming): {@code null}.
+ *
+ * <p><b>Reasoning tokens ({@code REM-P0.6.C-06}).</b> {@code usage.output_tokens_details.thinking_tokens} →
+ * {@code reasoningTokens}, declared {@code INCLUDED_IN_OUTPUT}: it is a breakdown of {@code output_tokens},
+ * never an addition to it. The detail is optional. Absent or null stays {@code null}; an explicit zero stays
+ * zero. A value that is not a non-negative integer fitting a {@code long} and no greater than
+ * {@code output_tokens} (or a details member that is not an object) is dropped with one content-free warning,
+ * and the billed response is still returned.
+ *
+ * <p><b>Bounded fallback for an unparsable optional detail.</b> The strict mapper is the only parser that can
+ * accept a response and runs first. Only if it fails with a parser exception, one separate bounded scanner
+ * looks for exactly one root {@code usage} object holding exactly one direct {@code output_tokens_details}
+ * member and requires the whole document to be tokenizable up to its root close and end of input. If (and only
+ * if) that member is uniquely identified and syntactically complete, its value, and nothing else, is replaced
+ * by {@code null} in a copy of the text, and that complete copy must then pass the unchanged strict mapper and
+ * the usual mandatory validation. The detail is then dropped (never zero) with the same single warning, which
+ * is emitted only after all validation has succeeded. This tolerates, for example, a numeric token over the
+ * strict parser's length limit, or a duplicate key, <em>inside that one optional value</em> and nowhere else:
+ * malformed JSON, an ambiguous or missing target, and any invalid content outside the exact target still
+ * reject the response. The scanner's number-length limit (4,194,304) is aligned with
+ * {@code JdkHttpTransport}'s 4 MiB body cap; another {@code HttpTransport} need not enforce that cap, and a
+ * scanner limit failure simply declines. The provider's own response-size limits are not known here.
  *
  * <p><b>Identity.</b> The returned result carries the <em>requested</em> provider and model ids (the port
  * contract); the provider-echoed model string is not surfaced (a provider alias may differ). Finish reason:
@@ -68,6 +93,24 @@ public final class AnthropicMessagesExecutionPort implements ExecutionPort {
     private static final JsonMapper MAPPER = JsonMapper.builder()
         .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
         .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+        .build();
+
+    /**
+     * The bounded scanner's own factory (never the strict mapper's, which is not reconfigured). Every feature
+     * flag is the strict factory's (parity is pinned by a test); the constraints are pinned explicitly and
+     * differ from the strict ones only in the number-length limit, so that a token the strict parser refuses
+     * can still be tokenized and skipped. Duplicate detection is deliberately off here: duplicates inside the
+     * discarded value must be tolerable, and the final strict parse rejects every duplicate that remains.
+     */
+    private static final JsonFactory LOCATOR_FACTORY = JsonFactory.builder()
+        .streamReadConstraints(StreamReadConstraints.builder()
+            .maxNestingDepth(500)
+            .maxStringLength(100_000_000)
+            .maxNameLength(50_000)
+            .maxDocumentLength(-1L)
+            .maxTokenCount(-1L)
+            .maxNumberLength(4_194_304)
+            .build())
         .build();
 
     /** Provider-supplied text surfaced to an observer must be a short, plain identifier (never free text). */
@@ -219,15 +262,19 @@ public final class AnthropicMessagesExecutionPort implements ExecutionPort {
                 httpFailureClassification(response == null ? null : response.status()));
         }
         ExecutionResult result;
+        JsonNode root;
         try {
-            result = parse(request, response.body(), latencyMs);
+            // per-invocation holder (a local, never a field): true when the optional detail had to be discarded
+            boolean[] detailDropped = new boolean[1];
+            root = acceptedTree(request, response.body(), detailDropped);
+            result = parse(request, root, latencyMs, detailDropped[0]);
         } catch (ExecutionProviderException e) {
             log("PROVIDER_RESPONSE_INVALID", request, response.status(), latencyMs);
             observe("RESPONSE_INVALID", response.status(), response.providerRequestId(), null, latencyMs, null, null);
             throw e;
         }
-        observe("SUCCESS", response.status(), response.providerRequestId(), rawStopReason(response.body()), latencyMs,
-            result.cacheReadTokens(), result.cacheWriteTokens(), rawServedModel(response.body()));
+        observe("SUCCESS", response.status(), response.providerRequestId(), rawStopReason(root), latencyMs,
+            result.cacheReadTokens(), result.cacheWriteTokens(), rawServedModel(root));
         return result;
     }
 
@@ -247,22 +294,14 @@ public final class AnthropicMessagesExecutionPort implements ExecutionPort {
         return ExecutionFailureException.Classification.OUTCOME_UNCERTAIN;
     }
 
-    /** The provider-echoed {@code model} string from an already-validated body (null when absent or not a string). */
-    private static String rawServedModel(String body) {
-        try {
-            return stringOrNull(MAPPER.readTree(body).path("model"));
-        } catch (RuntimeException e) {
-            return null;
-        }
+    /** The provider-echoed {@code model} string from the accepted tree (null when absent or not a string). */
+    private static String rawServedModel(JsonNode root) {
+        return stringOrNull(root.path("model"));
     }
 
-    /** The provider's own {@code stop_reason} string from an already-validated body (null when absent). */
-    private static String rawStopReason(String body) {
-        try {
-            return stringOrNull(MAPPER.readTree(body).path("stop_reason"));
-        } catch (RuntimeException e) {
-            return null;
-        }
+    /** The provider's own {@code stop_reason} string from the accepted tree (null when absent). */
+    private static String rawStopReason(JsonNode root) {
+        return stringOrNull(root.path("stop_reason"));
     }
 
     private String buildBody(ExecutionRequest request) {
@@ -276,13 +315,133 @@ public final class AnthropicMessagesExecutionPort implements ExecutionPort {
         return MAPPER.writeValueAsString(root);
     }
 
-    private ExecutionResult parse(ExecutionRequest request, String body, long latencyMs) {
-        JsonNode root;
+    /**
+     * The strict mapper is the only parser that accepts a response. If it fails with a parser exception, one
+     * bounded fallback may remove the single optional {@code output_tokens_details} value (see the class
+     * Javadoc) and the complete result is then re-submitted to the same strict mapper; any other outcome is the
+     * ordinary invalid-response failure. At most one fallback attempt is made.
+     */
+    private static JsonNode acceptedTree(ExecutionRequest request, String body, boolean[] detailDropped) {
         try {
-            root = MAPPER.readTree(body);
-        } catch (JacksonException e) {
-            throw invalid(request);
+            return MAPPER.readTree(body);
+        } catch (JacksonException strictFailure) {
+            int[] range = locateOptionalDetail(body);
+            if (range == null) {
+                throw invalid(request);
+            }
+            String sanitized = body.substring(0, range[0]) + "null" + body.substring(range[1]);
+            try {
+                JsonNode tree = MAPPER.readTree(sanitized);
+                detailDropped[0] = true;
+                return tree;
+            } catch (JacksonException e) {
+                throw invalid(request);
+            }
         }
+    }
+
+    /**
+     * Independent bounded scanner: the UTF-16 range {@code [start, end)} of the value of the one direct
+     * {@code output_tokens_details} member of the one root {@code usage} object, or {@code null} (decline).
+     * It never accepts anything itself. It declines unless the document is a root object that tokenizes
+     * completely, to its root close and then to end of input, with exactly one root {@code usage} (an object)
+     * and exactly one direct {@code output_tokens_details} member in it. Member names are matched only as
+     * property-name tokens at those two exact nesting positions; any parser exception declines.
+     */
+    private static int[] locateOptionalDetail(String body) {
+        try (JsonParser p = LOCATOR_FACTORY.createParser(ObjectReadContext.empty(), body)) {
+            if (p.nextToken() != JsonToken.START_OBJECT) {
+                return null;
+            }
+            int usageMembers = 0;
+            int detailMembers = 0;
+            long start = -1;
+            long end = -1;
+            JsonToken kind = null;
+            while (p.nextToken() == JsonToken.PROPERTY_NAME) {
+                boolean isUsage = "usage".equals(p.currentName());
+                JsonToken value = p.nextToken();
+                if (!isUsage) {
+                    p.skipChildren();
+                    continue;
+                }
+                usageMembers++;
+                if (value != JsonToken.START_OBJECT) {
+                    return null;
+                }
+                while (p.nextToken() == JsonToken.PROPERTY_NAME) {
+                    boolean isDetail = "output_tokens_details".equals(p.currentName());
+                    JsonToken v = p.nextToken();
+                    if (!isDetail) {
+                        p.skipChildren();
+                        continue;
+                    }
+                    detailMembers++;
+                    kind = v;
+                    start = p.currentTokenLocation().getCharOffset();
+                    if (v == JsonToken.START_OBJECT || v == JsonToken.START_ARRAY) {
+                        p.skipChildren();       // returning normally is not proof of completeness: keep scanning
+                    } else if (v == JsonToken.VALUE_STRING) {
+                        p.finishToken();
+                    }
+                    end = p.currentLocation().getCharOffset();
+                }
+                if (p.currentToken() != JsonToken.END_OBJECT) {
+                    return null;                // usage object not closed (or document ended)
+                }
+            }
+            if (p.currentToken() != JsonToken.END_OBJECT || p.nextToken() != null) {
+                return null;                    // root not closed, or anything after the root value
+            }
+            if (usageMembers != 1 || detailMembers != 1 || !exactRange(body, kind, start, end)) {
+                return null;
+            }
+            return new int[] {(int) start, (int) end};
+        } catch (JacksonException e) {
+            return null;
+        }
+    }
+
+    /**
+     * Defensive boundary check of a scanner range on the same String (never identity proof): in bounds, the
+     * first and last code units fit the token kind, a name separator precedes it and a member or object
+     * delimiter follows it.
+     */
+    private static boolean exactRange(String body, JsonToken kind, long start, long end) {
+        if (kind == null || start < 0 || start >= end || end > body.length()) {
+            return false;
+        }
+        int s = (int) start;
+        int e = (int) end;
+        char first = body.charAt(s);
+        char last = body.charAt(e - 1);
+        boolean shape = switch (kind) {
+            case START_OBJECT -> first == '{' && last == '}';
+            case START_ARRAY -> first == '[' && last == ']';
+            case VALUE_STRING -> first == '"' && last == '"' && e - s >= 2;
+            case VALUE_NUMBER_INT, VALUE_NUMBER_FLOAT -> (first == '-' || (first >= '0' && first <= '9'))
+                && last >= '0' && last <= '9';
+            case VALUE_TRUE -> body.startsWith("true", s) && e - s == 4;
+            case VALUE_FALSE -> body.startsWith("false", s) && e - s == 5;
+            case VALUE_NULL -> body.startsWith("null", s) && e - s == 4;
+            default -> false;
+        };
+        if (!shape) {
+            return false;
+        }
+        int before = s - 1;
+        while (before >= 0 && Character.isWhitespace(body.charAt(before))) {
+            before--;
+        }
+        int after = e;
+        while (after < body.length() && Character.isWhitespace(body.charAt(after))) {
+            after++;
+        }
+        return before >= 0 && body.charAt(before) == ':'
+            && after < body.length() && (body.charAt(after) == ',' || body.charAt(after) == '}');
+    }
+
+    private ExecutionResult parse(ExecutionRequest request, JsonNode root, long latencyMs, boolean detailDropped) {
         if (root == null || !root.isObject()) {
             throw invalid(request);
         }
@@ -306,7 +465,9 @@ public final class AnthropicMessagesExecutionPort implements ExecutionPort {
         Long cacheRead = optionalNonNegative(usage, "cache_read_input_tokens", request);
         Long cacheWrite = optionalNonNegative(usage, "cache_creation_input_tokens", request);
 
-        ExecutionUsage executionUsage = new ExecutionUsage(input, output, cacheRead, null);
+        ExecutionUsage executionUsage = new ExecutionUsage(input, output, cacheRead,
+            detailDropped ? droppedDetail(request) : reasoningTokens(request, usage, output),
+            ExecutionUsage.ReasoningInclusion.INCLUDED_IN_OUTPUT);
         return new ExecutionResult(request.requestId(), request.providerId(), request.modelId(), text.toString(),
             finishReason(stringOrNull(root.path("stop_reason"))), executionUsage, latencyMs, null,
             cacheRead, cacheWrite);
@@ -322,6 +483,38 @@ public final class AnthropicMessagesExecutionPort implements ExecutionPort {
             throw invalid(request);
         }
         return value;
+    }
+
+    /**
+     * The optional {@code thinking_tokens} breakdown of {@code output_tokens}. Unlike a cache member, an
+     * unusable value never rejects the billed response: it is dropped (never zero) with one warning.
+     */
+    private static Long reasoningTokens(ExecutionRequest request, JsonNode usage, long outputTokens) {
+        JsonNode details = usage.path("output_tokens_details");
+        if (details.isMissingNode() || details.isNull()) {
+            return null;
+        }
+        if (details.isObject()) {
+            JsonNode node = details.path("thinking_tokens");
+            if (node.isMissingNode() || node.isNull()) {
+                return null;
+            }
+            Long value = nonNegativeIntegral(node);
+            if (value != null && value <= outputTokens) {
+                return value;
+            }
+        }
+        return droppedDetail(request);
+    }
+
+    /** The single warning path for an optional detail that is not used; the value is unknown (null), never zero. */
+    private static Long droppedDetail(ExecutionRequest request) {
+        LOG.warn("event_type=PROVIDER_USAGE_DETAIL_INVALID component_id=PROVIDER-ADAPTER "
+                + "message=\"optional usage detail ignored\" tenant_id={} request_id={} correlation_id={} span_id={} "
+                + "parent_span_id=null fields={}",
+            request.tenantId(), request.requestId(), request.costTrackingId(), UUID.randomUUID(),
+            Map.of("member", "output_tokens_details"));
+        return null;
     }
 
     private static Long nonNegativeIntegral(JsonNode node) {

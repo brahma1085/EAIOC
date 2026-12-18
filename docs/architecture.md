@@ -13,6 +13,7 @@
 - 2026-09-15 — Section 47 added: Architecture Hardening Amendment — Operating Model, Governance, and Trust Boundaries, tracing PS §52 (H01–H20) / EAIOC-SPEC-001 §42, OBJ-023–035, SEC-011–016, NFR-014, AC-039–053 (Rev 1.2).
 - 2026-09-16 — Section 48 added: Final Foundational Document Reconciliation. Added Section 1.6 (architectural scope boundary) and Section 44.12 (canonical OBJ-001–035 registry); resolved `SOURCE-GAP-ARCH-03`; verified no stale internal section references exist in this document (Rev 1.3).
 - 2026-10-26 — Section 49 added: Trusted Identity and Tenant Scope Resolution (Rev 1.4). Human-authorized documentation correction for `SOURCE-GAP-EXECPLAN-45` (decisions G1–G9, recorded in `docs/execution-plan.md` v1.1.19 §19.2.9). Adds one logical responsibility and the contract-level responsibilities for context identity; traces existing OBJ-014, SEC-003, NFR-004 and AC-014 and introduces no new objective or requirement. Assigns no runtime owner and authorizes no implementation. Section 8 gains a cross-reference note only; the T0.1–T0.3 definitions (Section 10) are unchanged.
+- 2026-12-08 — (no revision change) Current-count correction: the Table of Contents and Sections 37 and 39 now state NFR-001–014 (14) and AC-001–053 (53), matching the requirement tables. The historical coverage and consistency tables in Sections 44 and 45 are unchanged.
 
 **Consistency Check:** PASSED (14/14 baseline checks per EAIOC-SPEC-001 §40; 10/10 Rev 1.1 checks per §46.6; 20/20 Rev 1.2 checks per §47.17; 8/8 Rev 1.3 checks per §48.3; 6/6 Rev 1.4 checks per §49.10)
 
@@ -63,9 +64,9 @@
 34. [Rollout Strategy](#34-rollout-strategy)
 35. [Regression Testing](#35-regression-testing)
 36. [Implementation Priority (P0 to P5)](#36-implementation-priority)
-37. [Non-Functional Requirements (NFR-001 to NFR-013)](#37-non-functional-requirements)
+37. [Non-Functional Requirements (NFR-001 to NFR-014)](#37-non-functional-requirements)
 38. [Configuration Requirements](#38-configuration-requirements)
-39. [Acceptance Criteria (AC-001 to AC-038)](#39-acceptance-criteria)
+39. [Acceptance Criteria (AC-001 to AC-053)](#39-acceptance-criteria)
 40. [Success Metrics](#40-success-metrics)
 41. [Anti-Patterns to Avoid](#41-anti-patterns-to-avoid)
 42. [Enterprise Optimization Maturity Model](#42-enterprise-optimization-maturity-model)
@@ -2687,7 +2688,7 @@ KV/prefix cache optimization, Continuous batching, Speculative decoding, Quantiz
 
 ## 37. Non-Functional Requirements
 
-All 13 NFRs are **mandatory**.
+All 14 NFRs are **mandatory**.
 
 | ID | Requirement |
 |---|---|
@@ -2718,7 +2719,7 @@ Maximum context tokens, Per-intent budgets, Compression thresholds, Minimum qual
 
 ## 39. Acceptance Criteria
 
-All 38 acceptance criteria are **mandatory**.
+All 53 acceptance criteria are **mandatory**.
 
 | ID | Criterion |
 |---|---|

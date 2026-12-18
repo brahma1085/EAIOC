@@ -1,5 +1,7 @@
 package com.eaioc.controlplane.providers.adapters;
 
+import java.util.Objects;
+
 /**
  * Provider-reported token usage of one attempt ({@code REM-P0.5.C-01} Deliverable (1); a subset of
  * {@code interfaces.md} §7.2 {@code LLMUsage}).
@@ -18,15 +20,34 @@ package com.eaioc.controlplane.providers.adapters;
  * {@code cacheReadTokens}). Values are non-negative: a unit-local plausibility guard, not a sourced
  * rule. This is provider-reported <em>data</em>; it is never a pre-execution bound (decision Q5) and
  * carries no cost (decision Q3).
+ *
+ * <p><b>{@code reasoningInclusion} ({@code REM-P0.6.C-06})</b> says how {@code reasoningTokens} relate to
+ * {@code outputTokens}. It is a unit-local addition beyond the §7.2 subset, never null.
+ * {@link ReasoningInclusion#INCLUDED_IN_OUTPUT} means the reporting adapter declares that reasoning tokens
+ * are part of {@code outputTokens} (never to be added to them); {@link ReasoningInclusion#UNKNOWN} means no
+ * such declaration, and is what the four-argument constructor yields.
  */
 public record ExecutionUsage(
     long inputTokens,
     long outputTokens,
     Long cachedInputTokens,
-    Long reasoningTokens
+    Long reasoningTokens,
+    ReasoningInclusion reasoningInclusion
 ) {
 
+    /** Whether reported reasoning tokens are part of {@code outputTokens}. */
+    public enum ReasoningInclusion {
+        INCLUDED_IN_OUTPUT,
+        UNKNOWN
+    }
+
+    /** Usage with no declaration about reasoning inclusion ({@link ReasoningInclusion#UNKNOWN}). */
+    public ExecutionUsage(long inputTokens, long outputTokens, Long cachedInputTokens, Long reasoningTokens) {
+        this(inputTokens, outputTokens, cachedInputTokens, reasoningTokens, ReasoningInclusion.UNKNOWN);
+    }
+
     public ExecutionUsage {
+        Objects.requireNonNull(reasoningInclusion, "reasoningInclusion");
         requireNonNegative(inputTokens, "inputTokens");
         requireNonNegative(outputTokens, "outputTokens");
         if (cachedInputTokens != null) {
