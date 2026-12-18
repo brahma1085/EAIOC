@@ -2,3 +2,6 @@
 
 # Maven build output (control_plane/, established EXE-P0.1.B)
 target/
+
+# Local IDE tuning (machine-specific)
+.vscode/settings.json
