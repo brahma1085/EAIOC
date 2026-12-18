@@ -87,3 +87,20 @@ Unchanged. `docs/execution-plan.md` remains the operational execution and author
 |---|---|
 | 1 (SHA-256 `1ee105d87aa761ec37609c4a0af0056ca899d98b9e981731584f1bb3ff0a6ed2`, never committed) | First record |
 | 2 | Separated the operator's statements from interpretation; limited the reading of "governance rules" and "success-measurement approach"; addressed §13.1 against MPD-05. No decision added, removed or changed |
+| 3 | Appended §10 (decision D-37, 2026-12-18). Revision 2 and Parts A and B above are unchanged; the original statement that D-37 to D-40 remain open described the 2026-12-08 position and is superseded for D-37 only |
+
+## 10. Subsequent decision: D-37 (appended 2026-12-18; append-only)
+
+The adopted Master Plan v0.5 (`docs/EAIOC_Master_Product_Architecture_Governance_Delivery_Plan_v0.5_PROPOSED.md`, SHA-256 as in §1) is not edited; for the decision below this record governs, as in §3.
+
+| Item | Value |
+|---|---|
+| Decision | D-37 (Master Plan v0.5 §15.1): C-05 authorization classification |
+| State | DECIDED by the operator, 2026-12-18 |
+| Operator's decision | the classification of the `REM-P0.6.C-05` historical authorization procedure is **"AUTHORIZATION PRESENT BUT A BLOCKING PREREQUISITE REMAINED"**. The operator's 2026-12-04 instruction gave authorization in substance and intent for the original C-05 work; the Architect verdict of 2026-12-04 14:11 UTC (`BLOCKED for implementation`) then stood; the available evidence does not establish that the later 14:34 UTC delivery instruction was a fresh canonical `Execute REM-P0.6.C-05` after that block. The procedure is therefore recorded as authorization present in substance with a blocking prerequisite unresolved: neither wholly unauthorized nor procedurally clean. |
+| Source | The operator's reply "lets go ahead with your recommendations" in the ChatGPT conversation, relayed to the Claude Code session through the operator's execution prompt of 2026-12-18. No message ID or signature is available and none is invented. It is not a typed Claude Code command |
+| Recorded in | `docs/execution-plan.md` v1.1.55 (§18.14.9, "D-37 decision record"), `docs/execution-plan-p0-steps.md` |
+
+This decision does not adopt or authorize any recovery amendment (the V2 amendment stays PROPOSED); does not waive any historical exception or finding; does not accept, approve or reject `REM-P0.6.C-05` (HUMAN APPROVAL PENDING; no `Approve` or `Reject` exists); approves no capability gate, source gap, ADR or other unit; and authorizes no implementation, extension of the CLI or package, test, provider call, credential use or spend. D-38, D-39 and D-40 remain OPEN. The source is stated in the table above.
+
+D-38 (recovery procedure), D-39 (technical findings and exceptions) and D-40 (acceptance or rejection) are OPEN. MPD-01, MPD-02, MPD-10 and MPD-13 remain the only other decisions this record approves.
