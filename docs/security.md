@@ -96,7 +96,7 @@ Introduced as this document's own ID series, exactly 5, one per `architecture.md
 
 `GSP-003` and `GSP-005` carry the deepest elaboration (§9, §11, plus dedicated deep-dive sections §12–13), since they are where `SOURCE-GAP-ARCH-02` and the `optimization-catalog.md` deferral point most directly.
 
-### 7. GSP-001 — SGE (Spend Governance Engine)
+## 7. GSP-001 — SGE (Spend Governance Engine)
 
 | Field | Content |
 |---|---|
@@ -122,7 +122,7 @@ Introduced as this document's own ID series, exactly 5, one per `architecture.md
 | **Validated By** | `EC-156` (Request-Level Budget Exhausted Mid-Execution), `EC-157` (Runaway-Cost Acceleration Detected Before the Configured Limit Is Exhausted), `EC-158` (Budget Race Between Two Concurrent Executions), `EC-159` (`evaluate_budget()` Cannot Determine Remaining Budget), `EC-160` (`WITHIN_BUDGET` Status Mistakenly Consulted as an Authorization Signal — the direct SEC-011 violation case), `EC-161` (Budget Threshold Crossed Mid-Flight While a Non-Idempotent Side Effect Is Already Dispatched). No dedicated `SCN-SEC-NNN` scenario isolates SGE specifically — `SCN-SEC-004`'s authorization focus is adjacent but not SGE-specific; **`NO DEDICATED SCENARIO`** for SGE in the security domain (the six `EC-15N` cases above are `scenario-matrix.md`'s own hardening-pass validation for SGE, filed outside the `SCN-SEC-*` prefix). |
 | **Traceability** | PS §52.5 (H05); `architecture.md` §29 (SEC-011), §47.2.1; `interfaces.md` §43.1 (INTF-063); `conventions.md` governance package (`governance/spend/`, §7.9); OBJ-027; AC-043. |
 
-### 8. GSP-002 — DGE (Data Governance Engine)
+## 8. GSP-002 — DGE (Data Governance Engine)
 
 | Field | Content |
 |---|---|
@@ -130,7 +130,7 @@ Introduced as this document's own ID series, exactly 5, one per `architecture.md
 | **Restated Purpose** | Classify content sensitivity before optimization admission and propagate retention/deletion decisions across every persistent surface (`SOURCE-DEFINED`, §47.2.2). |
 | **Restated Failure Behavior** | A `classify()` failure defaults `classification` to `SENSITIVE` — never `NON_SENSITIVE` (`SOURCE-DEFINED`, `interfaces.md` §43.2). This is a security/integrity failure, not an optimization-stage failure, and does not fall back to unoptimized processing of unclassified content — the content is excluded from caching/compression/retrieval admission until validly classified. |
 | **Security Responsibility** | Ensure sensitive content (PII/PHI/PCI/secrets where applicable) is identified *before* any transformation, caching, or persistence decision is made about it, and that deletion requests are honored across every surface that ever held the data. |
-| **Concrete Control-Plane Mechanism** | `PROPOSED METHODOLOGY`: (1) `classify()` runs as a gate at T0/T1 admission, before T1.6/T1.7 caching, T1.9/T1.10 pruning/compression decisions, or any embedding step; (2) classification composes `PIIClassifier.classify` (INTF-040, §21.4, reused not duplicated per `interfaces.md` §43.2's `SensitivityClassificationResult.pii_result` field) with any additional non-PII sensitivity signal (e.g., confidential-business-data markers) the deployment's own policy defines — this document does not invent a universal taxonomy beyond `SENSITIVE`/`NON_SENSITIVE`/`UNKNOWN`, consistent with `SOURCE-GAP-ARCH-01`'s deliberate non-assertion of any specific regulatory regime; (3) `get_retention_policy()`/`request_deletion()`/`get_deletion_propagation_status()` are called against the seven `DataSurface` enum values (`CACHE_EXACT`, `CACHE_SEMANTIC`, `MEMORY`, `LEDGER`, `LOG`, `TRACE`, `CHECKPOINT` — verified against `interfaces.md` §43.2's actual current enum, seven values not six as this prompt's own prose estimated; use the verified seven). |
+| **Concrete Control-Plane Mechanism** | `PROPOSED METHODOLOGY`: (1) `classify()` runs as a gate at T0/T1 admission, before T1.6/T1.7 caching, T1.9/T1.10 pruning/compression decisions, or any embedding step; (2) classification composes `PIIClassifier.classify` (INTF-040, §21.4, reused not duplicated per `interfaces.md` §43.2's `SensitivityClassificationResult.pii_result` field) with any additional non-PII sensitivity signal (e.g., confidential-business-data markers) the deployment's own policy defines — this document does not invent a universal taxonomy beyond `SENSITIVE`/`NON_SENSITIVE`/`UNKNOWN`, consistent with `SOURCE-GAP-ARCH-01`'s deliberate non-assertion of any specific regulatory regime; (3) `get_retention_policy()`/`request_deletion()`/`get_deletion_propagation_status()` are called against the seven `DataSurface` enum values (`CACHE_EXACT`, `CACHE_SEMANTIC`, `MEMORY`, `LEDGER`, `LOG`, `TRACE`, `CHECKPOINT` — verified against `interfaces.md` §43.2's actual current enum: seven values). |
 | **Preconditions** | Content entering any T0/T1 admission point; a `ClassificationContext` sufficient to disambiguate content type. |
 | **Inputs** | Raw content entering T0/T1; deletion/erasure requests; retention policy (`SOURCE-DEFINED`, §47.2.2). |
 | **Relevant Security State** | Current classification status; residency constraint (if any); retention window; deletion-request status. |
@@ -148,7 +148,7 @@ Introduced as this document's own ID series, exactly 5, one per `architecture.md
 | **Validated By** | `SCN-SEC-005` (Data Classification Fails; Content Defaults to SENSITIVE — `EC-166`), `SCN-SEC-006` (Deletion/Erasure Request Propagates Across All Data Surfaces — `EC-167`). Also `EC-168` (Data-Residency Constraint Conflicts With a Routing Decision), `EC-169` (Retention Period Unconfigured Defaults to Unbounded), `EC-170` (Sensitivity Classification Changes Mid-Execution), `EC-171` (Deletion Request After Checkpoint Persistence), `EC-212` (Residency Change Combined With Already-Cached Sensitive Data) — these four are `THIN COVERAGE` in the `SCN-SEC-*` domain specifically (no dedicated `SCN-SEC-NNN` isolates each individually), validated instead by their own `EC-NNN` entries directly per `scenario-matrix.md`'s hardening-pass reconciliation. |
 | **Traceability** | PS §52.7 (H07); `architecture.md` §29 (SEC-012, SEC-013), §47.2.2; `interfaces.md` §43.2 (INTF-064); `conventions.md` `governance/data/` (§7.9, §13.7); OBJ-029; AC-045. |
 
-### 9. GSP-003 — TMG (Tool/MCP Trust Gate)
+## 9. GSP-003 — TMG (Tool/MCP Trust Gate)
 
 | Field | Content |
 |---|---|
@@ -174,7 +174,7 @@ Introduced as this document's own ID series, exactly 5, one per `architecture.md
 | **Validated By** | `SCN-SEC-009` (MCP Result Screened for Content Integrity Independent of Tool Trust — compound with CIS, `EC-187`). Component-specific: `EC-172` (Identity Authentication Fails), `EC-173` (Schema Changes Without a Version Bump), `EC-174` (Tool Authorized via Favorable ROI but TMG's Independent Check Fails — the direct SEC-014 case), `EC-175` (Discovered Tool's Availability Assumed to Persist Past Its Revalidation Interval), `EC-176` (Cached Tool Result/Schema Not Invalidated on Version Change). Also `EC-097` (Security-Sensitive Tool Call Argument Minimized Without a Governing Redaction Rule) and `SCN-SEC-004` (Privilege Escalation via Crafted Tool Argument) are adjacent authorization-layer validations, not TMG-specific. **`THIN COVERAGE`** in the `SCN-SEC-*` domain specifically for TMG's identity/schema mechanics alone (only the compound CIS×TMG scenario is dedicated); the five `EC-17N` cases carry the primary validation weight. |
 | **Traceability** | PS §52.11 (H11); `architecture.md` §29 (SEC-014), §47.2.3; `interfaces.md` §43.3 (INTF-065); `conventions.md` `governance/tool_trust/` (§7.9, §13.8); AC-048. |
 
-### 10. GSP-004 — HAG (Human Approval Gate)
+## 10. GSP-004 — HAG (Human Approval Gate)
 
 | Field | Content |
 |---|---|
@@ -200,7 +200,7 @@ Introduced as this document's own ID series, exactly 5, one per `architecture.md
 | **Validated By** | `EC-177` (Action Executes Before Its Required Approval Resolves), `EC-178` (Approval Mechanism Itself Unavailable), `EC-179` (Approval Request Times Out), `EC-180` (Approval Resolves After the Gated Execution Was Superseded/Cancelled), `EC-181` (Context/Policy Version Changes Between Grant and Execution), `EC-182` (Approval Revoked After Being Granted but Before Execution). **`NO DEDICATED SCENARIO`** in the `SCN-SEC-*` domain — HAG has no dedicated `SCN-SEC-NNN` entry; the six `EC-17N`/`EC-18N` cases above are `scenario-matrix.md`'s hardening-pass validation for HAG, filed outside the `SCN-SEC-*` prefix. |
 | **Traceability** | PS §52.13 (H13); `architecture.md` §29 (SEC-015), §47.2.4; `interfaces.md` §43.4 (INTF-066); `conventions.md` `governance/human_approval/` (§7.9); OBJ-033; AC-050. |
 
-### 11. GSP-005 — CIS (Content Integrity Screen)
+## 11. GSP-005 — CIS (Content Integrity Screen)
 
 | Field | Content |
 |---|---|
