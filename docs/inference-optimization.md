@@ -258,7 +258,7 @@ Eleven entries, `INFOPT-001` through `INFOPT-011`, in `architecture.md` §26's e
 | **Provider Adapter Negotiation** | Deployment/region preference hint, never a hard requirement bypassing residency policy |
 | **Existing Component Interaction** | Directly extends CAR's own stated purpose (`architecture.md` §46.2.10: "Selects the next available model from the configured cascade... Validates that the failover model meets context window, tool support, and compliance constraints... Updates the running `execution_version` when a model change is made mid-execution") — this entry's replica-selection negotiation is CAR's failover mechanism applied at the deployment/region granularity, not a new mechanism |
 | **Measurement Separation Requirement** | `inference_serving.*` namespace discipline (`AC-036`) |
-| **Fallback Behavior** | On replica/deployment unavailability, CAR activates its circuit breaker and selects the next available model/deployment from the configured cascade, per its existing spec — fail-open, request proceeds |
+| **Fallback Behavior** | On replica/deployment unavailability, CAR activates its circuit breaker and selects the next available model/deployment from the configured cascade, per its existing spec — fail-open, request proceeds. If no eligible failover target exists, CAR returns `NO_ELIGIBLE_MODEL` (`interfaces.md` §42.10): that is **not** a fail-open outcome — the execution moves to `SUSPENDED_PROVIDER_UNAVAILABLE` and the caller receives a PARTIAL result with `interruption.cause = PROVIDER_UNAVAILABLE` (§25.3; PS §51.5, `EC-110`). Only the P5 *negotiation* fails open. |
 | **Cross-Provider Variance** | Not exposed to API consumers by Anthropic or OpenAI; Conditional (region-level only) for Azure OpenAI (`provider-matrix.md` §8 row 9) |
 | **Security/Authorization/Policy Constraints** | Data-residency/compliance constraints (`architecture.md` §25) are evaluated **before** any latency/cost-driven region negotiation — a region switch is never made purely for cost when it would violate a compliance/residency requirement |
 | **Data Governance Constraints** | Region/deployment selection must respect data-residency policy; this is a DGE-adjacent constraint (`architecture.md` §47.2, cited not redefined) |
@@ -298,7 +298,7 @@ Eleven entries, `INFOPT-001` through `INFOPT-011`, in `architecture.md` §26's e
 | **Provider Adapter Negotiation** | N/A for direct queue-priority hints today; retry/backoff parameters (standard adapter-level resilience, not a P5-specific negotiation) are the only currently-available lever, and are not redefined here |
 | **Existing Component Interaction** | CAR's circuit breaker (§46.2.10) and SPC's overload-detection/backpressure mechanism (`architecture.md` §47.4.1, cited not redefined — SPC governs the Control Plane's *own* overload, not the provider's, but the two are related: sustained provider-side rate-limiting is one input a request-level retry/backoff policy must respect so it does not itself become a self-inflicted overload) |
 | **Measurement Separation Requirement** | `inference_serving.*` namespace discipline (`AC-036`); rate-limit/429 frequency is a P5-layer observability signal (§26), never conflated with Layer 1/2 optimization-effectiveness metrics |
-| **Fallback Behavior** | On sustained rate-limiting, CAR activates its circuit breaker and fails over to the next available model in the configured cascade (fail-open); the request is never blocked solely because one provider is queue-constrained, provided a compliant failover target exists |
+| **Fallback Behavior** | On sustained rate-limiting, CAR activates its circuit breaker and fails over to the next available model in the configured cascade (fail-open); the request is never blocked solely because one provider is queue-constrained, provided a compliant failover target exists. If no eligible failover target exists, CAR returns `NO_ELIGIBLE_MODEL` (`interfaces.md` §42.10): that is **not** a fail-open outcome — the execution moves to `SUSPENDED_PROVIDER_UNAVAILABLE` and the caller receives a PARTIAL result with `interruption.cause = PROVIDER_UNAVAILABLE` (§25.3; PS §51.5, `EC-110`). Only the P5 *negotiation* fails open. |
 | **Cross-Provider Variance** | Not exposed directly by Anthropic or OpenAI; same symptom-only visibility for Azure OpenAI (`provider-matrix.md` §8 row 11) |
 | **Security/Authorization/Policy Constraints** | A failover triggered by queue pressure must still validate the failover model's context window, tool support, and compliance constraints before use (CAR's existing requirement, §46.2.10) — queue pressure never bypasses that validation |
 | **Data Governance Constraints** | None specific to this entry beyond CAR's existing failover-validation requirement |
@@ -402,7 +402,7 @@ Selected provider/model; `INFOPT-NNN` capability considered; capability detected
 | Negotiation failure | Provider adapter returns an error/timeout for the hint | Fail-open — proceed on the unoptimized path | Retry per adapter-level resilience policy (not P5-specific) |
 | Provider degradation/timeout | CAR/adapter-level signal | Fail-open; if sustained, CAR failover (§46.2.10) | Circuit breaker + cascade selection |
 | Request queue overload (provider-side) | Rate-limit/429 (`EC-064`) | Retry/backoff per adapter policy; CAR failover if sustained | Failover to next compliant model/provider |
-| Capability mismatch after failover | CAR validates failover model against context/tool/compliance constraints | Reject failover candidate, try next in cascade | Continue cascade or safe abort if none qualify |
+| Capability mismatch after failover | CAR validates failover model against context/tool/compliance constraints | Reject failover candidate, try next in cascade | Continue cascade; if none qualifies, CAR returns `NO_ELIGIBLE_MODEL` — execution suspended (`SUSPENDED_PROVIDER_UNAVAILABLE`) and a PARTIAL `PROVIDER_UNAVAILABLE` result (`interfaces.md` §42.10, §25.3), not a silent abort |
 | Stale capability metadata | Detection timestamp older than policy-defined freshness window | Re-detect before negotiating | N/A |
 | Authorization/policy/tenant change mid-execution | RE reconciliation (§46) detects state divergence | Revalidate before continuing negotiation | Renegotiate or fall back |
 | Measurement failure | Attribution record cannot be completed | Mark `unverified`, exclude from savings reporting (`CLAUDE.md` rule 5) | N/A — never fabricate the missing measurement |
@@ -537,7 +537,9 @@ INPUT: failure_type (capability-unavailable | negotiation-failure | provider-deg
      Layer 3 unavailability never blocks a request.
   3. If failure_type indicates sustained provider degradation/queue pressure -> defer to
      CAR's existing circuit breaker and cascade failover (ARCH §46.2.10) — this algorithm
-     does not reimplement CAR, only triggers it.
+     does not reimplement CAR, only triggers it. If CAR returns NO_ELIGIBLE_MODEL (INTF §42.10),
+     that outcome is not this algorithm's to absorb: the execution is suspended and a PARTIAL
+     result is returned (PS §51.5); only the P5 negotiation itself fails open.
   4. If failure_type is measurement-failure -> mark the record "unverified" and exclude from
      savings reporting (Algorithm E, step 3) — this is not a request-blocking failure.
   5. Never escalate a P5-layer failure into a full request rejection; that would conflate
