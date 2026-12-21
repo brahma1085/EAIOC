@@ -16,6 +16,7 @@
 - 1.3.0 (2026-10-26) — Tenant-scope pass for `SOURCE-GAP-EXECPLAN-45`, human-authorized (decisions G1–G9, `docs/execution-plan.md` v1.1.19 §19.2.9; ARCH §49, INTF §27.3–27.4): `EC-001` and `EC-028` amended (additive paragraphs; their original text is unchanged); new Section 45 adds `EC-214`–`EC-222` (4 CRITICAL, 5 HIGH). Inventory, totals and the risk-coverage and traceability tables updated (213 to 222 edge cases). `scenario-matrix.md` and `requirements-traceability.md` have **not** been reconciled to the new entries (outside this pass's authorized files; `SOURCE-GAP-EXECPLAN-52`). Metric names and event types in the new entries are proposed and not registered.
 - 1.3.1 (2026-12-10) — Count correction only. The severity footer was corrected from `CRITICAL: 52 | HIGH: 130` to `CRITICAL: 55 | HIGH: 127` (MEDIUM 35 and LOW 5 unchanged), and the Risk Coverage Matrix row for `EC-005`–`EC-010` from `4 HIGH, 2 MEDIUM` to `5 HIGH, 1 MEDIUM`, both to match the individual entries. No individual severity classification or edge-case definition changed. The inventory total remains 222.
 - (no version change; document Version remains 1.3.1) 2026-12-18 — Citation correction only, in the `EC-028` 2026-10-26 amendment: the `CacheEntry` schema, cited as `interfaces.md` §6.2, is defined in `interfaces.md` §6.3 (§6.2 defines `CacheLookupRequest`, `CacheLookupResult` and `CacheMissReason`). Finding R-b of `docs/execution-plan.md` §19.2 (association `SOURCE-GAP-EXECPLAN-52`). No behavior, requirement, key form, severity or scenario changed; the `EC-028` Expected Behavior is untouched.
+- (no version change; document Version remains 1.3.1) 2026-12-21 — Citation correction only, in the `EC-070` Domain field: "Mandatory Module Reporting" is `interfaces.md` §4.4 (the same entry's Why It Matters line already cites `interfaces.md` §4.4); `architecture.md` has no §4.4 and does not use that title. No behavior, severity, test requirement or count changed.
 
 ---
 
@@ -2708,7 +2709,7 @@ Every edge case follows this structure:
 
 | Field | Value |
 |---|---|
-| Domain | S / ARCH §4.4 (Mandatory Module Reporting) |
+| Domain | S / INTF §4.4 (Mandatory Module Reporting) |
 | Objective | NFR-006, AC-015 |
 | Severity | HIGH |
 | Likelihood | LOW |

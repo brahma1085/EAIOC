@@ -5,6 +5,8 @@
 **Revision:** 1.0.1 (tenant-scope alignment, 2026-10-26; initial generation 1.0.0)
 
 **Amendment (2026-10-26, 1.0.1):** the `TECH-004` Data Governance row and the batching Security row were aligned with the human-authorized tenant-scope correction for `SOURCE-GAP-EXECPLAN-45` (`architecture.md` §49, `interfaces.md` §27.3). The change adds enforcement wording only (per-item pair verification before comparison); no technique, ROI, applicability or ordering content changed, and the wording describes a `PROPOSED` mechanism that is not implemented.
+
+> **Citation correction (2026-12-21; no revision change):** two references in this document (the `TECH-016` and `DA-014` entries) read `conventions.md` §47.7, which does not exist (`conventions.md` has no §47). The AL-001/AL-002 loop-classifier output is defined in `architecture.md` §47.7 (Reflection and Loop Awareness, H10); both references now read that. No technique, criterion or count changed.
 **Status:** PRE-IMPLEMENTATION — companion to `architecture.md` (EAIOC-ARCH-001 Rev 1.3), `interfaces.md` (EAIOC-INTF-001 v1.2.0), `conventions.md` (EAIOC-CONV-001 Rev 1.1.0), `edge-cases.md` (EAIOC-EDGE-001 v1.2.0), and `scenario-matrix.md`. This document does not modify any of those five files, the Problem Statement, or the Engineering Specification.
 
 **Authoritative Sources (in order of authority):**
@@ -577,7 +579,7 @@ Assigned in the exact order the 20 techniques appear in `architecture.md` §23. 
 | **Implementation Priority** | P2 — Cost Intelligence; requires a completion-verification mechanism (ARCH §36) |
 | **Maturity Level** | 0 — RESEARCH |
 | **Anti-Pattern Check** | Guards against "re-running completed agent steps" (CONV §24.1) from the opposite direction — stopping too early is the mirror-image failure this entry exists to prevent (EC-044) |
-| **State Dependencies** | Operating mode: `SYNC`. Consults WVM's `completed_actions`/`unresolved_questions` (ARCH §46.2.3) and the AL-001/AL-002 loop-classifier output (`conventions.md` §47.7) — one expected-value model shared with the CONTINUE decision, not two independent ones. |
+| **State Dependencies** | Operating mode: `SYNC`. Consults WVM's `completed_actions`/`unresolved_questions` (ARCH §46.2.3) and the AL-001/AL-002 loop-classifier output (`architecture.md` §47.7) — one expected-value model shared with the CONTINUE decision, not two independent ones. |
 | **Invalidation / Revalidation** | N/A — not applicable to this entry (a fresh per-step decision, not a cached result) |
 | **Security / Authorization / Policy Constraints** | An early-exit decision must not skip a required human-approval gate (HAG) for a consequential action still pending — stopping the loop does not bypass SEC-015 |
 | **Data Governance Constraints** | N/A — not applicable to this entry |
@@ -1107,7 +1109,7 @@ All 25 DA modules are mandatory first-class requirements (PS §4C; ARCH §22; `c
 | Field | Value |
 |---|---|
 | **Category** | Developer-Agent Agent/Workflow Optimization (specializes TECH-016 for code) |
-| **Governing Component(s)** | DA-014 (ARCH §22), consulting the AL-001/AL-002 loop-awareness classifier (`conventions.md` §47.7). FTR-bounded. Decision-Ownership: `ENFORCEMENT`. |
+| **Governing Component(s)** | DA-014 (ARCH §22), consulting the AL-001/AL-002 loop-awareness classifier (`architecture.md` §47.7). FTR-bounded. Decision-Ownership: `ENFORCEMENT`. |
 | **Applicability** | Any coding-agent reasoning-tool-reasoning loop |
 | **Explicitly Not Applicable When** | The loop is making genuine incremental progress, legitimate reflection/self-correction, or a justified retry — the classifier must distinguish these from oscillation/failure before this module stops anything (H10, EC-075) |
 | **Prerequisites** | AL-001's per-iteration signals (state change, objective progress, errors introduced/resolved) |
