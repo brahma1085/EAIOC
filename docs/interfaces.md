@@ -3013,7 +3013,54 @@ CostLedgerEntry {
 - **Unmeasurable non-nullable members (DB-1, the approved `REM-P0.1.B-01` design).** Such a member may hold a placeholder (`0` / `0.0` / `false` / `"unknown"`) **only** in an entry marked `verified = false`. The placeholder is never presented, reported, or counted as a measured value (root rule 5; CONV §14.4).
 - **Consumption by the evaluation layer (execution-plan v1.0.11 / DB-3; operator decision D-A).** `BaselineEvaluationRecord` (§18) consumes the retained `baseline_cost`, the PERFORMANCE-group `performance.e2e_latency_ms`, and `currency` and `entry_id`, under mappings declared by the operator (§18 notes). Only `verified = true` entries are consumable. This declares no retained field equivalent to, or an alias of, any §27.1 field (the rule above is unchanged), adds no field to `CostLedgerEntry`, and does not add `verified` to the schema block above: `verified` remains described in prose (this section; CONV §14.1 item 4) and is carried by the ledger entry record itself, although the INTF-047 schema block above does not declare it. That absence is recorded as `SOURCE-GAP-EXECPLAN-14` (open; adding it is not authorized here).
 
-> **Extended ledger economics have no interface carrier (Stage 4, 2026-12-21; new gap `INTF-LEDGER-EXT`).** `CostLedgerEntry` (INTF-047) carries the 58 fields of `architecture.md` §27.1. `architecture.md` §27.2 defines 38 further ledger fields (optimization, outcome, context, agent and cache economics, for example `outcome.cost_per_successful_outcome`, `context.utility_per_token`, `agent.tool_call_roi`, `cache.miss_causes`), and `AC-020`, `OBJ-026` and the observability dashboards cite them. No schema in this document carries them: a search of `interfaces.md` finds none of those names. Whether they belong in `CostLedgerEntry` (a MAJOR change under §24.1), in a separate economics record, or are derived at report time is not stated by any source and is not decided here; no field is added. The metrics that depend on them are listed in `observability.md` §7.1. Registered, not resolved.
+> **Extended ledger economics have no interface carrier (Stage 4, 2026-12-21; new gap `INTF-LEDGER-EXT`).** `CostLedgerEntry` (INTF-047) carries the 58 fields of `architecture.md` §27.1. `architecture.md` §27.2 names 38 further ledger fields (37 beyond §27.1; one repeats a §27.1 field; the per-field disposition is in §28.1.1) (optimization, outcome, context, agent and cache economics, for example `outcome.cost_per_successful_outcome`, `context.utility_per_token`, `agent.tool_call_roi`, `cache.miss_causes`), and `AC-020`, `OBJ-026` and the observability dashboards cite them. No schema in this document carries them: a search of `interfaces.md` finds none of those names. Whether they belong in `CostLedgerEntry` (a MAJOR change under §24.1), in a separate economics record, or are derived at report time is not stated by any source and is not decided here; no field is added. The metrics that depend on them are listed in `observability.md` §7.1. Registered, not resolved.
+
+#### 28.1.1 Disposition of the `architecture.md` §27.2 extended ledger fields (Stage 4, 2026-12-21; refines `INTF-LEDGER-EXT`)
+
+`architecture.md` §27.2 names 38 fields and gives no type, unit, optionality, provenance or formula for any of them; this table therefore cannot state those, and invents none. One of the 38 (`cache.cacheable_tokens`) repeats a §27.1 field, so 37 are extended. Codes: **HOME** means an existing schema carries a field of the same or evident meaning under another name or in another structure (no alias is declared, §28.1 D-2, and equivalence is stated only where the schema says so); **DERIVABLE** means the inputs are carried but no source states the formula; **NO HOME** means neither a field nor a derivation exists.
+
+| §27.2 field | Code | Existing home or reason |
+|---|---|---|
+| `optim.compute_cost` | HOME elsewhere | `NetOptimizationValue.optimization_compute_cost` (§43.14) |
+| `optim.latency_ms` | HOME elsewhere | `NetOptimizationValue.added_latency_ms` |
+| `optim.token_usage` | NO HOME | none |
+| `optim.calls` | NO HOME | none |
+| `optim.gross_inference_savings` | HOME elsewhere | `NetOptimizationValue.inference_cost_saved` (that "gross" equals it is not stated) |
+| `optim.net_inference_savings` | DERIVABLE | `NetOptimizationValue` fields with the `architecture.md` §27.3 Net Savings formula |
+| `optim.net_savings_pct` | HOME elsewhere | `cost.savings_pct` (INTF-047), `EvaluationRun.net_savings_pct`, `SubAgentResultHandoff.net_savings_pct` (scope-specific; equivalence not declared) |
+| `optim.breakeven_reuse_count` | NO HOME | none |
+| `optim.breakeven_cache_hit_count` | NO HOME | none |
+| `outcome.cost_per_successful_outcome` | NO HOME | none; needs a definition of "successful outcome" (QG-002 has no field) |
+| `outcome.tokens_per_successful_outcome` | NO HOME | none; same prerequisite |
+| `outcome.cost_per_coding_task` | NO HOME | none; same prerequisite and a task boundary |
+| `outcome.cost_per_agent_workflow` | NO HOME | none; `workflow.*` counts steps, not cost per workflow |
+| `outcome.cost_per_verified_answer` | NO HOME | none; needs a "verified" definition distinct from ledger `verified` |
+| `context.utility_per_token` | HOME elsewhere | `ContextItem.utility_score` (composite relevance x density x authority / cost; per-token equivalence not stated) |
+| `context.freshness_score` | HOME elsewhere | `ContextItem.freshness_score`, `CacheEntry.freshness_score` (same name) |
+| `context.roi` | NO HOME | none (the OI-004 context ROI has no schema) |
+| `context.cacheability_score` | NO HOME | none |
+| `context.reuse_probability` | HOME elsewhere | `CacheEntry.reuse_probability` (cache level) |
+| `context.compression_benefit` | DERIVABLE | `tokens.context` against `tokens.context_compressed`; formula not stated |
+| `context.recovery_cost` | NO HOME | none |
+| `agent.cost_per_iteration` | HOME elsewhere | `AgentIterationReport.cost_this_iteration` |
+| `agent.info_gain_per_iteration` | HOME elsewhere | `AgentIterationReport.information_gained` |
+| `agent.state_change_per_iteration` | HOME elsewhere | `AgentIterationReport.state_change` |
+| `agent.progress_per_token` | DERIVABLE | `AgentProgress.objective_completion_pct` and `AgentIterationReport.tokens_consumed`; formula not stated |
+| `agent.tool_call_roi` | HOME elsewhere | `ToolInvocationEstimate.roi` (a pre-call estimate; no realized-ROI field) |
+| `agent.subagent_roi` | HOME elsewhere | the sub-agent cost block with `roi` in §12.2 (`SubAgentResultHandoff`) |
+| `agent.avoided_model_calls` | NO HOME | none |
+| `agent.avoided_tool_calls` | HOME elsewhere | `tools.calls_avoided` (INTF-047) |
+| `cache.cacheable_tokens` | DUPLICATE | duplicate of the §27.1 field of the same name (INTF-047 carries it) |
+| `cache.cached_tokens` | DERIVABLE | `tokens.cached_input`, `cache.reused_tokens` (relation not stated) |
+| `cache.hit_rate` | HOME elsewhere | `control_plane.cache.hit_rate` (§19.2); derivable from `cache.exact_hits`, `cache.semantic_hits`, `cache.misses` |
+| `cache.miss_causes` | HOME elsewhere | `CacheLookupResult.miss_reason` (`CacheMissReason`) per lookup; an aggregate breakdown is derived |
+| `cache.write_cost` | HOME elsewhere | `CacheEntry.write_cost` |
+| `cache.read_cost` | HOME elsewhere | `CacheEntry.read_cost` |
+| `cache.break_rate` | NO HOME | none |
+| `cache.reuse_count` | HOME elsewhere | `CacheEntry.access_count` (equivalence not stated) |
+| `cache.roi` | NO HOME | none |
+
+**Totals (38):** HOME 18, DERIVABLE 4, NO HOME 15, DUPLICATE 1. **Reading:** most extended fields are per-decision or aggregate quantities that already live in decision-level structures (`NetOptimizationValue`, `CacheEntry`, `AgentIterationReport`, `ContextItem`), not per-request ledger columns. Adding all 37 to `CostLedgerEntry` would be a MAJOR change (§24.1) and is **not** done. **Recommendation (one, not adopted):** keep `CostLedgerEntry` at the 58 §27.1 fields; treat §27.2 as a reporting catalogue computed by the cost reporter (§28.2) from carried inputs and decision-level records; and give the 15 NO HOME fields a definition (meaning, unit, producer) before any carrier is chosen, starting with the five `outcome.*` fields, which all depend on one undefined notion, "successful outcome". Producer/consumer note: `REM-P0.1.B-04` still evidences only 10 of the 58 §27.1 fields from real inputs, so none of these derived quantities can be produced as verified today.
 
 ### 28.2 Cost Reporting Interface
 
