@@ -3491,6 +3491,7 @@ SUSPENDED substates:
   SUSPENDED_PERMISSION_BLOCKED  (permission scope reduced; awaiting resolution)
   SUSPENDED_AWAITING_APPROVAL   (HAG approval pending; derived from section 47.2.4, added Stage 4 continuation 7)
   SUSPENDED_TIMED_OUT           (execution deadline exceeded, checkpoint preserved; derived from PS 51.5, added Stage 4 continuation 8)
+  SUSPENDED_SECURITY_EVENT      (security event halted the execution, resume only after resolution and full reconciliation; SCN-CMP-091, derived)
 ```
 
 Valid transitions:
