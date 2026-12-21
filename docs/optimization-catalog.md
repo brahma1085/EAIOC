@@ -127,7 +127,7 @@ Assigned in the exact order the 20 techniques appear in `architecture.md` §23. 
 | **Applicability** | All request types; first stage in every pipeline invocation (ARCH §23) |
 | **Explicitly Not Applicable When** | Content is already normalized (e.g., a programmatic/API-originated request with no free-text noise); running the sanitizer against binary/non-text payloads it cannot parse — those bypass to their own content-type handler, not this stage |
 | **Prerequisites** | Raw input available; content-type awareness for code vs. prose detection (ARCH §23) |
-| **Expected Benefit** | 2–15% token reduction from whitespace/formatting/UI-noise removal; normalizes input for downstream stages (ARCH §23) — Evidence classification: Research/architecture-estimate, not yet locally benchmarked |
+| **Expected Benefit** | 2–15% token reduction from whitespace/formatting/UI-noise removal; normalizes input for downstream stages (ARCH §23) — Evidence classification (Stage 4 correction): architecture-stated estimate; the corpus cites no research for this range and the Problem Statement and Engineering Specification do not state it. Unvalidated; a validation target only, never a guarantee (AC-018) |
 | **Optimization Overhead** | Deterministic, near-zero latency; negligible compute cost (ARCH §23); Appendix A budget: < 10 ms, 0 overhead tokens |
 | **Quality Risks** | Risk of removing syntax meaningful to the task (Python indentation, diff whitespace) — this is EC-014's documented failure mode; mitigated by content-aware logic (ARCH §23) |
 | **Fallback** | If sanitization (normalization) fails: use original input verbatim (PS §11; CONV §16.1). A token-counter failure is not this fallback: at the T1.1 contract boundary it produces no result (`interfaces.md` §44.4, HD-CG-P0.3-18); the pipeline then applies the EC-114 stage-level fallback and continues with the pre-stage representation without rejecting the request (HD-CG-P0.3-19) |
@@ -187,7 +187,7 @@ Assigned in the exact order the 20 techniques appear in `architecture.md` §23. 
 | **Applicability** | Any request with retrieved context, conversation history, tool output, or documents exceeding the relevance threshold (ARCH §23) |
 | **Explicitly Not Applicable When** | The candidate item is Tier 0 (SEC-protected/mandatory, PS §51.4) or Tier 1 (protected, evictable only if the task is terminal) — CIG returns `TIER_VIOLATION` and blocks the eviction (ARCH §46.2.6); also not applicable when context is already below budget and adding pruning overhead would fail the NOV test |
 | **Prerequisites** | T1.3 Entity Extraction; T1.2 Intent Classifier; query/task defined; pruning techniques calibrated per content type (ARCH §23) |
-| **Expected Benefit** | 20–60% context reduction depending on content quality; primary signal is relevance, not compression (ARCH §23) |
+| **Expected Benefit** | 20–60% context reduction depending on content quality; primary signal is relevance, not compression (ARCH §23) — Evidence classification (Stage 4): architecture-stated estimate with no cited source (absent from the Problem Statement and Engineering Specification); unvalidated, a validation target only, never a guarantee (AC-018) |
 | **Optimization Overhead** | Embedding computation (if used) — lightweight for lexical/metadata approaches, moderate for embedding-based approaches (ARCH §23) |
 | **Quality Risks** | False pruning of relevant context (the delayed-relevance problem, QO-003; EC-013); mitigated by CL-004 reversibility and QO-003 delayed-relevance protection (ARCH §23; CONV §8.1, §15.4) |
 | **Fallback** | If pruning fails: retain bounded original context (ARCH §23; CONV §16.1) |
@@ -217,7 +217,7 @@ Assigned in the exact order the 20 techniques appear in `architecture.md` §23. 
 | **Applicability** | Multi-turn conversations; RAG with overlapping chunk sources; tool outputs with repeated fields; agent pipelines with repeated context propagation (ARCH §23) |
 | **Explicitly Not Applicable When** | Two similar items are near-duplicates with a semantically different constraint (EC-016) — these must not be collapsed; also not applicable when the "duplicate" is actually a newer version of the same document and the deduplicator would retain the wrong copy (EC-017) |
 | **Prerequisites** | Context collected from all sources; canonical representation defined (ARCH §23) |
-| **Expected Benefit** | 5–40% context reduction in document-heavy or multi-source workloads (ARCH §23) |
+| **Expected Benefit** | 5–40% context reduction in document-heavy or multi-source workloads (ARCH §23) — Evidence classification (Stage 4): architecture-stated estimate with no cited source (absent from the Problem Statement and Engineering Specification); unvalidated, a validation target only, never a guarantee (AC-018) |
 | **Optimization Overhead** | Hash-based exact deduplication is near-zero; near-duplicate detection (embedding comparison) is moderate (ARCH §23) |
 | **Quality Risks** | Removal of near-duplicates with slight but material differences (EC-016); removal of the most-recent version while retaining a stale one (EC-017); mitigated by canonical-copy preservation and audit record (ARCH §23) |
 | **Fallback** | Retain all context if deduplication cannot run (ARCH §23) |
@@ -634,7 +634,7 @@ Assigned in the exact order the 20 techniques appear in `architecture.md` §23. 
 | **Applicability** | All requests where output length can be bounded without harming completeness (ARCH §23) |
 | **Explicitly Not Applicable When** | Truncation would cut code or structured output mid-statement (EC-051) — the boundary must be semantic, not a raw token cutoff |
 | **Prerequisites** | AR-003 Output Budget Forecasting; intent classification; field-level budget policy (ARCH §23) |
-| **Expected Benefit** | 40–70% output reduction (source whitepaper); proportional to the verbosity of unconstrained output (ARCH §23) |
+| **Expected Benefit** | 40–70% output reduction (source whitepaper, cited in PS §16 as a reported range); a validation target, not a guarantee (AC-018); proportional to the verbosity of unconstrained output (ARCH §23) |
 | **Optimization Overhead** | Budget enforcement is negligible; truncation-detection overhead (ARCH §23) |
 | **Quality Risks** | Truncating required information (EC-051); mitigated by semantic-boundary truncation and controlled expansion (ARCH §23) |
 | **Fallback** | Remove the output-length constraint if the quality gate fails (ARCH §23) |
