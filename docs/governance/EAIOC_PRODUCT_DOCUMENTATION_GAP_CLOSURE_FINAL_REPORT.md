@@ -659,6 +659,7 @@ Each changed source/governance file was committed separately to remote `main`:
 - `9f1768c` — C-04B evidence limitation and AUD-05 closure scope.
 - `d968874` — E1 results evidence-availability limitation and E1/C-02 closure scope.
 - `53676a3` — Interfaces fallback/isolation alignment, R-i clarification and decision provenance.
+- `444bb79` — corrected the final remaining `interfaces.md` §27.3 historical reference to the actual decision set G1–G7 and G9 (no G8 was issued).
 - `f8a11d7` — Conventions §13.2 prohibition alignment and decision provenance.
 - `a27ff4f` — Architecture self-check qualification and decision provenance.
 - `7e51693` — Edge-case decision provenance correction.
