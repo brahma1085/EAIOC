@@ -418,6 +418,20 @@ The bounded classes can be sized from rate and window once the rate is measured;
 
 **Measurements required before any production sizing:** (1) one measured record size per class on the real serialization; (2) a measured records-per-request count per class on a running pipeline (the P0 pipeline produces only offline test entries); (3) per-tenant volume from a real or benchmark workload; (4) the chosen backend's overhead factors; (5) a burst profile. Until all five exist, any storage number is an unsupported estimate and must be labelled `PROPOSED DEFAULT — VALIDATE LOCALLY`.
 
+**Reproducible measurement plan (Stage 4 continuation 3; `PROPOSED METHODOLOGY`, every threshold is left to the run).** Each step is repeatable by anyone with the same inputs and records the evidence needed by `eval.md` §31 (configuration, versions, environment):
+
+| Step | Quantity | Method | Output | Not available today because |
+|---|---|---|---|---|
+| M1 | `bytes_per_record(c)` per class | Serialize a sample of real records of each class in the chosen format; report the distribution (not only the mean) and the encoded and stored size | A table per class: count, median, p95, maximum bytes | No record is produced from real traffic (offline tests only), and no store or format is selected (`ADR-0002`, `ADR-0004` `PROPOSED`) |
+| M2 | `records_per_unit(c)` | Run a representative workload through a real pipeline and count writes per request, per execution and per decision, by class | Counts per request type | The pipeline is not integrated with a real provider; most writers (audit, trace, checkpoint, cache) do not exist |
+| M3 | `units_per_period(t)` and growth | Take request and execution counts per tenant from production or a benchmark replay over at least one full business cycle; keep the series, not one average | A per-tenant time series | No production or benchmark traffic exists |
+| M4 | Backend factors | Measure replication, index and compaction overhead on the selected backend with M1 records | `replication_factor`, `index_and_overhead_factor` per backend | No backend selected |
+| M5 | Burst profile | Replay M3's series with a stress shape (`eval.md`, §30 here); record peak writes per second and queue depth per class | `peak_headroom` | No series |
+| M6 | Retention backlog | Insert records past expiry, run the retention job and measure time to remove | Removal lag per class | No retention job exists |
+| M7 | Erasure effect | For each class in `DataSurface`, run a deletion request and measure bytes released versus retained (`CONTRA-RETENTION-ERASURE`) | Released and retained bytes per class | Depends on the retention-versus-erasure decision |
+
+Rules for the plan: no figure from one run is a commitment; each reported number carries the workload, the date and the configuration it came from; a class with no M2 or M3 evidence stays `NOT YET MEASURED` and numeric capacity for it stays blocked, as `SOURCE-GAP-SCALING-03` already records for scale-out thresholds.
+
 **Disposition.** `SOURCE-GAP-SCALING-06` is **PARTIALLY RESOLVED**: the model, data classes, retention inputs, residency treatment and measurement prerequisites are now defined; the quantities cannot be, and a legal-hold interaction is not covered because the corpus defines none (the only hold concept found is `SurfaceHoldRecord` in `security.md` for deletion propagation, whose capacity effect is unknown).
 
 ## 47. Cross-Document Boundary Matrix
