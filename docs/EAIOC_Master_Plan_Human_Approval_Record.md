@@ -171,3 +171,59 @@ These are technical finding counts, not exception counts. Descriptions are the r
 This decision does not accept any residual technical risk; waive any exception or finding; mark any finding or exception fixed or closed; accept, approve or reject `REM-P0.6.C-05` (HUMAN APPROVAL PENDING; no `Approve` or `Reject` exists); decide D-38 (recovery procedure) or D-40 (acceptance or rejection); change the D-37 decision or its record in §10; adopt, amend, activate or authorize the V2 recovery amendment (PROPOSED, NOT APPROVED); approve any capability gate, source gap, ADR, milestone or other unit; or authorize any implementation, extension, refactor, packaging, test, build, demonstration, provider call, credential use or spend.
 
 D-38 (recovery procedure) and D-40 (acceptance or rejection) are OPEN. MPD-01, MPD-02, MPD-10 and MPD-13 remain the only other decisions this record approves apart from D-37 (§10) and the bounded D-39 disposition above. Open and unchanged: E-11's missing Reviewer reports, E-12's mandatory-rule gap, and current-code verification for P2-1, P2-2 and P3-3.
+
+## 12. Subsequent procedural disposition: EAF-026 (appended 2026-12-21; append-only)
+
+The adopted Master Plan v0.5 (`docs/EAIOC_Master_Product_Architecture_Governance_Delivery_Plan_v0.5_PROPOSED.md`, SHA-256 as in §1) is not edited; for the disposition below this record governs, as in §3, §10 and §11. This section does not adopt the whole Master Plan. It is a bounded procedural disposition, not a product-wide threshold rule, and it is not a resolution of EAF-026.
+
+| Item | Value |
+|---|---|
+| Subject | The three procedural questions of the EAF-026 Human Decision Request (rev1 draft, SHA-256 `4b9fdd0767ab2498e766cee81358c2adff2a3e86da5a61b429b16b8ef1fd4637`, kept outside the repository and not a source of this record) |
+| State | Operator-authorized procedural disposition, 2026-12-21 (Asia/Kolkata). No time of day is recorded |
+| Source | The operator's statements in the main Claude Code conversation on 2026-12-21, relayed verbatim in the operator's execution instruction used for this record. No message ID or signature is available and none is invented. It is not a typed canonical command |
+
+### 12.1 A. Human authority declaration
+
+The source wording of the operator's two statements, as relayed:
+
+1. "Yes I'm the one who decides it final authorization and authority."
+2. "Also, I wanted go ahead with the recommendations that you have given for these questions."
+
+Operator-authorized disposition: the human operator issuing this instruction expressly identifies themself as the final decision authority for EAIOC-wide governance and threshold decisions, including EAF-026. No legal name, job title, committee, board or delegate is recorded or invented.
+
+### 12.2 B. Q1: Rule 3 applicability (Option C)
+
+Operator-authorized disposition: it is not determinable from the currently established adopted text whether Master Plan §1.3 Rule 3 applies to a conflict between provisions within the same execution-plan document. Applicability remains unresolved. No conclusion is made that Rule 3 either applies or does not apply.
+
+### 12.3 C. Q2: Decision vehicle (Option D)
+
+Operator-authorized disposition: formal vehicle selection is deferred. Master Plan D-06 is the preferred candidate for future product-wide governance, conditional on expressly confirming whether its scope covers P0-series matters such as `REM-P0.6.C-05`. D-06 is not selected, approved or activated by this disposition.
+
+Scopes kept distinct:
+
+- D-38 remains a possible C-05-specific recovery procedure, if required.
+- D-40 remains the C-05 acceptance or rejection decision.
+- This disposition does not give D-38 or D-40 product-wide threshold authority.
+
+### 12.4 D. Q3: Authority and recordability
+
+- Operator-authorized disposition: the final decision authority for this EAF-026 workstream is the human operator issuing the instruction, within the stated EAIOC-wide governance and threshold scope.
+- This Approval Record is the selected durable record location for this bounded procedural disposition only.
+- This does not establish a universal recording mechanism or approval phrase for any other EAIOC decision.
+- Future substantive threshold decisions must be separately and explicitly authorized and recorded.
+
+### 12.5 E. Explicit non-decisions and preserved statuses
+
+- EAF-026 remains OPEN.
+- D-06, D-38 and D-40 remain OPEN.
+- `REM-P0.6.C-05` remains HUMAN APPROVAL PENDING.
+- The V2 amendment remains PROPOSED / NOT APPROVED / NOT EFFECTIVE.
+- D-37 remains DECIDED within its bounded classification (§10). D-39 remains DECIDED within its bounded historical disposition (§11). Neither is reopened or changed.
+- No threshold rule or precedence is resolved. No definition of "material" is adopted.
+- No finding is reclassified, closed, waived or accepted. No residual risk is accepted.
+- No C-05 acceptance or rejection decision is made.
+- No implementation, execution, test, provider call, credential use or spend is authorized.
+
+### 12.6 F. Scope and limitations
+
+This is a bounded procedural disposition. D-06's scope over P0-series matters remains to be explicitly confirmed. The underlying threshold ambiguity remains OPEN for a subsequent, separately authorized and recorded decision. The operator's wording above is relayed text, and the recording is made by the Claude Code session; the recording session's own descriptions are not the operator's words. `docs/execution-plan.md` and `docs/execution-plan-p0-steps.md` are not updated by this section and are not stated to record it. The revision history table in §9 is deliberately not edited, to keep this change append-only.
