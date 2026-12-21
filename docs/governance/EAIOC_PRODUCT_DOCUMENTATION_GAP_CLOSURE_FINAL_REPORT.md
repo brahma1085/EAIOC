@@ -483,3 +483,66 @@ Also verified in this cycle: architecture section 44's matrix cites all 35 OBJ, 
 **Decisions.** No new owner decision. The 24 owner decisions and 11 blocked rows are unchanged.
 **Commits:** `76e1f78`, `6e661f7`, `32a6793`, `49d478c` (two decisions in one commit; they were edited in the same interface note), `1690def`, then the register and this entry.
 **Next:** four open rows remain (domains B, I, J, L) and 11 partial rows; the next closable work is the owner-decision slate and the research-gated rows. Within documentation alone, `CCH-AUD-06` and the canonicalization question would need a cache write concurrency model that no source supplies, so they should go to the Product Owner as a design request rather than be invented.
+
+## S4-18. Canonical current-state inventory reconstruction (2026-12-21; repository governance repair)
+
+**Purpose.** The 102-row whole-product dashboard and the domain A–L disposition table were present in earlier continuation entries, but the canonical register retained historical intake-state cells in sections A–E and continuation deltas G–R rather than a single row-level current-state view. The current-state inventory has now been added **in place** as section S of `docs/governance/EAIOC-master-documentation-gap-register-20261218.md`. No second register, standalone crosswalk, or competing governance file was created.
+
+**Reconstruction basis.**
+- The initial intake has 67 table records across sections A–E (19 + 10 + 13 + 9 + 16). Grouped identifiers and alias sets remain one canonical record, not separate rows.
+- Continuation H recorded 3 additional rows; continuation I added 3; J added 10; K added 6; L added 3; M added 2; N added 3; O added 3; P added 3; Q added 4; R added 0. The cumulative count is 67 + 35 = **102**.
+- All status transitions in G–R were applied in chronological order. Section S is the current-state view; A–E preserve original intake text and their historical state cells; G–R remain the append-only transition history.
+- The 53 `SOURCE-GAP-EXECPLAN` identifiers remain a separate reference block and are not counted in the 102 canonical records. Aliases and grouped sub-items are not counted independently.
+
+**Current-state dashboard (102 unique IDs; remote read-back and scripted reconciliation).**
+
+| Disposition | Rows |
+|---|---:|
+| Fully resolved | 51 |
+| Partially resolved | 11 |
+| Open | 4 |
+| Blocked | 11 |
+| Product Owner decision required | 24 |
+| Not applicable | 1 |
+| **Total** | **102** |
+
+Arithmetic: 51 + 11 + 4 + 11 + 24 + 1 = **102**. Unresolved/partial = 11 + 4 + 11 + 24 = **50**. Fully resolved = **51/102 = 50.00%** (51/101 = 50.50% excluding the N/A row). This is the same S4-17 aggregate; the repair changes the register structure and makes the row-level state reproducible, not any issue disposition.
+
+**Primary-domain crosswalk (one primary domain per canonical row).** Section S contains every canonical ID exactly once, with its primary A–L assignment. The previous register had no domain field; assignments are administrative classifications based on the principal affected artifact/contract, not claims that the Problem Statement or Engineering Spec normatively defines a domain. The recomputed row counts are:
+
+| Domain | Primary area | Rows |
+|---|---|---:|
+| A | Product definition | 1 |
+| B | Requirements and traceability | 12 |
+| C | Architecture | 11 |
+| D | Interfaces | 14 |
+| E | Cache, identity and security | 19 |
+| F | Optimization catalogue | 4 |
+| G | Agent optimization | 2 |
+| H | Inference optimization | 1 |
+| I | Provider and accounting | 11 |
+| J | Quality and evaluation | 5 |
+| K | Observability and governance | 11 |
+| L | Scaling, operations and execution documents | 11 |
+| **Total** | | **102** |
+
+The assignment rationale for cross-domain cases is recorded at the row level in section S. In particular, the security source-version and Final Report count audit entries are assigned to K; the CAR no-eligible-model contract is assigned to C as an architecture contract; the unsupported quantitative effect-range claim is assigned to J as a quality/evidence issue; and the E1/C-02 raw-evidence dependency is assigned to J as evaluation evidence. These are explicit primary-domain classifications, not changes to the underlying gap scope. The A–L figures match the prior S4-17 aggregate exactly.
+
+**Inventory fields.** Each of the 102 rows now includes: canonical ID/group; one primary domain; current disposition; decision owner/accountable role; evidence anchors; closure criteria or remaining dependency; and state lineage. Where the intake did not name an owner or a distinct closure test, the inventory says so or carries the registered route rather than inventing a named owner. Where evidence anchors came from the intake/delta record, the inventory expressly does not imply that every underlying source passage or historical line reference was freshly revalidated in this structural pass.
+
+**Disposition checks and limitations.**
+- Three intake entries whose table wording was normalized during extraction are explicitly assigned their current status in the snapshot: `AUD-05` OPEN, `AUD-06` RESOLVED (documentation clarification only; ADR-0005 remains PROPOSED), and `C06-R02..R08` RESOLVED BY EXISTING DECISION. These are reconciliations of existing historical evidence, not newly performed work.
+- Grouped `AUD-A12/CONV2` remains one PARTIAL canonical row. Its resolved constituents, aliases, latency measurement dependency, and cache-key canonicalization design choice remain recorded together; no denominator inflation occurred.
+- `EVAL-ALGO-CONTRACT` remains PARTIAL because `EvaluationComparison.evidence` remains PROPOSED and unadopted.
+- Product Owner decisions and blocked dependencies remain in their existing dispositions. No approval, policy choice, provider status, implementation claim, or test result was added.
+- The inventory's evidence and closure fields are normalized from the historical register and continuations. This repair is a state-structure reconciliation; it is not a fresh re-audit of every source document or a claim that all 51 resolved rows are implemented, tested, integrated, or production-ready.
+
+**Git and validation.**
+- `6aca88d` — added section S, the 102-row current-state inventory, in the existing canonical register.
+- `a3a5077` — forward correction of the three normalized intake dispositions and the primary-domain crosswalk.
+- Both commits were written to `main` using the repository's file update workflow. The current branch tip was read back as `a3a5077a23dd9b7d5b2f93a6f6c164e55d01041e`.
+- Remote read-back verified 102 inventory rows, 102 unique canonical IDs, disposition counts 51/11/4/11/24/1, and domain counts A–L of 1/12/11/14/19/4/2/1/11/5/11/11.
+- No production source code was changed. No Maven build or test suite was run. No execution-plan unit, gate, provider, ADR, or production approval was authorized by this structural repair.
+
+**Net gap movement:** zero closures, zero new gaps, zero reclassifications. The canonical denominator remains 102 and unresolved/partial remains 50. The improvement is that the current state is now represented once, row by row, in the canonical repository register and can be reconciled without reconstructing dispositions from narrative history.
+
