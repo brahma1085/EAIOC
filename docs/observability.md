@@ -2,6 +2,10 @@
 
 **Document ID:** EAIOC-OBS-001
 **Status:** PRE-IMPLEMENTATION — Level 0 (RESEARCH)
+
+> **Implementation status (added 2026-12-21, Stage 4; targeted check of the `control_plane/src` package contents, not a semantic audit).** Observability in `control_plane/src` is limited to per-component structured log lines (for example `LedgerObservability`, `BaselineObservability`) and cost-ledger entries held in memory. There is no telemetry pipeline, event bus, metric registry, dashboard, alerting or audit-retrieval layer, and the telemetry backend ADR (`ADR-0004`) is `PROPOSED`. The dashboards, metrics and SLOs below are design targets. This document is DESIGNED/INTENDED only, not IMPLEMENTED, TESTED, INTEGRATED or PRODUCTION-READY for these capabilities; the six P0 capabilities are implemented and offline-tested but are not production-ready.
+
+> **Gap note, tenant-scope security events (added 2026-12-21, Stage 4; new gap `OBS-TSC-EVENTS`).** This document was generated before the 2026-10-26 tenant-scope amendment. It routes telemetry by tenant (its pipeline filters by tenant and security, and its dashboards group by `tenant_id`) and does not mention the platform security audit capability (`interfaces.md` §27.4) or the proposed tenant-scope event types (§23.4). `interfaces.md` §27.3 TS-9 requires that a security event whose identity cannot be validated (for example an unresolved identity) is recorded only in that platform capability and never in any tenant's event stream, and that a failure to record it never turns a rejection into an admission. A telemetry pipeline built from this document alone would have no destination for such events and would risk writing them to a tenant stream. No metric, event or dashboard is added here: the capability is itself `PROPOSED` with no allocated `INTF` identifier (`SOURCE-GAP-EXECPLAN-49`), and the metric names are proposed, not registered. Registered, not resolved.
 **Version:** 1.0.0
 **Generated:** 2026-09-18 (per repository date)
 **Generation prompt:** `docs/prompts/generate-observability.prompt.md` (V2 Consolidated Master Prompt)
