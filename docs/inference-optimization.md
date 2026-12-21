@@ -1,6 +1,8 @@
 # Inference / Serving Optimization Layer (P5) — Control-Plane Elaboration
 
 **Status:** PRE-IMPLEMENTATION — documentation-phase deliverable, Level 0 (RESEARCH) throughout, no local benchmark evidence.
+
+> **Implementation status (added 2026-12-21, Stage 4; targeted check of the `control_plane/src` package contents, not a semantic audit).** No model routing, cascade, reasoning-budget allocation, batching, scheduling or inference-serving logic exists. What exists is adjacent: a provider-neutral `ExecutionPort` with one Anthropic adapter (offline/loopback only; its real-provider approval is pending per `CLAUDE.md`), pricing/tokenizer profile classes and a pre-execution budget gate under `providers/profiles/` and `policy/context_policy/`. None of that decides which model or provider to use. This document is DESIGNED/INTENDED only, not IMPLEMENTED, TESTED, INTEGRATED or PRODUCTION-READY for these capabilities; the six P0 capabilities are implemented and offline-tested but are not production-ready.
 **Version:** 1.0.0
 **Generated:** 2026-09-17
 **Document role:** Fifth document in the `docs/prompts/generate-*.prompt.md` chain — `optimization-catalog.md` → `provider-matrix.md` → `cache-strategy.md` → `agent-optimization.md` → **`inference-optimization.md`** → (next) `quality-gates.md`.

@@ -2,6 +2,8 @@
 
 **Document ID:** EAIOC-SCALING-001
 **Status:** PRE-IMPLEMENTATION — Level 0 (RESEARCH)
+
+> **Implementation status (added 2026-12-21, Stage 4; targeted check of the `control_plane/src` package contents, not a semantic audit).** The implementation is a single-process, in-memory P0 slice: no queues, backpressure, rate limiting, horizontal scaling, durable storage, deployment topology or capacity measurement exists, and the storage/coordination ADRs are `PROPOSED`. Every capacity figure and scaling trigger below is a design target with no local measurement behind it. This document is DESIGNED/INTENDED only, not IMPLEMENTED, TESTED, INTEGRATED or PRODUCTION-READY for these capabilities; the six P0 capabilities are implemented and offline-tested but are not production-ready.
 **Version:** 1.0.0
 **Generated:** 2026-09-18 (per repository date)
 **Generation prompt:** `docs/prompts/generate-SCALING.prompt.md` (V2 Consolidated Master Prompt)

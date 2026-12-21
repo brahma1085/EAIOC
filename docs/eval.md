@@ -2,6 +2,8 @@
 
 **Document ID:** EAIOC-EVAL-001
 **Status:** PRE-IMPLEMENTATION — Level 0 (RESEARCH)
+
+> **Implementation status (added 2026-12-21, Stage 4; targeted check of the `control_plane/src` package contents, not a semantic audit).** The only evaluation code is the P0 baseline harness (`benchmarking/BaselineRunner`, `evaluation/BaselineEvaluationRecord`): contract-level and fixture-based, with no live measurement produced (deferred at Capability Gate P0.2). Shadow optimization, controlled rollout, A/B testing, policy learning and the regression detector are not implemented, and `RegressionReport` is still undefined (`SOURCE-GAP-EVAL-01`). This document is DESIGNED/INTENDED only, not IMPLEMENTED, TESTED, INTEGRATED or PRODUCTION-READY for these capabilities; the six P0 capabilities are implemented and offline-tested but are not production-ready.
 **Version:** 1.0.0
 **Generated:** 2026-09-18 (per repository date)
 **Generation prompt:** `docs/prompts/generate-eval.prompt.md` (V3 Master Prompt)
