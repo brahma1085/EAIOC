@@ -1273,7 +1273,7 @@ Every log entry must carry: `timestamp`, `level`, `request_id`, `correlation_id`
 
 ### 17.4 Event Bus Requirements (INTF §23.3)
 
-AUDIT and POLICY_VIOLATION events must be durably written. Audit events must be replayable. Events must not be delivered across `tenant_id` boundaries. Event payloads must not contain raw PII. A security event whose identity cannot be validated is not delivered on any tenant event stream or written to any tenant's audit stream; it goes only to the platform security audit capability (INTF §27.4).
+AUDIT and POLICY_VIOLATION events must be durably written. Audit events must be replayable. Events must not be delivered across `tenant_id` boundaries. Event payloads must not contain raw PII. A security event whose identity cannot be validated is not delivered on any tenant event stream or written to any tenant's audit stream; it goes only to the platform security audit capability (INTF §27.4). Event correlation fields, payload privacy classes, durability, retention and the controlled vocabularies for `event_type` and `AuditRecord.action` are stated in INTF §23.5.
 
 ---
 

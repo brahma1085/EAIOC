@@ -360,6 +360,21 @@ The statement above was accurate for `interfaces.md` §23.2 at generation, but t
 
 **Result:** all 47 events are carried by one schema and share one attribution rule; the per-event content is the payload keys above. 15 of 47 carry `execution_id` in the payload; 15 have a key whose name suggests free text. **What the sources establish:** carrier, attribution, durability for two types, no raw PII. **What no source establishes, and therefore stays a recorded gap rather than an invented rule:** a span or correlation identifier on events; payload-key privacy classification; a retention period and erasure behaviour for events; durability for the other 45 types; the destination of each event; and a controlled vocabulary for `event_type` and `AuditRecord.action`, which are free strings. `OBS-EVENT-COVERAGE` therefore moves from open to PARTIALLY CLOSED: the full inventory and common contract are mapped; the five missing contract decisions above are listed for the Architect, none invented here.
 
+### 10.3 Event contract decisions (Stage 4 continuation 5, 2026-12-21; closes the five contract decisions of `OBS-EVENT-COVERAGE`)
+
+The five decisions listed above are made in `interfaces.md` §23.5 (E-1 to E-4) and are applied here to the 47 events. All five are Architect decisions derived from existing rules; none needed an owner choice, and the one owner decision they touch is `CONTRA-RETENTION-ERASURE`, which stays open and unchanged. No event type, payload key or consumer is added or removed, so the 47 count and the two tables above stand.
+
+| Decision | Resolution (all 47 events) | Basis |
+|---|---|---|
+| Span or correlation identifier, and `organization_id`, on events | `ControlPlaneEvent` carries `correlation_id`, `span_id`, `parent_span_id` and `organization_id`; the join to an execution is by `request_id` (`EXECUTION_ADMITTED` carries both). The 4 §23.4 events with unresolved identity keep their own shape | `interfaces.md` §1.10, §1.12, §1.15, TS-9 |
+| Payload-key privacy classification | Five classes (`OPAQUE_ID`, `MEASURE`, `CODE`, `PERSON_ID`, `TEXT`); a `TEXT` value is a code, or is DGE-classified and emitted only when `NON_SENSITIVE`. 15 events have `TEXT`-class keys (the "free text" column above); 2 carry `PERSON_ID` (`identity_id`, `approver_id`) | §23.3, §1.13, §43.2 |
+| Retention and erasure of events | Durable events: audit-store retention (7 years minimum). Others: `LOG` surface, tenant `RetentionPolicy`, no invented minimum. Erasure-versus-minimum stays `CONTRA-RETENTION-ERASURE` | §31.4, §43.2, `security.md` §26, Algorithm L |
+| Durability of the other 45 types | Not durable at event level; the `AuditRecord` written with each governed decision is the durable evidence and fails closed | §23.3, `architecture.md` §47.16, Algorithm J, `EC-198` |
+| Controlled vocabulary for `event_type` and `AuditRecord.action` | `event_type`: the registered identifiers only. `action`: 14 decision-kind codes (§23.5 E-4) traced to §47.16 and Algorithms B–L | §23.1, §19.5, §47.16 |
+
+**What this does not do.** The common contract is documented and designed, not implemented, tested or integrated: no event bus or emitter exists. Two observations stay as stated, not as new rows: only 10 of the 47 events are named in this document's dashboards and alerts (§10.1), and the destination of each event is a design choice of the telemetry pipeline (`ADR-0004`, `PROPOSED`), not of the event contract. Both are consumption questions about a contract that is now complete; neither is a contract defect.
+
+
 ## 11. Audit / Explainability Pipeline
 
 See §27 (Decision Explainability, the dedicated major section) for the full six-category treatment. This section states the pipeline mechanics: every `AuditRecord` (§19.5) and `ExplanationRecord` (§29.1) write is synchronous with the decision it documents (not a best-effort side-channel, per `architecture.md` §47.16), is durably stored (never sampled away, §16), and is retrievable via the audit/debug query interface (§12 below) scoped by `request_id`/`tenant_id`. This document does not redefine either schema.

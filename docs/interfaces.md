@@ -2263,10 +2263,10 @@ AuditRecord {
   tenant_id:       string
   organization_id: string
   timestamp:       ISO8601 string
-  event_type:      string
+  event_type:      string         // a registered event identifier (§23.5 E-4)
   actor:           string         // component_id or user_id
   resource_id:     string
-  action:          string
+  action:          string         // a registered decision-kind code (§23.5 E-4)
   outcome:         enum { SUCCESS, FAILURE, FALLBACK }
   policy_version:  string
   details:         map<string, any>   // Non-sensitive; PII excluded
@@ -2537,12 +2537,16 @@ When any optimization stage modifies or removes content, it MUST emit a `Reversi
 ```
 ControlPlaneEvent {
   event_id:     string
-  event_type:   string     // e.g., "CACHE_INVALIDATED", "MODEL_ROUTED"
+  event_type:   string     // a registered identifier (§23.5 E-4), e.g., "CACHE_INVALIDATED", "MODEL_SELECTED"
   event_source: string     // component_id
   timestamp:    ISO8601 string
   request_id:   string
+  correlation_id:  string        // §1.10; the request's external trace anchor
+  span_id:         string        // §1.10; the emitting span
+  parent_span_id:  string | null // §1.10; null for a root span
   tenant_id:    string
-  payload:      map<string, any>
+  organization_id: string        // §1.12; the validated pair, never a claim (§23.5 E-1)
+  payload:      map<string, any> // §23.5 E-2: codes, measures and opaque identifiers; no free text
   schema_version: string
 }
 ```
@@ -2589,6 +2593,37 @@ The 2026-10-26 tenant-scope correction proposes the following event types, follo
 | `CACHE_ISOLATION_VIOLATION` | T2.x-CACHE | `cache_type`, opaque key reference | The validated tenant's audit stream, CRITICAL severity (`EC-028`) |
 
 Error semantics: a rejection for any of these conditions uses `error_class = SECURITY` (series `OPT-3xxx`, §25.2). No numeric code is allocated here (the position of `SOURCE-GAP-EXECPLAN-18`). The error returned to the caller names the failure class only; it never contains a foreign identifier or content. Metric names appear only in the edge-case entries (`EC-214` to `EC-222`) as proposed names.
+
+### 23.5 Event Contract Rules (Stage 4 continuation 5, 2026-12-21; `OBS-EVENT-COVERAGE`)
+
+*Traceability: §1.10, §1.12, §1.13, §19.5, §23.3, §27.3 TS-9, §31.4, §43.2; ARCH §47.16; PS §51.10; `security.md` Algorithm J and L; `observability.md` §10.1–10.3.* These rules complete the contract the mapping in `observability.md` §10.1–10.2 exposed as missing. They apply to all 47 event types (43 registered, 4 proposed in §23.4) and are derived from the cited existing rules, not from an owner choice; where a rule is derived rather than stated, it says so. Documented and designed only: no event bus, emitter or consumer exists in the repository beyond P0's logging.
+
+**E-1 Correlation and scope.** Every `ControlPlaneEvent` attributed to a validated identity carries `correlation_id`, `span_id` and `parent_span_id` (§1.10: every interface request and response carries them; §1.15 requires an event emission per interface call, so the event inherits the call's span) and `organization_id` (§1.12), set from the validated pair (§27.3 TS-9), never from a claim. An event is joined to its execution through `request_id`, because `EXECUTION_ADMITTED` (§42.14) carries `execution_id` and `request_id` together; the envelope therefore does not duplicate `execution_id`. A security event whose identity is unresolved is not a tenant event at all and keeps the shape of §23.4 and §27.4 (permitted metadata only; no tenant or organization), unchanged.
+
+**E-2 Payload privacy classes.** Each payload key belongs to exactly one class. `OPAQUE_ID`: an identifier with no embedded content (`item_id`, `execution_id`, `tool_id`, a cache-key reference). `MEASURE`: a count, ratio, duration or score. `CODE`: a value drawn from an enumeration or registry defined in this document. `PERSON_ID`: the principal identifier of a person or approver (`identity_id`, `approver_id`) — carried as the identifier only, never a name, address or other contact attribute. `TEXT`: a free-form string. A `TEXT` key may not carry raw content: its value must be a `CODE`, or, if no code exists, the value is classified by DGE (`classify`, §43.2) before emission and is emitted only when the result is `NON_SENSITIVE`; `SENSITIVE` and `UNKNOWN` are replaced by an opaque reference or omitted (fail-closed on the privacy question, root rule 2; §23.3 "no raw PII", §1.13). Keys whose names suggest free text in `observability.md` §10.2 (15 events: `reason`, `trigger`, `objective`, `violation_type`, `cause`, `action_blocked`) are `TEXT` until a registry assigns them a code vocabulary; `objective` (`SUB_AGENT_SPAWNED`) is natural-language task content and is the most exposed. No payload key is renamed or removed by this rule. *Derived:* no source classifies payload keys; the classes restate §23.3 and §1.13 as a testable partition.
+
+**E-3 Durability, retention and erasure.** *Durability:* §23.3 requires durable, replayable storage for `AUDIT` and `POLICY_VIOLATION` only, and that stays the rule at event level; the other 45 types are non-durable notifications. The durable evidence of a governed decision is its `AuditRecord`, which is written synchronously with the decision (`architecture.md` §47.16; `security.md` Algorithm J: one record for every Algorithm C–I decision) and fails closed if it cannot be written (`EC-198`). Loss or delay of a non-durable event therefore never removes audit evidence, and a security event is never recorded *only* as an event (PS §51.10: security failures are logged as security events; the `AuditRecord` carries them). *Retention:* a durable event is held in the append-only audit store and takes the audit-record retention of §31.4 (7 years minimum); a non-durable event is assigned to the `LOG` surface (§43.2), whose retention is the tenant's `RetentionPolicy` (`get_retention_policy(LOG, tenant_id)`); no source fixes a minimum for it and none is set here. *Erasure:* events carry no raw content (E-2), so erasure propagation (`security.md` Algorithm L) clears the `LOG` surface by identifier; durable events and `AuditRecord`s keep the immutability reconciliation of `security.md` §26. Whether an erasure request may lower a minimum retention is the open owner decision `CONTRA-RETENTION-ERASURE` (§31.4), unchanged and not decided here. *Derived:* the LOG assignment and the audit-store retention for durable events.
+
+**E-4 Controlled vocabularies.** `event_type` (in `ControlPlaneEvent` and `AuditRecord`) must be a registered identifier: the 14 of §23.2, the 14 of §42.14 and the 15 of §43.11, plus the four of §23.4 when adopted under `SOURCE-GAP-EXECPLAN-49`. An emitter may not invent an identifier; an unregistered value is rejected at emission and counted (a non-durable event dropped this way never removes audit evidence, E-3). `AuditRecord.action` names the kind of decision recorded and must be one of the codes below; the outcome stays in `outcome` and the case-specific detail in `details` (non-sensitive, E-2). A new code requires registration here, by the same allocation rule as §23.4.
+
+| `action` code | Decision recorded | Derived from |
+|---|---|---|
+| `CONTEXT_ADMISSION` | admit, prune or re-admit a context item (including a refused CEC expansion, §42.7) | `architecture.md` §47.16 (context admitted or pruned) |
+| `MODEL_SELECTION` | model or provider selected, escalated or failed over (including CAR `NO_ELIGIBLE_MODEL`, §42.10; provider eligibility) | §47.16; Algorithm F |
+| `CACHE_REUSE` | cache entry reused or rejected (including stale rejection) | §47.16; Algorithm G; SRP |
+| `STAGE_SKIP` | optimization stage skipped | §47.16 |
+| `EXECUTION_TRANSITION` | execution blocked, suspended, recovered or superseded | §47.16; §46.3 |
+| `FALLBACK` | fallback applied | `architecture.md` §47.16, §30 |
+| `SECURITY_ADMISSION` | security admission and classification decision | Algorithm B, C |
+| `CONTENT_INTEGRITY` | content screening decision | Algorithm D; CIS |
+| `TOOL_TRUST` | tool or MCP trust decision | Algorithm E; TMG |
+| `SECURITY_REVALIDATION` | revalidation after a state change | Algorithm H; PRV, DPE |
+| `SECURITY_FAILURE` | deny, quarantine or recovery after a security failure | Algorithm I |
+| `APPROVAL` | human approval requested or resolved | Algorithm K; HAG |
+| `DATA_DELETION` | deletion or erasure propagation | Algorithm L; DGE |
+| `SPEND_GOVERNANCE` | spend throttle or halt | `architecture.md` §47.2 SGE |
+
+No `AuditRecord` type or writer exists in `control_plane/src`, so no producer is affected; P0's logging and ledger are not `AuditRecord`s.
 
 ---
 
