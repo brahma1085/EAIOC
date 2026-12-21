@@ -67,7 +67,7 @@ Receive current execution state (ESM snapshot)
   -> Validate authorization/policy/governance (unchanged from the request's already-established authorization — P5 negotiation never re-derives or weakens it)
   -> Identify selected provider/model and capability profile (T0.1 Model Router's decision + ARCH §25 profile, already made — not redefined here)
   -> Detect P5 capability exposure (CAR, ARCH §46.2.10, extending T0.1; cross-reference provider-matrix.md §8)
-  -> Determine applicability (per-entry Applicability Conditions, §7-§16)
+  -> Determine applicability (per-entry Applicability Conditions, §7-§17)
   -> Estimate expected benefit and Control-Plane negotiation/measurement overhead (§18)
   -> Evaluate policy/security/tenant constraints (§25)
   -> Decide: negotiate / do not negotiate (DO_NOT_OPTIMIZE, §24, is a legitimate outcome)
@@ -94,7 +94,7 @@ Eleven entries, `INFOPT-001` through `INFOPT-011`, in `architecture.md` §26's e
 | **Control-Plane Role** | Awareness / detection / routing-selection / negotiation / measurement only |
 | **Detection Mechanism** | CAR (`architecture.md` §46.2.10) reads the provider/model profile (§25's "cache write price"/"cache read price"/"known cache constraints" dimensions) populated from `provider-matrix.md` §8 row 1 |
 | **Applicability Conditions** | The already-selected provider/model (T0.1's decision) is `provider-matrix.md` §8 row 1 = **Yes** or **Conditional**; the request's prompt-assembly output contains a stable, reusable prefix (a `cache-strategy.md` `CACHE-005`/`PROVIDER_NATIVE` concern, cited not redefined) |
-| **Routing/Negotiation Policy** | Negotiate a cache-affinity hint when §17's Net Optimization Value is positive AND policy-compliant; never negotiate solely because the provider exposes the capability |
+| **Routing/Negotiation Policy** | Negotiate a cache-affinity hint when §18's Net Optimization Value is positive AND policy-compliant; never negotiate solely because the provider exposes the capability |
 | **Provider Adapter Negotiation** | Cache-affinity hint passed through the provider adapter as `provider_hints` (never a core schema field, `CLAUDE.md` rule 1) |
 | **Existing Component Interaction** | Downstream of T0.1 (Model Router) and `cache-strategy.md`'s cache-aware prompt assembly (`CE-002`); upstream of measurement (§19) |
 | **Measurement Separation Requirement** | Any latency/cost effect attributed to this capability is recorded in the `inference_serving.*` namespace, never merged with `cache-strategy.md`'s EAIOC-owned `EXACT`/`SEMANTIC` cache savings (`AC-036`, `EC-076`) |
@@ -339,7 +339,7 @@ The central requirement of this entire document, restated once, in full, here (e
 - **`EC-076`** (P5 Inference Optimization Enabled Without Separate Measurement): the canonical failure this requirement prevents — e.g., continuous batching enabled at the inference-server level with its latency improvement misattributed entirely to prompt-level optimization. Expected behavior per `EC-076`: (1) P5 optimizations are always measured in a separate namespace; (2) savings attributed to P5 are never combined with savings attributed to context optimization; (3) when both layers are active, total savings are reported with a breakdown by layer.
 - **`SCN-CMP-055`/`SCN-OPT-009`** are the validating scenarios for this separation requirement **across all 11 capabilities collectively** — there is no capability-specific validating scenario for any single `INFOPT-NNN` entry, and this document does not fabricate one to make coverage appear more granular than the authoritative scenario matrix supports (consistent with how `optimization-catalog.md`'s own P5 Index section already treats this).
 
-**Per-decision measurement fields** (what a P5 negotiation record should carry, `PROPOSED METHODOLOGY`): capability considered (`INFOPT-NNN`), capability detected (bool + source), capability eligible (bool), capability negotiated (bool), capability accepted/rejected by provider, negotiation latency, request latency, expected benefit (confidence-ladder rung, §17), actual/measured benefit where available, optimization overhead, provider/infrastructure attribution note, fallback taken (bool), measurement-confidence rung.
+**Per-decision measurement fields** (what a P5 negotiation record should carry, `PROPOSED METHODOLOGY`): capability considered (`INFOPT-NNN`), capability detected (bool + source), capability eligible (bool), capability negotiated (bool), capability accepted/rejected by provider, negotiation latency, request latency, expected benefit (confidence-ladder rung, §18), actual/measured benefit where available, optimization overhead, provider/infrastructure attribution note, fallback taken (bool), measurement-confidence rung.
 
 ## 20. Provider/Model Integration
 
@@ -367,13 +367,13 @@ P5 decisions occur within the dynamic execution state `architecture.md` §46 own
 
 `DO_NOT_OPTIMIZE` (`edge-cases.md` `EC-154`, validated by `SCN-NOPT-001`) is a legitimate, proactively-selected outcome for any P5 capability, not only a failure fallback. Cases where this document expects `DO_NOT_OPTIMIZE` for a P5 capability, even when technically feasible:
 
-- Capability unavailable, or unknown with material risk (e.g., an unverified Azure parity claim per `SOURCE-GAP-PROVMTX-04`)
+- Capability not exposed, or unknown (e.g., an unverified Azure parity claim per `SOURCE-GAP-PROVMTX-04`); an unknown state is never eligible (Algorithm B, step 1)
 - Policy or authorization restriction (e.g., `INFOPT-009`'s region negotiation conflicting with a data-residency requirement)
 - Tenant-isolation risk
 - Quality regression risk (e.g., a hypothetical quantized-tier candidate for `INFOPT-008` that has not cleared the quality-gate discipline)
 - Excessive latency from the negotiation itself
-- Negotiation overhead exceeding expected benefit (§17's net-value test failing)
-- Measurement cannot reliably attribute benefit (no confidence rung above "theoretical," §17)
+- Negotiation overhead exceeding expected benefit (§18's net-value test failing)
+- The Control Plane cannot attribute the capability's effect separately from a concurrent Layer 1/2 change (Algorithm E, step 3), so no benefit could ever be measured. A benefit that is still only theoretical or estimated is **not** by itself a reason: §18 lets such a rung inform a decision to attempt negotiation, and a first measurement requires that attempt (otherwise no capability could ever reach a measured rung)
 - Stale capability state (a detection result older than the current execution's policy allows)
 - Recovery complexity exceeding value (§23)
 
@@ -438,7 +438,10 @@ INPUT: execution_state, provider_id, model_id, capability (INFOPT-NNN)
 ```
 INPUT: capability_state, tenant_id, authorization_context, policy_context,
        data_governance_context, quality_requirements, latency_requirements
-  1. If capability_state != VERIFIED-available and != Conditional -> RETURN NOT_ELIGIBLE.
+  1. If capability_state is Unknown or Not-exposed -> RETURN NOT_ELIGIBLE (an unknown state is never eligible).
+     If capability_state is Conditional: evaluate the condition recorded in provider-matrix.md §8
+     against the selected model/deployment profile; if it is met, continue; if it is unmet or cannot
+     be evaluated, and no runtime signal resolves it -> RETURN UNKNOWN.
   2. Validate authorization_context is already established for this request (never re-derived
      or weakened here, CLAUDE.md rule 2).
   3. Validate policy_context permits this capability for this tenant/request class.
@@ -447,8 +450,8 @@ INPUT: capability_state, tenant_id, authorization_context, policy_context,
   5. Validate capability compatibility with the request's data-governance classification
      (e.g. cache-eligibility gate for INFOPT-001, residency requirement for INFOPT-009).
   6. Validate quality/safety requirements are unaffected by negotiating this capability.
-  7. RETURN one of: ELIGIBLE | NOT_ELIGIBLE | UNKNOWN (UNKNOWN when capability_state itself
-     is Conditional/Unknown and no runtime signal resolves it further).
+  7. RETURN one of: ELIGIBLE | NOT_ELIGIBLE | UNKNOWN (UNKNOWN only for a Conditional state whose
+     condition could not be resolved, step 1). Algorithm C treats UNKNOWN as DO_NOT_OPTIMIZE.
 ```
 
 ### Algorithm C — P5 Net-Value Decision
@@ -547,13 +550,16 @@ INPUT: failure_type (capability-unavailable | negotiation-failure | provider-deg
 INPUT: eligibility, net_value_decision, policy_constraints, capability_state,
        recovery_complexity_estimate
 RETURN DO_NOT_OPTIMIZE when any of:
-  - capability_state is Not-exposed, or Unknown with material risk
+  - capability_state is Not-exposed or Unknown (an unknown state is never eligible, Algorithm B step 1)
   - policy or authorization restricts this negotiation
   - tenant-isolation risk exists
   - capability_state is stale beyond the policy-defined freshness window
   - quality-regression risk exists and has not cleared the applicable quality gate
   - negotiation overhead exceeds expected benefit (Algorithm C)
-  - measurement cannot reliably attribute benefit (no rung above "Theoretical")
+  - the capability's effect cannot be attributed separately from a concurrent Layer 1/2 change
+    (Algorithm E step 3). A Theoretical or Estimated benefit rung alone does not trigger this:
+    §18 permits such a rung to inform the decision to attempt, never to be reported (Algorithm C
+    step 4)
   - recovery_complexity_estimate exceeds the expected benefit
 This is a legitimate, proactively-selected outcome (EC-154, §24) — never only a failure
 fallback. A capability is never negotiated merely because it exists or is exposed.
