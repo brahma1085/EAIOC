@@ -228,6 +228,62 @@ For the 22 metrics §7.1 marked "§27.2 only", "partial" or "no carrier", this t
 
 `interfaces.md` §23's 14 Standard Event Types and its Event Delivery Requirements table (§23.3) are `SOURCE-DEFINED` and consumed verbatim — this document does not add a new standard event type. `AUDIT` and `POLICY_VIOLATION` events are durably written and replayable (append-only store); events never cross `tenant_id` boundaries; event payloads never carry raw PII. This document's pipeline responsibility is fan-out delivery to dashboard/alert consumers, idempotent consumption (duplicate-delivery handling — `PROPOSED METHODOLOGY`, since no source specifies an exact idempotency-key scheme for event consumption), and a dead-letter/recovery path for undeliverable durable events (`PROPOSED METHODOLOGY`).
 
+### 10.1 Event-to-interface map (Stage 4 continuation 3, 2026-12-21; new gap `OBS-EVENT-COVERAGE`)
+
+The statement above was accurate for `interfaces.md` §23.2 at generation, but the interface set has since grown: 43 event types are registered (14 standard in §23.2, 14 execution-truth events in §42.14, 15 governance events in §43.11), and four more are proposed and unregistered in §23.4. This table lists each with its defining section and whether this document maps it to any dashboard, alert, audit or metric. It defines no event, payload or consumer; where the sources are silent the cell says so.
+
+| Event type | Source component | Defined in | Status | In this document | Durability |
+|---|---|---|---|---|---|
+| `CACHE_HIT` | T2.x-CACHE | §23.2 | registered | named in this document | not stated |
+| `CACHE_MISS` | T2.x-CACHE | §23.2 | registered | named in this document | not stated |
+| `CACHE_INVALIDATED` | T2.x-CACHE | §23.2 | registered | named in this document | not stated |
+| `CONTEXT_PRUNED` | T1.x-PRUNER | §23.2 | registered | named in this document | not stated |
+| `CONTEXT_COMPRESSED` | T1.x-COMPRESSOR | §23.2 | registered | no mapping stated | not stated |
+| `MODEL_SELECTED` | T3.x-ROUTER | §23.2 | registered | named in this document | not stated |
+| `MODEL_ESCALATED` | T3.x-CASCADE | §23.2 | registered | named in this document | not stated |
+| `TOOL_INVOKED` | TE.x-EXECUTOR | §23.2 | registered | named in this document | not stated |
+| `TOOL_SKIPPED` | TE.x-EXECUTOR | §23.2 | registered | named in this document | not stated |
+| `AGENT_EARLY_EXIT` | AL.x-LOOP | §23.2 | registered | no mapping stated | not stated |
+| `SUB_AGENT_SPAWNED` | AL.x-SPAWN | §23.2 | registered | no mapping stated | not stated |
+| `QUALITY_VIOLATION` | QV.x-VALIDATOR | §23.2 | registered | no mapping stated | not stated |
+| `POLICY_VIOLATION` | POLICY-ENFORCER | §23.2 | registered | named in this document | durable (§23.3) |
+| `PROVIDER_UNAVAILABLE` | T3.x-ROUTER | §23.2 | registered | no mapping stated | not stated |
+| `EXECUTION_ADMITTED` | ESM | §42.14 | registered | no mapping stated | not stated |
+| `EXECUTION_SUPERSEDED` | SPM | §42.14 | registered | no mapping stated | not stated |
+| `EXECUTION_SUSPENDED` | ESM | §42.14 | registered | no mapping stated | not stated |
+| `EXECUTION_RESUMED` | RCO | §42.14 | registered | no mapping stated | not stated |
+| `EXECUTION_TERMINAL` | ESM | §42.14 | registered | no mapping stated | not stated |
+| `CONTEXT_TIER_VIOLATION` | CIG | §42.14 | registered | no mapping stated | not stated |
+| `CONTEXT_EXPANDED` | CEC | §42.14 | registered | no mapping stated | not stated |
+| `CONTEXT_EXPANSION_BLOCKED` | CEC | §42.14 | registered | no mapping stated | not stated |
+| `PERMISSION_SCOPE_REDUCED` | PRV | §42.14 | registered | no mapping stated | not stated |
+| `POLICY_REVALIDATION_REQUIRED` | DPE | §42.14 | registered | no mapping stated | not stated |
+| `MODEL_FAILOVER_ACTIVATED` | CAR | §42.14 | registered | no mapping stated | not stated |
+| `STALE_RESULT_REJECTED` | SRP | §42.14 | registered | no mapping stated | not stated |
+| `CHECKPOINT_WRITTEN` | CPM | §42.14 | registered | no mapping stated | not stated |
+| `RECONCILIATION_FAILED` | RE | §42.14 | registered | no mapping stated | not stated |
+| `BUDGET_THROTTLED` | SGE | §43.11 | registered | no mapping stated | not stated |
+| `BUDGET_HALTED` | SGE | §43.11 | registered | no mapping stated | not stated |
+| `RUNAWAY_COST_DETECTED` | SGE | §43.11 | registered | no mapping stated | not stated |
+| `DATA_CLASSIFIED_SENSITIVE` | DGE | §43.11 | registered | no mapping stated | not stated |
+| `DELETION_PROPAGATED` | DGE | §43.11 | registered | no mapping stated | not stated |
+| `TOOL_TRUST_QUARANTINED` | TMG | §43.11 | registered | no mapping stated | not stated |
+| `APPROVAL_REQUESTED` | HAG | §43.11 | registered | no mapping stated | not stated |
+| `APPROVAL_RESOLVED` | HAG | §43.11 | registered | no mapping stated | not stated |
+| `CONTENT_SCREENING_REJECTED` | CIS | §43.11 | registered | no mapping stated | not stated |
+| `CONTENT_SCREENING_UNAVAILABLE` | CIS | §43.11 | registered | no mapping stated | not stated |
+| `FEASIBILITY_TIER_DECLARED` | FTR | §43.11 | registered | no mapping stated | not stated |
+| `FEASIBILITY_TIER_DOWNGRADED` | FTR | §43.11 | registered | no mapping stated | not stated |
+| `CROSS_EXECUTION_CONFLICT` | XEC | §43.11 | registered | no mapping stated | not stated |
+| `OPTIMIZATION_DEPTH_SHED` | SPC | §43.11 | registered | no mapping stated | not stated |
+| `VERIFIER_DRIFT_DETECTED` | VCL | §43.11 | registered | no mapping stated | not stated |
+| `IDENTITY_RESOLUTION_FAILED` | Trusted Identity and Tenant Scope Resolution | §23.4 | PROPOSED, not registered | no mapping stated | not stated |
+| `TENANT_SCOPE_MISMATCH` | Trusted Identity and Tenant Scope Resolution | §23.4 | PROPOSED, not registered | no mapping stated | not stated |
+| `CONTEXT_SCOPE_VIOLATION` | The verifying operation boundary | §23.4 | PROPOSED, not registered | no mapping stated | not stated |
+| `CACHE_ISOLATION_VIOLATION` | T2.x-CACHE | §23.4 | PROPOSED, not registered | named in this document | not stated |
+
+**Result:** 10 of 47 event types are named anywhere in this document; **37 have no stated consumer** (no dashboard tile, alert, audit mapping or metric derivation), including every execution-truth and governance event (`EXECUTION_*`, `CONTEXT_*` beyond pruning, `BUDGET_*`, `DELETION_PROPAGATED`, `TOOL_TRUST_QUARANTINED`, `APPROVAL_*`, `CONTENT_SCREENING_*`, `CROSS_EXECUTION_CONFLICT`, `VERIFIER_DRIFT_DETECTED`) and the standard events `AGENT_EARLY_EXIT`, `SUB_AGENT_SPAWNED`, `QUALITY_VIOLATION`, `PROVIDER_UNAVAILABLE` and `CONTEXT_COMPRESSED`. Several have a metric in the governance documents instead (for example `tmg.schema_staleness_event.count` in `security.md`), which is consumed here at the metric level, so a missing event mapping is not a missing capability, but the event-to-metric derivation is stated nowhere. Only `POLICY_VIOLATION` and `AUDIT` events have a durability rule in §23.3; no source says whether the governance events (for example `BUDGET_HALTED`, `APPROVAL_RESOLVED`, `CONTENT_SCREENING_REJECTED`) must be durable, although several record security decisions. The four §23.4 events are unattributable or tenant-scope events whose destination is blocked by `SOURCE-GAP-EXECPLAN-49` (`OBS-TSC-EVENTS`) and are not mapped. Separately, the `AuditRecord.action` values cited in §27 (`CONTEXT_PRUNED`, `CONTEXT_ADMITTED`, `STAGE_SKIPPED`) are illustrative: `AuditRecord.action` and `event_type` are free strings with no registry, `CONTEXT_PRUNED` is an event type rather than an action, and `CONTEXT_ADMITTED` and `STAGE_SKIPPED` are defined nowhere. **Needs from the Architect:** which events each dashboard tier and alert consumes, which governance events are durable, and an action registry for `AuditRecord`; none is decided here.
+
 ## 11. Audit / Explainability Pipeline
 
 See §27 (Decision Explainability, the dedicated major section) for the full six-category treatment. This section states the pipeline mechanics: every `AuditRecord` (§19.5) and `ExplanationRecord` (§29.1) write is synchronous with the decision it documents (not a best-effort side-channel, per `architecture.md` §47.16), is durably stored (never sampled away, §16), and is retrievable via the audit/debug query interface (§12 below) scoped by `request_id`/`tenant_id`. This document does not redefine either schema.
