@@ -664,7 +664,7 @@ Each changed source/governance file was committed separately to remote `main`:
 - `7e51693` — Edge-case decision provenance correction.
 - `f5e220b` — canonical register §S status and lineage update.
 
-Remote read-back verified 102 rows and 102 unique IDs; dispositions 53/12/1/11/24/1; primary-domain totals A–L 1/12/11/14/19/4/2/1/11/5/11/11; and the disposition-by-domain matrix above. The next report/register revision commits are recorded separately below when made.
+Remote read-back verified 102 rows and 102 unique IDs; dispositions 53/12/1/11/24/1; primary-domain totals A–L 1/12/11/14/19/4/2/1/11/5/11/11; and the disposition-by-domain matrix above. This S4-19 section was added to the existing cumulative report in its own follow-on documentation commit.
 
 No Java, production source code, execution-plan authorization state, ADR or capability-gate state was changed. No Maven build, test suite, provider call, measurement, or gated EXE/REM unit was executed.
 
