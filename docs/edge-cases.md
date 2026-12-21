@@ -4573,8 +4573,8 @@ The edge cases in this section arise from conditions the static pipeline model (
 
 **Expected Behavior:**
 1. Per-call context subset variation is expected and requires no corrective action by itself.
-2. A need for previously-omitted context is handled via `ContextExpansionRequest` → CEC's protocol (ARCH §46.2.7): validate freshness, estimate token cost, admit if budget permits, else suspend and surface `EXPANSION_BUDGET_EXCEEDED`.
-3. Re-admission increments `context_version` and is recorded as a `ContextMutation`, like any other context change.
+2. A need for previously-omitted context is handled via `ContextExpansionRequest` → CEC's protocol (ARCH §46.2.7): check scope, authorization and (for content obtained anew) CIS screening, which refuse fail-closed with `REFUSED` (INTF §42.7); then validate freshness, estimate token cost, admit if budget permits, else suspend and surface `EXPANSION_BUDGET_EXCEEDED`.
+3. Re-admission increments `context_version` and is recorded as a `ContextMutation`, like any other context change. A refused re-admission returns no item content and does not fall back to an ungoverned re-prompt.
 
 **Fallback/Recovery:** CEC's defined expansion protocol; suspend if budget is insufficient rather than silently truncating something else to make room.
 
@@ -4584,6 +4584,7 @@ The edge cases in this section arise from conditions the static pipeline model (
 
 **Testing Requirements:**
 - Test: Model response indicates a need for previously-omitted context → assert the request goes through CEC's protocol, not an ungoverned re-prompt.
+- Test (added Stage 4 continuation 5): the omitted item's source access has been revoked since eviction, or its stored identity pair differs from the resolved scope, or re-fetched content is rejected or quarantined by CIS → assert `REFUSED` with the matching `refusal_cause`, no content returned, and no admission.
 
 ---
 

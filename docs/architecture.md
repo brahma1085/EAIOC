@@ -3326,15 +3326,22 @@ If any check fails: block the next step; surface the specific failure to the cal
 
 **Purpose:** Handle re-admission of previously evicted context items when found necessary for task completion.
 
-**Inputs:** `ContextExpansionRequest` from any pipeline stage or sub-agent.
-**Outputs:** `ContextExpansionResponse` (ADMITTED | FRESHNESS_INVALID | BUDGET_EXCEEDED | SUSPENDED).
+**Inputs:** `ContextExpansionRequest` from any pipeline stage or sub-agent, with the resolved scope (`TenantIsolationContext`, §49) and the current `AuthenticationContext` as separate inputs (interfaces §27.3 TS-1, TS-3).
+**Outputs:** `ContextExpansionResponse` (ADMITTED | FRESHNESS_INVALID | BUDGET_EXCEEDED | SUSPENDED | REFUSED).
 
-**Protocol:**
-1. Validate freshness of the requested item (if external).
-2. Estimate token cost of re-admission.
-3. If cost fits within remaining budget: re-admit and increment `context_version`.
-4. If cost exceeds budget: suspend workflow; surface `EXPANSION_BUDGET_EXCEEDED` to caller.
-5. If freshness invalid: re-fetch from source before re-admission.
+**Admission contract (Stage 4 continuation 5, `ARCH46-CEC-ADMISSION`).** What is admitted: one item that is held in `LogicalTaskContext` but absent from the current `ModelAdmittedContext` (PS §51.3, §51.4), addressed by `item_id` within the resolved scope only. CEC is the only path by which such an item re-enters a call (`EC-122`); a caller may not re-prompt around it. CEC owns the admission decision. It does not own authorization (PRV and `AuthorizationService`), integrity screening (CIS) or scope resolution (§49); it invokes them and refuses when they do not allow. Admission evidence that is missing, malformed, stale or conflicting is never read as permission: the request is `REFUSED`, fail-closed (PS §51.10: an authorization or integrity failure is never a silent pass-through).
+
+**Protocol (checks 1–3 are security checks and run before any freshness, cost or budget step):**
+1. **Scope (TS-3, TS-5, TS-6, TS-8).** The caller's `scope` must equal the execution's resolved scope, `item_id` is resolved within that scope only, and the stored item's identity pair must equal `scope`. Any mismatch, or an item not found in scope, returns `REFUSED(SCOPE_MISMATCH)`, returns no content, and records the violation (`CONTEXT_SCOPE_VIOLATION`, class `INPUT_ITEM`). `RESTORE_ORIGINAL` is never applied.
+2. **Authorization.** The item's source must be accessible now under the current authentication context (`check_data_access`, interfaces §21.2); an item whose dependent data PRV has marked `BLOCKED` or `SCOPE_REDUCED` is not admissible (§46.2.8). A denial, or an authorization check that cannot be completed, returns `REFUSED(NOT_AUTHORIZED)` and is recorded in the audit trail without item content. Eviction does not preserve the earlier grant: the check is repeated at every re-admission.
+3. **Integrity (SEC-016).** Content CEC obtains anew (any re-fetch from an external source, including step 5) is untrusted until CIS returns `PASS` and is screened before it is admitted or counted. `REJECT`, `QUARANTINE` and `SCREENING_UNAVAILABLE` return `REFUSED(SCREENING_FAILED)`; none is admitted. Content restored unchanged from `LogicalTaskContext` is not screened a second time: it was admitted under the same invariant, which admits nothing unscreened.
+4. **Freshness.** If the item is external (or `freshness_required`), validate freshness. If it is stale, re-fetch from source and apply check 3 to the fetched content; if no valid fresh content can be obtained, return `FRESHNESS_INVALID`.
+5. **Cost.** Estimate the token cost of re-admission from the content that will actually be admitted (after any re-fetch).
+6. **Budget.** If the cost fits within the remaining budget: re-admit, increment `context_version`, record a `ContextMutation` (`EC-122`). If it does not: suspend the workflow and surface `EXPANSION_BUDGET_EXCEEDED` to the caller (PS §51.4(d)); nothing else is silently truncated to make room.
+
+**Outcomes.** `ADMITTED` carries `new_token_cost` and `new_context_version`. `FRESHNESS_INVALID`, `BUDGET_EXCEEDED`/`SUSPENDED` and `REFUSED` carry no item content. `REFUSED` is terminal for that request and is a fail-closed security outcome, not an optimization failure: it does not fall back to the unoptimized path and does not suspend the execution by itself.
+
+*Provenance:* the check order and the `REFUSED` outcome are derived from the cited invariants (TS-1..TS-9, SEC-016, PS §51.10, §46.2.8); the Problem Statement and Engineering Specification state the freshness, cost and budget steps (PS §51.4) but not the three security checks. Re-ordering freshness, re-fetch and cost (the earlier text estimated cost before the re-fetch it could change) is a sequencing correction with the same basis. No runtime exists: CEC is documented and designed here, not implemented, tested or integrated.
 
 ---
 

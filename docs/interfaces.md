@@ -2828,6 +2828,7 @@ Status values: **CARRIES** (both identifiers present), **INHERITS** (scope inher
 | `ReversibilityRecord` in `PruningResult` and `CompressionResult` | INHERITS | The enclosing result | The result pair | Output verification | — |
 | `ReversibilityRecord` in `ContextMutation`, `ExecutionStateSnapshot`, `CheckpointRecord` | NONCONFORMANT (organization) | Execution-managed containers | None: `ExecutionHandle` carries tenant only | Tenant-only cross-check (TS-3) | `-50`; organization unverifiable at container level, so dependent behavior-bearing paths stay blocked; depends on `-40` |
 | `ReversibilityRecord` in a standalone store (§22.3 recovery pointer) | NONCONFORMANT | None defined (§38 Q3 leaves persistence open) | None | None | `-51`; a persisted record read under another scope cannot be verified at record level; decision needed on whether the record itself carries the pair |
+| `ContextExpansionRequest`, `ContextExpansionResponse` (§42.7) | INHERITS | The `request_expansion` operation | The explicit `scope` input (TS-3), with `auth` as the separate authenticated input | Item-pair verification and scope-bound `item_id` resolution before any content is read (TS-5, TS-6); mismatch returns `REFUSED(SCOPE_MISMATCH)` (TS-8) | Carries no pair of its own; the execution-managed-container organization limit of `-50` applies to the `ContextMutation` it records |
 | `DependencyGraph` | CARRIES | — | The scope under which it was built | Scope input matched on every graph operation | — |
 | `GraphNode`, `GraphEdge` | INHERITS | `DependencyGraph` | Its pair | Graph operations are scope-bound (TS-6) | — |
 | `LogicalTaskContextSnapshot`, `ModelAdmittedContext`, `ContextMutation`, `ContextMutationResult`, `CheckpointRecord`, `ExecutionStateSnapshot` | NONCONFORMANT (organization; tenant by cross-check only) | Execution-managed containers | None | TS-3 tenant-only cross-check; items inside carry and are verified | `-50`; depends on `-40` |
@@ -4050,7 +4051,11 @@ TierViolation {
 
 ```
 interface ContextExpansionController {
-  request_expansion(request: ContextExpansionRequest) -> ContextExpansionResponse
+  // TS-1/TS-3: scope is the resolved scope; auth is the authenticated identity it was resolved from
+  // (a separate input). ContextExpansionRequest carries no pair of its own.
+  request_expansion(scope: TenantIsolationContext,
+                    auth: AuthenticationContext,
+                    request: ContextExpansionRequest) -> ContextExpansionResponse
 }
 
 ContextExpansionRequest {
@@ -4061,7 +4066,8 @@ ContextExpansionRequest {
 }
 
 ContextExpansionResponse {
-  status:          enum { ADMITTED, FRESHNESS_INVALID, BUDGET_EXCEEDED, SUSPENDED }
+  status:          enum { ADMITTED, FRESHNESS_INVALID, BUDGET_EXCEEDED, SUSPENDED, REFUSED }
+  refusal_cause:   enum { SCOPE_MISMATCH, NOT_AUTHORIZED, SCREENING_FAILED } | null   // non-null iff status = REFUSED; fail-closed, no item content
   new_token_cost:  integer | null
   new_context_version: integer | null    // Incremented on ADMITTED
   suspension_event: SuspensionEvent | null    // Populated on SUSPENDED
@@ -4078,7 +4084,7 @@ SuspensionEvent {
 
 ---
 
-> **Re-admission carries no explicit authorization, integrity or scope step, and no denial outcome (Stage 4, 2026-12-21; new gap `ARCH46-CEC-ADMISSION`).** `request_expansion` takes `execution_id` and `item_id` only, and `architecture.md` §46.2.7's protocol checks freshness and budget but not whether the item may still be admitted. Cross-cutting rules already apply to a re-admitted item and are not weakened here: current authorization is evaluated by PRV and `AuthorizationService` (§21), an item re-fetched from an external source must be screened by CIS and return `PASS` before admission (§43.5 invariant, `SEC-016`: "for every `source` value"), each item's identity pair is verified against the resolved scope (§27.3 TS-5), and `item_id` is unique only within one scope (`EC-220`). But `ContextExpansionResponse.status` has no outcome for "not authorized", "screening failed" or "scope mismatch", so a conforming implementation has no contract-level way to refuse a re-admission except by overloading `FRESHNESS_INVALID`, which would misreport the cause. Only `EC-122` mentions CEC substantively. **Recommended, not applied:** state the three pre-admission checks in the §46.2.7 protocol, ahead of the freshness step, and add a fail-closed refusal status to the response (a MAJOR change under §24.1). Until decided, an implementation must not re-admit an item without performing those checks and must fail closed. No contract is changed here.
+> **Re-admission authorization, integrity and scope: RESOLVED (Stage 4 continuation 5, 2026-12-21; `ARCH46-CEC-ADMISSION`).** The contract above now carries the resolved `scope` and the current `auth` (TS-1, TS-3; §21.2) and a fail-closed `REFUSED` status with a `refusal_cause`. The protocol and ordering are in `architecture.md` §46.2.7: scope (TS-5, TS-6, TS-8; `CONTEXT_SCOPE_VIOLATION`, class `INPUT_ITEM`), then authorization (`check_data_access`; PRV `BLOCKED`/`SCOPE_REDUCED` items are not admissible), then CIS screening of any content obtained anew (`SEC-016`; §43.5 invariant), then freshness, cost and budget. `REFUSED` returns no item content, is not an optimization failure (no fallback to the unoptimized path), and is recorded per TS-9 with the validated pair and opaque references only. **Basis and limits:** the three checks and the outcome are derived from TS-1..TS-9, `SEC-016` and PS §51.10, not stated for CEC by any source; whether a refusal is a MAJOR change under §24.1 is moot here (required-input and enum additions, no producer or consumer exists; same treatment as the §1.4/§24.1 note in the 1.4.0 history). A per-schema `schema_version` question stays `SOURCE-GAP-EXECPLAN-51`. A material choice is **not** open: nothing here depends on an organization hierarchy. **Not decided here (no owner choice needed, unrelated to admission):** `BUDGET_EXCEEDED` and `SUSPENDED` are both listed although one budget refusal produces a suspension; `architecture.md` §46.2.7 and §42.15 treat them as the condition and the resulting state. Documented and designed only; CEC has no implementation (`control_plane/` contains no CEC type).
 
 ### 42.8 Permission Revalidation (PRV)
 
@@ -4338,7 +4344,7 @@ The following rows extend the Per-Stage Fallback Requirements table in §22.2:
 | CVM — tier violation | EVICTION_PROHIBITED; block stage | No (fail-closed) |
 | CIG — `TIER_VIOLATION` | Block inference; surface to caller | No (fail-closed) |
 | CEC — `BUDGET_EXCEEDED` | Suspend workflow; surface event | Yes (structured partial) |
-| CEC — authorization, screening or scope check fails on re-admission | Refuse the re-admission and fail closed (derived from the PRV row and the §43.5 invariant, `SEC-016`; no response status exists for it yet, `ARCH46-CEC-ADMISSION`) | No (fail-closed; derived) |
+| CEC — authorization, screening or scope check fails on re-admission | Refuse the re-admission and fail closed: `REFUSED` with `refusal_cause` `NOT_AUTHORIZED`, `SCREENING_FAILED` or `SCOPE_MISMATCH` (§42.7; derived from the PRV row, the §43.5 invariant, `SEC-016` and TS-8; `ARCH46-CEC-ADMISSION` resolved) | No (fail-closed; derived) |
 | WVM — cannot be consulted before a tool call or sub-agent spawn | Block that call or spawn (derived from the §42.3 invariant that WVM "must be consulted before every tool call and sub-agent spawn"; not stated as a failure rule) | No (fail-closed; derived) |
 | RE — any of the six checks fails | Block the next pipeline step and surface the specific failure (§42.5 invariant, stated); check 6, model availability, defers to the CAR row | No (fail-closed) |
 | SPM — the audit entry for the superseded or the new execution cannot be written | Fail closed: supersession is not completed and the new execution is not admitted; surface the failure (stated: Problem Statement §51.7 requires the SUPERSEDED mark in the audit record, and §51.10 fails a request whose mandatory audit write fails; `EC-198`) | No (fail-closed; stated) |
@@ -4355,7 +4361,7 @@ The following rows extend the Per-Stage Fallback Requirements table in §22.2:
 
 ---
 
-> **Fail-safe classification completed (Stage 4 continuation 4, 2026-12-21; `ARCH46-FAILSAFE-ROWS` resolved).** The table had 11 rows for 13 components. It now classifies every component: RE, WVM and CEC refusals (earlier in Stage 4), and SPM and CPM above, each marked *stated* (a source says it) or *derived* (it follows from a cited invariant and no source states it). Sources: Problem Statement §51.6, §51.7, §51.10; `architecture.md` §46.2.4, §46.2.12; §42.3 and RCO invariants; root rules 2 and 5. Traceability to existing edge cases: CPM `EC-088`, `EC-090`, `EC-130`; SPM `EC-100`, `EC-101`, `EC-102`, `EC-103`, `EC-129`, `EC-131`. **Disclosed limitation:** no edge case or scenario exercises the *failure* of a supersession step or of an explicit-checkpoint write (the cited ones cover races, ownership and integrity), so the derived rows have no dedicated test requirement yet; adding edge cases would change the corpus-wide counts (`SOURCE-GAP-EXECPLAN-52`) and is not done here. The CEC refusal status itself is still `ARCH46-CEC-ADMISSION`.
+> **Fail-safe classification completed (Stage 4 continuation 4, 2026-12-21; `ARCH46-FAILSAFE-ROWS` resolved).** The table had 11 rows for 13 components. It now classifies every component: RE, WVM and CEC refusals (earlier in Stage 4), and SPM and CPM above, each marked *stated* (a source says it) or *derived* (it follows from a cited invariant and no source states it). Sources: Problem Statement §51.6, §51.7, §51.10; `architecture.md` §46.2.4, §46.2.12; §42.3 and RCO invariants; root rules 2 and 5. Traceability to existing edge cases: CPM `EC-088`, `EC-090`, `EC-130`; SPM `EC-100`, `EC-101`, `EC-102`, `EC-103`, `EC-129`, `EC-131`. **Disclosed limitation:** no edge case or scenario exercises the *failure* of a supersession step or of an explicit-checkpoint write (the cited ones cover races, ownership and integrity), so the derived rows have no dedicated test requirement yet; adding edge cases would change the corpus-wide counts (`SOURCE-GAP-EXECPLAN-52`) and is not done here. The CEC refusal status is defined in §42.7 (`ARCH46-CEC-ADMISSION`, resolved in Stage 4 continuation 5).
 
 ### 42.16 Consistency Check (§42)
 
