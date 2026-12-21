@@ -3803,7 +3803,14 @@ interface ExecutionStateManager {
   reconcile(execution_id: string)                                -> ReconciliationResult
   terminal(execution_id: string, state: TerminalState,
            reason: string)                                       -> AuditRecord
+  transition(execution_id: string,
+             to_state: enum { PLANNING, EXECUTING, SUSPENDED, RESUMING },
+             substate: SuspensionSubstate | null,
+             cause: string)                                      -> ExecutionStateSnapshot   // only the transitions of ARCH 46.3
 }
+
+SuspensionSubstate: enum { WAITING_USER, PROVIDER_UNAVAILABLE, BUDGET_EXCEEDED, POLICY_REVALIDATION,
+                           PERMISSION_BLOCKED, AWAITING_APPROVAL }   // the last is derived, see the note below
 
 ExecutionHandle {
   execution_id:    string    // Immutable UUID; issued at admit()
@@ -3822,6 +3829,8 @@ ExecutionStateSnapshot {
   token_ledger:        TokenLedgerSnapshot
   reversibility_records: ReversibilityRecord[]
   quality_gate_results:  map<string, QualityGateResult>
+  lifecycle_state:     enum { ADMITTED, PLANNING, EXECUTING, SUSPENDED, RESUMING, TERMINAL }
+  suspension_substate: SuspensionSubstate | null   // non-null iff lifecycle_state = SUSPENDED
   terminal_state:      TerminalState | null
   snapshot_timestamp:  ISO8601 string
 }
@@ -3851,6 +3860,8 @@ TerminalState {
 ```
 
 > **Invariant:** No optimization decision may proceed without a prior successful `reconcile()` call on the current `execution_id`.
+>
+> **Lifecycle position (Stage 4 continuation 7, `INTF-ESM-LIFECYCLE`).** `architecture.md` §46.3 defines an execution state machine that ESM "enforces", and §46.2.1 says ESM owns all mutable execution state, but neither the state list nor this interface carried the machine's current position or a way to move it: only `terminal_state` existed, so `SUSPENDED_*`, `RESUMING` and the events `EXECUTION_SUSPENDED` and `EXECUTION_RESUMED` (§42.14, which carry `suspension_substate`) had nothing to read from or write to. `lifecycle_state`, `suspension_substate` and `transition()` carry it; `transition()` accepts only the transitions listed in §46.3 (`ADMITTED`→`PLANNING`→`EXECUTING`, `EXECUTING`→`SUSPENDED`, `SUSPENDED`→`RESUMING`→`EXECUTING`; `RESUMING`→`FAILED`/`CANCELLED` and every terminal entry go through `terminal()`) and rejects the rest; terminal states are final. The `SUSPENDED_*` substates of §46.3 are the enum above; `AWAITING_APPROVAL` is **derived**: `architecture.md` §47.2.4 says an action pending approval "follows the same suspension handling as Section 46.3's `SUSPENDED_*` states" and §46.3 has no substate for it, so one is added (additive). **Mapping of the three suspension vocabularies (derived from the cited sources):** `InterruptionDetail.cause` (§25.3) `USER_CANCELLATION` → `WAITING_USER`; `PROVIDER_UNAVAILABLE` → `PROVIDER_UNAVAILABLE`; `EXPANSION_BUDGET_EXCEEDED`, `BUDGET_OVERFLOW` and `BUDGET_EXHAUSTED` → `BUDGET_EXCEEDED` (`SCN` tier-violation scenario: "EXECUTING → SUSPENDED_BUDGET_EXCEEDED" for an overflow); `AWAITING_APPROVAL` → `AWAITING_APPROVAL`; a policy or permission change suspends with `POLICY_REVALIDATION` or `PERMISSION_BLOCKED` and has no caller-facing PARTIAL cause. `WorkflowState.suspension_markers[].cause` (§42.3: `USER_CANCELLATION`, `TIMEOUT`, `PROVIDER_OUTAGE`, `BUDGET_EXHAUSTION`, `SECURITY_EVENT`, `POLICY_REVALIDATION`) is the record of why a marker was written, not a second state. **Not decided:** the lifecycle position after a `TIMEOUT` (PS §51.5 and the Specification say checkpoint and return PARTIAL; no source says whether the execution is then suspended, in which substate, or `EXPIRED`) — registered as `ESM-TIMEOUT-LIFECYCLE`; a `SECURITY_EVENT` rejects (PS §51.10) and is not a suspension.
 
 ---
 
@@ -4119,7 +4130,15 @@ ContextIntegrityResult {
   status:           enum { VALID, OVERFLOW_EVICTION_REQUIRED, TIER_VIOLATION }
   tokens_over_budget: integer | null
   eviction_candidates: EvictionCandidate[]
+  compression_candidates: CompressionCandidate[]   // PS 51.4 steps 3-4: Tier 3 then Tier 2 compression before anything else
   tier_violations:   TierViolation[]
+  budget_breakdown:  map<string, integer> | null   // consumption by section; non-null iff status = TIER_VIOLATION from overflow (PS 51.4 step 5)
+}
+
+CompressionCandidate {
+  item_id:     string
+  tier:        enum { TIER_2, TIER_3 }    // Tier 2 may be compressed but never evicted while the task is active
+  token_count: integer
 }
 
 ContextEvictionPolicy {
@@ -4147,6 +4166,8 @@ TierViolation {
 ```
 
 > **Invariant:** `TIER_VIOLATION` blocks inference unconditionally. The caller must either raise the budget or accept a `PARTIAL` result. Silent truncation is prohibited.
+>
+> **Overflow outcomes (Stage 4 continuation 7, `INTF-ESM-LIFECYCLE`).** PS §51.4's protocol evicts Tier 4, then compresses Tier 3, then compresses Tier 2 (never evicting it), and only then returns `BUDGET_OVERFLOW` with a section-by-section breakdown; the result carried only eviction candidates, so the two compression steps and the breakdown had no representation. `compression_candidates` and `budget_breakdown` carry them. The status that blocks inference when no tier-permitted action fits the budget is `TIER_VIOLATION` (the scenario for Tier 0 and Tier 1 alone exceeding the window: "CIG returns `TIER_VIOLATION`... otherwise return `BUDGET_OVERFLOW`"); `BUDGET_OVERFLOW` is the name of the outcome surfaced to the caller as `InterruptionDetail.cause` (§25.3) with that breakdown, and the execution moves to `SUSPENDED_BUDGET_EXCEEDED` (§42.1). A larger-window model, when CAR finds one that policy permits, is tried before the overflow is surfaced (same scenario). Derived: the field names and the status-to-outcome reading.
 
 ---
 

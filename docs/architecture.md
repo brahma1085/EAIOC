@@ -3225,6 +3225,7 @@ This architecture document has been cross-referenced against the authoritative p
 - `reversibility_records` (append-only)
 - `quality_gate_results` (per gate, per stage)
 - `terminal_state` (COMPLETED | FAILED | CANCELLED | SUPERSEDED | EXPIRED)
+- `lifecycle_state` and `suspension_substate` (the position in the §46.3 state machine; added Stage 4 continuation 7, see interfaces §42.1)
 
 **Operations:**
 ```
@@ -3233,6 +3234,7 @@ apply_mutation(execution_id, mutation) → ExecutionStateSnapshot
 checkpoint(execution_id) → CheckpointRecord
 reconcile(execution_id) → ReconciliationResult
 terminal(execution_id, terminal_state, reason) → AuditRecord
+transition(execution_id, to_state, substate, cause) → ExecutionStateSnapshot
 ```
 
 **Invariant:** No optimization decision may proceed without calling `reconcile()` first.
@@ -3443,8 +3445,8 @@ Corrected in Stage 4 continuation 6: steps 4 and 5 were reversed against the Spe
 5. Consult WVM `completed_actions` — skip all completed steps.
 6. Run SRP on all external context items.
 7. Run RE to confirm full state consistency.
-8. If all pass: `RESUME` from the first unresolved step.
-9. If objective already satisfied: `RESULT_ALREADY_AVAILABLE`.
+8. If objective already satisfied: `RESULT_ALREADY_AVAILABLE`.
+9. If all pass: `RESUME` from the first unresolved step. (Steps 8 and 9 were reversed against Engineering Spec §41.6 steps 7 and 8 and interfaces §42.13; corrected Stage 4 continuation 7.)
 10. If any step 2–7 fails: `PRECONDITION_FAILED` with specific cause.
 
 **Invariant:** Resume NEVER blindly replays completed steps.
@@ -3487,6 +3489,7 @@ SUSPENDED substates:
   SUSPENDED_BUDGET_EXCEEDED     (context expansion request pending)
   SUSPENDED_POLICY_REVALIDATION (security policy change; revalidating)
   SUSPENDED_PERMISSION_BLOCKED  (permission scope reduced; awaiting resolution)
+  SUSPENDED_AWAITING_APPROVAL   (HAG approval pending; derived from section 47.2.4, added Stage 4 continuation 7)
 ```
 
 Valid transitions:
