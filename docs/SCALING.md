@@ -74,9 +74,9 @@ This document answers **"can the system handle this workload safely?"** — dist
 
 Rather than force a catalog into existence to match the chain's stylistic pattern, this document introduces a new `SC-NNN` series only for the distinct, independently-scaled surfaces it itself must plan capacity for — one entry per upstream-owned mechanism this document layers throughput/trigger detail on top of, plus the two mechanisms (`SPC`, `XEC`) that have no other capacity-planning home. This breakdown is `SOURCE-DERIVED`: the *existence* of eight independently-scaled surfaces follows from the fact that eight prior documents each own a distinct mechanism/resource with its own capacity behavior, but the *specific eight-entry decomposition and every threshold under it* is this document's own synthesis, not an upstream-defined catalog. See §46 for the full table.
 
-## 6. Scaling Dimensions
-
 > **Namespace note (added 2026-12-21):** `SC-NNN` in this document is the **Scaling Capacity** series (`SC-001`–`SC-008`). `security.md` §28 independently defines a different `SC-001`–`SC-018` **Security Control** catalog. The two share a prefix but have different meanings. Cross-document citations must name the document, for example "`SCALING.md` `SC-002`" or "`security.md` `SC-016`"; a bare `SC-nnn` is ambiguous. No identifier was renumbered. See the ID-namespace note in `requirements-traceability.md`.
+
+## 6. Scaling Dimensions
 
 **`SOURCE-DERIVED`, from the request pipeline's own structure (`architecture.md` §8–§9, §18, §26):** requests/sec alone is not a sufficient capacity model for EAIOC, because a single incoming request can fan out into a highly variable amount of downstream work. Four dimension groups matter jointly:
 
@@ -392,6 +392,8 @@ Per §5's decision: eight independently-scaled surfaces, `SOURCE-DERIVED`, not a
 `SOURCE-GAP-SCALING-04` — **No scenario or edge case exercises multi-tenant capacity fairness/noisy-neighbor behavior.** *Source:* `scenario-matrix.md` Domain Z (data/retrieval isolation only) and full edge-case search. *Why it matters:* §16's fairness mechanisms are `PROPOSED METHODOLOGY` with no validating scenario. *Proposed treatment:* recorded; not force-fit. *Blocking:* No.
 
 `SOURCE-GAP-SCALING-05` — **No canonical scaling/capacity catalog exists upstream** (see §5). *Source:* full-text search across `architecture.md`/`interfaces.md`/`conventions.md`. *Why it matters:* this document's own `SC-NNN` series (§46) is `SOURCE-DERIVED`, not upstream-defined, and a future architecture amendment could define a competing canonical catalog that would need reconciliation. *Proposed treatment:* flagged for architecture-owner awareness; not treated as blocking. *Blocking:* No.
+
+`SOURCE-GAP-SCALING-06` — **Durable-record storage growth and residency-constrained regional capacity are not covered by any `SC-NNN` entry.** *Source (found Stage 4, 2026-12-21):* `interfaces.md` §31.4 sets minimum retention of 7 years for audit records, 3 years for the cost ledger, 5 years for policy version history and 90 days for optimization traces, with maximum retention "Unlimited" for the first three; `architecture.md` §47 (T0.1 routing and T1.6/T1.7 caching) requires residency constraints to be honored. `SC-004` covers cache storage growth only, and this document contains no capacity treatment of audit, ledger, trace, checkpoint or memory storage, and none of regional capacity under a residency constraint (the word "residency" does not appear). *Why it matters:* unbounded maximum retention means durable-record storage grows with request volume and has no stated bound, and residency can split capacity by region. *Disposition:* **registered, not resolved**; no storage or regional figure is proposed here because no source defines one, and any such figure would be `PROPOSED DEFAULT — VALIDATE LOCALLY`. The storage backend decision is `ADR-0001`/`ADR-0002`/`ADR-0004`, all `PROPOSED`.
 
 ## 49. Source Contradictions
 
