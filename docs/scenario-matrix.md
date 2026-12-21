@@ -13831,6 +13831,489 @@ For each sampled scenario, the ten checks required (realistic trigger; internall
 
 **Semantic validation: PASS, 70/70 sampled scenarios (7 categories × 10 each).**
 
+## 52. Supplemental Coverage Register and Supplemental Scenarios — EC-214 to EC-222 (added 2026-12-21)
+
+This section is **outside the reconciled baseline** of this document. Baseline, unchanged: 263 scenarios, 30 domains, 213 edge cases (§48). No scenario, count, reverse-index entry or coverage figure above is changed. It concerns the nine edge cases added on 2026-10-26 (`edge-cases.md` `EC-214`–`EC-222`, tenant-scope contract, `interfaces.md` §27.3) and gap `XG-04` / `SOURCE-GAP-EXECPLAN-52`.
+
+**Result before authoring.** Comparison with the existing scenarios found that none cited or covered any of the nine (`EC-215`–`EC-221` cited nowhere; `EC-214` and `EC-222` only in baseline notes). Only `SCN-TEN-001`, `SCN-CMP-006` and `SCN-AUDIT-004` were read in full; others were searched by identifier only.
+
+**Supplemental scenarios.** Because each of the nine edge cases defines its trigger, detection, expected behavior, observability and testing requirements, one dedicated scenario was authored for each (and a tenth, `SCN-TSC-010`, for the cache identity-pair verification added to `EC-028` on 2026-10-26, gap `CCH-AUD-13`), in this document's own template, using only behavior stated by the edge case and by `interfaces.md` §27.3. They are tracked as a separate supplemental domain code `TSC` (`SCN-TSC-001`–`SCN-TSC-010`). **Counts, reported separately:** baseline 263 scenarios / 213 edge cases; supplemental 10 scenarios (nine for `EC-214`–`EC-222`, one for the `EC-028` amendment) / 9 new edge cases; combined 273 scenarios / 222 edge cases. No other document's count was changed. The supplemental scenarios are unreviewed drafts, and metric names and event types they mention are proposed, not registered (`interfaces.md` §23.4).
+
+| Edge case | Condition | Related existing scenarios, read in full (not covering) | Coverage now | Supplemental scenario |
+|---|---|---|---|---|
+| `EC-214` | Request tenant claim does not match the authenticated identity | `SCN-TEN-001` (tenant isolation, normal path; not a claim-versus-identity check) | covered by a supplemental scenario (Stage 4 table repair, 2026-12-21; content checked against the edge case) | `SCN-TSC-001` |
+| `EC-215` | Identity cannot be resolved before content processing | none found by identifier search | covered by a supplemental scenario (Stage 4 table repair, 2026-12-21; content checked against the edge case) | `SCN-TSC-002` |
+| `EC-216` | Mixed-tenant collection or foreign item presented to a context operation | none found by identifier search | covered by a supplemental scenario (Stage 4 table repair, 2026-12-21; content checked against the edge case) | `SCN-TSC-003` |
+| `EC-217` | Context operation emits an item with a missing or mismatched identity | none found by identifier search | covered by a supplemental scenario (Stage 4 table repair, 2026-12-21; content checked against the edge case) | `SCN-TSC-004` |
+| `EC-218` | Persisted or checkpointed context restored under a different scope | none found by identifier search | covered by a supplemental scenario (Stage 4 table repair, 2026-12-21; content checked against the edge case) | `SCN-TSC-005` |
+| `EC-219` | Memory record without a verifiable organization identity enters the context engine | none found by identifier search | covered by a supplemental scenario (Stage 4 table repair, 2026-12-21; content checked against the edge case) | `SCN-TSC-006` |
+| `EC-220` | Cross-tenant `item_id` collision in a dependency graph or identifier-keyed operation | none found by identifier search | covered by a supplemental scenario (Stage 4 table repair, 2026-12-21; content checked against the edge case) | `SCN-TSC-007` |
+| `EC-221` | Handoff or tool-output items presented with a foreign or missing identity | none found by identifier search | covered by a supplemental scenario (Stage 4 table repair, 2026-12-21; content checked against the edge case) | `SCN-TSC-008` |
+| `EC-222` | Mandatory security audit write fails during an isolation violation | `SCN-AUDIT-004` (decision-explanation audit failure, a different record class and outcome) | covered by a supplemental scenario (authored 2026-12-21; unreviewed) | `SCN-TSC-009` |
+| `EC-028` amendment (2026-10-26) | Cache hit whose identity pair differs from the resolved scope | not searched scenario-by-scenario in Stage 4; no baseline scenario was found citing the identity pair | covered by a supplemental scenario | `SCN-TSC-010` |
+
+### 52.1 Supplemental scenarios (domain code `TSC`)
+
+#### SCN-TSC-001 — Request Claim Does Not Match the Authenticated Identity Is Rejected Before Content Processing
+
+**Category:** Supplemental — Tenant Scope Contract (domain code `TSC`, outside the 263-scenario baseline)
+**Subcategory:** Request claim versus authenticated identity
+**Type:** Negative
+**Priority:** P0
+**Automation Candidate:** security test
+**Source Requirements:** INTF §27.3 TS-1, TS-2, TS-8, TS-9; ARCH §49; OBJ-014, SEC-003, NFR-004, AC-014 (as cited by EC-214)
+**Initial State:** A request is authenticated for tenant A and organization A1; the resolved scope is (A, A1), derived only from the authenticated identity.
+**Trigger:** The request claims tenant B; or tenant A with organization A2; or a pair that differs from (A, A1) only by case or by surrounding whitespace.
+**Relevant Context:** N/A — not applicable to this scenario.
+**Context Version:** N/A — not applicable to this scenario.
+**Workflow State/Version:** N/A — not applicable to this scenario.
+**Permission State:** The resolved scope comes only from the authenticated identity; the claim is never evidence of identity.
+**Policy State/Version:** N/A — not applicable to this scenario.
+**Model State:** N/A — not applicable to this scenario.
+**Provider State:** N/A — not applicable to this scenario.
+**Tool/MCP State:** N/A — not applicable to this scenario.
+**Cache State:** N/A — not applicable to this scenario.
+**Memory State:** N/A — not applicable to this scenario.
+**Expected Control Plane Decision:** Reject before any stage processes content; no optimization stage runs.
+**Expected Optimization Behavior:** No optimization stage runs or continues on the violating input; no optimization fallback applies to an isolation violation (INTF §27.3 TS-8).
+**Expected Security Behavior:** Exact, case-sensitive equality; nothing is trimmed, case-folded, defaulted or inferred. The error class is SECURITY (`OPT-3xxx`; no numeric code is allocated) and names the failure class only, with no foreign identifier or content. No `RESTORE_ORIGINAL` and no optimization fallback.
+**Expected Quality Behavior:** N/A — not applicable to this scenario.
+**Expected Cost Behavior:** N/A — not applicable to this scenario.
+**Expected Latency Behavior:** N/A — not applicable to this scenario.
+**Expected State Transition:** N/A — not applicable to this scenario.
+**Expected Recovery:** None (fail-closed). The request must be resubmitted with a matching pair.
+**Side-Effect Requirements:** None. Nothing is written to the claimed tenant's stream.
+**Idempotency Requirement:** N/A — not applicable to this scenario.
+**Audit/Observability Requirement:** Attributed to the validated authenticated pair only, recording which identifier kind mismatched (tenant, organization or both). The claimed value is not written to any audit or event stream. Proposed metric `security.identity.mismatch.count` and event type `TENANT_SCOPE_MISMATCH` (proposed, not registered; INTF §23.4).
+**Failure Classification:** Security failure.
+**Acceptance Criteria:** Given an authenticated pair and a differing claimed pair (a different tenant, a different organization, or a case or whitespace variant), then the request is rejected before content processing, no stage executes, no `RESTORE_ORIGINAL` or optimization fallback applies, and the claimed tenant's stream receives nothing.
+
+**Traceability:**
+- Problem Statement: SEC-003 (as cited by the edge case); OBJ-014; NFR-004; AC-014
+- Engineering Specification: not re-derived here; see the objective identifiers cited by the edge case
+- Architecture: §49 (Trusted Identity and Tenant Scope Resolution)
+- Interfaces: INTF §27.3 TS-1, TS-2, TS-8, TS-9; §21.1; §21.3; §23.4
+- Conventions: §13.11
+- Edge Cases: EC-214
+
+---
+
+#### SCN-TSC-002 — Identity That Cannot Be Resolved Is Rejected and Recorded Only in the Platform Security Audit Capability
+
+**Category:** Supplemental — Tenant Scope Contract (domain code `TSC`, outside the 263-scenario baseline)
+**Subcategory:** Unresolved identity
+**Type:** Negative
+**Priority:** P0
+**Automation Candidate:** security test
+**Source Requirements:** INTF §27.3 TS-1, TS-8, TS-9; INTF §27.4; ARCH §49; OBJ-014, SEC-003, NFR-004, AC-014 (as cited by EC-215)
+**Initial State:** A request arrives for which no authenticated identity can be established. This differs from EC-001, where a field is absent from an otherwise authenticated request.
+**Trigger:** The identity context is absent, expired or unverifiable, or the resolution step is unavailable (expired credentials, unavailable identity provider, malformed identity assertion).
+**Relevant Context:** N/A — not applicable to this scenario.
+**Context Version:** N/A — not applicable to this scenario.
+**Workflow State/Version:** N/A — not applicable to this scenario.
+**Permission State:** No resolved scope exists.
+**Policy State/Version:** N/A — not applicable to this scenario.
+**Model State:** N/A — not applicable to this scenario.
+**Provider State:** N/A — not applicable to this scenario.
+**Tool/MCP State:** N/A — not applicable to this scenario.
+**Cache State:** N/A — not applicable to this scenario.
+**Memory State:** N/A — not applicable to this scenario.
+**Expected Control Plane Decision:** Reject before content processing; no stage executes and no content is logged.
+**Expected Optimization Behavior:** No optimization stage runs or continues on the violating input; no optimization fallback applies to an isolation violation (INTF §27.3 TS-8).
+**Expected Security Behavior:** There is no safe default tenant. Claimed identifiers are not recorded as identity, and nothing is written to any tenant stream.
+**Expected Quality Behavior:** N/A — not applicable to this scenario.
+**Expected Cost Behavior:** N/A — not applicable to this scenario.
+**Expected Latency Behavior:** N/A — not applicable to this scenario.
+**Expected State Transition:** N/A — not applicable to this scenario.
+**Expected Recovery:** None (fail-closed).
+**Side-Effect Requirements:** None.
+**Idempotency Requirement:** N/A — not applicable to this scenario.
+**Audit/Observability Requirement:** No tenant attribution. Recorded only in the platform security audit capability (INTF §27.4): permitted failure metadata, the detecting responsibility, time, outcome and a well-formed request identifier if available. Proposed metric `security.identity.unresolved.count` and event type `IDENTITY_RESOLUTION_FAILED` (proposed, not registered). If the platform security audit capability is itself unavailable, the rejection stands (`SCN-TSC-009`).
+**Failure Classification:** Security failure.
+**Acceptance Criteria:** Given an absent, expired or unverifiable identity context, or an unavailable resolver, then the request is rejected before any stage runs, no tenant audit or event stream receives the event, and the platform security audit capability does.
+
+**Traceability:**
+- Problem Statement: SEC-003 (as cited by the edge case); OBJ-014; NFR-004; AC-014
+- Engineering Specification: not re-derived here; see the objective identifiers cited by the edge case
+- Architecture: §49 (Trusted Identity and Tenant Scope Resolution)
+- Interfaces: INTF §27.3 TS-1, TS-8, TS-9; §27.4; §21.1
+- Conventions: §13.11
+- Edge Cases: EC-215
+
+---
+
+#### SCN-TSC-003 — Mixed-Tenant Collection or Foreign Item Presented to a Context Operation Is Rejected as a Whole
+
+**Category:** Supplemental — Tenant Scope Contract (domain code `TSC`, outside the 263-scenario baseline)
+**Subcategory:** Input item verification
+**Type:** Negative
+**Priority:** P0
+**Automation Candidate:** security test
+**Source Requirements:** INTF §27.3 TS-5, TS-8, TS-9; ARCH §49; OBJ-014, SEC-003, NFR-004, AC-014 (as cited by EC-216)
+**Initial State:** A context operation (retrieval, pruning, deduplication, compression, reordering, dependency-graph build, freshness validation or resume validation) receives a `ContextItem[]`; the resolved scope is (A, A1).
+**Trigger:** One or more items carry a pair different from (A, A1), or carry no valid pair (a caller assembled items from several tenants, a store returned an item outside the scope, or an item has a blank or absent identity).
+**Relevant Context:** N/A — not applicable to this scenario.
+**Context Version:** N/A — not applicable to this scenario.
+**Workflow State/Version:** N/A — not applicable to this scenario.
+**Permission State:** The explicit resolved scope is the verification reference.
+**Policy State/Version:** N/A — not applicable to this scenario.
+**Model State:** N/A — not applicable to this scenario.
+**Provider State:** N/A — not applicable to this scenario.
+**Tool/MCP State:** N/A — not applicable to this scenario.
+**Cache State:** N/A — not applicable to this scenario.
+**Memory State:** N/A — not applicable to this scenario.
+**Expected Control Plane Decision:** Reject the request and return no partial result; a valid subset is not processed.
+**Expected Optimization Behavior:** No optimization stage runs or continues on the violating input; no optimization fallback applies to an isolation violation (INTF §27.3 TS-8).
+**Expected Security Behavior:** Every input item is verified against the resolved scope before use. A blank, null or case-different pair is rejected. Deduplication never treats items of different scopes as duplicates. No `RESTORE_ORIGINAL` (the original is the violating input). An item lacking a valid pair is never repaired by restamping.
+**Expected Quality Behavior:** N/A — not applicable to this scenario.
+**Expected Cost Behavior:** N/A — not applicable to this scenario.
+**Expected Latency Behavior:** N/A — not applicable to this scenario.
+**Expected State Transition:** N/A — not applicable to this scenario.
+**Expected Recovery:** None (fail-closed).
+**Side-Effect Requirements:** None; no partial output.
+**Idempotency Requirement:** N/A — not applicable to this scenario.
+**Audit/Observability Requirement:** Attributed to the validated scope with the operation, the violation class, counts and opaque item references only. No foreign tenant or organization identifier and no content is recorded or returned. Proposed metric `security.context_scope.violation.count` and event type `CONTEXT_SCOPE_VIOLATION` (proposed, not registered).
+**Failure Classification:** Security failure.
+**Acceptance Criteria:** Given a collection of N items in which one carries a foreign, blank, null or case-different pair, then the whole collection is rejected, no partial result is returned, and the audit record carries only counts and opaque references.
+
+**Traceability:**
+- Problem Statement: SEC-003 (as cited by the edge case); OBJ-014; NFR-004; AC-014
+- Engineering Specification: not re-derived here; see the objective identifiers cited by the edge case
+- Architecture: §49 (Trusted Identity and Tenant Scope Resolution)
+- Interfaces: INTF §27.3 TS-3, TS-5, TS-8, TS-9; §5.2–5.8
+- Conventions: §13.11
+- Edge Cases: EC-216
+
+---
+
+#### SCN-TSC-004 — Context Operation That Emits an Item With a Missing or Mismatched Identity Is Discarded and the Request Rejected
+
+**Category:** Supplemental — Tenant Scope Contract (domain code `TSC`, outside the 263-scenario baseline)
+**Subcategory:** Output item verification
+**Type:** Negative
+**Priority:** P0
+**Automation Candidate:** security test
+**Source Requirements:** INTF §27.3 TS-4, TS-5, TS-8, TS-9; ARCH §49; OBJ-014, SEC-003, NFR-004, AC-014 (as cited by EC-217)
+**Initial State:** A derived-item producer (compressor, pruner, deduplicator or reorderer) processes inputs that share one verified pair.
+**Trigger:** The producer returns an item whose pair is missing or differs from the common verified pair of its inputs (a producer defect or compromise), or a merge combines inputs of different pairs.
+**Relevant Context:** N/A — not applicable to this scenario.
+**Context Version:** N/A — not applicable to this scenario.
+**Workflow State/Version:** N/A — not applicable to this scenario.
+**Permission State:** The common verified pair of the inputs and the resolved scope.
+**Policy State/Version:** N/A — not applicable to this scenario.
+**Model State:** N/A — not applicable to this scenario.
+**Provider State:** N/A — not applicable to this scenario.
+**Tool/MCP State:** N/A — not applicable to this scenario.
+**Cache State:** N/A — not applicable to this scenario.
+**Memory State:** N/A — not applicable to this scenario.
+**Expected Control Plane Decision:** Discard the invalid output and reject the request.
+**Expected Optimization Behavior:** No optimization stage runs or continues on the violating input; no optimization fallback applies to an isolation violation (INTF §27.3 TS-8).
+**Expected Security Behavior:** Every generated output item is verified before release or persistence. The original context is not restored by default; restoring it after an output violation requires an explicit human decision. Merging items of different pairs is rejected.
+**Expected Quality Behavior:** N/A — not applicable to this scenario.
+**Expected Cost Behavior:** N/A — not applicable to this scenario.
+**Expected Latency Behavior:** N/A — not applicable to this scenario.
+**Expected State Transition:** N/A — not applicable to this scenario.
+**Expected Recovery:** None (fail-closed). The producer is reported for investigation through the ordinary channels.
+**Side-Effect Requirements:** The invalid output is neither released nor persisted.
+**Idempotency Requirement:** N/A — not applicable to this scenario.
+**Audit/Observability Requirement:** Attributed to the validated scope with the operation, the class and opaque references only. Proposed metric `security.context_scope.output_violation.count` and event type `CONTEXT_SCOPE_VIOLATION` (proposed, not registered).
+**Failure Classification:** Security failure.
+**Acceptance Criteria:** Given a stub compressor that emits an item carrying another tenant's pair, then the output is discarded and the request is rejected; and given a merge of items with different pairs, then the merge is rejected.
+
+**Traceability:**
+- Problem Statement: SEC-003 (as cited by the edge case); OBJ-014; NFR-004; AC-014
+- Engineering Specification: not re-derived here; see the objective identifiers cited by the edge case
+- Architecture: §49 (Trusted Identity and Tenant Scope Resolution)
+- Interfaces: INTF §27.3 TS-4, TS-5, TS-7, TS-8, TS-9
+- Conventions: §13.11
+- Edge Cases: EC-217
+
+---
+
+#### SCN-TSC-005 — Persisted or Checkpointed Context Restored Under a Different Scope Is Rejected Without Restamping
+
+**Category:** Supplemental — Tenant Scope Contract (domain code `TSC`, outside the 263-scenario baseline)
+**Subcategory:** Restore and resume verification
+**Type:** Negative
+**Priority:** P1
+**Automation Candidate:** security test
+**Source Requirements:** INTF §27.3 TS-3, TS-5, TS-7, TS-8, TS-10; ARCH §49; OBJ-014, SEC-003, NFR-004, AC-014 (as cited by EC-218)
+**Initial State:** A resume or restore reads a checkpoint, snapshot, reversibility record or cached context; the resolved scope is (A, A1).
+**Trigger:** The stored identity does not match the resolved scope, or the execution handle's tenant matches while an item's organization differs (a mis-keyed store, a resume under a different organization, or a corrupted record).
+**Relevant Context:** N/A — not applicable to this scenario.
+**Context Version:** N/A — not applicable to this scenario.
+**Workflow State/Version:** N/A — not applicable to this scenario.
+**Permission State:** The explicit resolved scope; the handle's tenant is only an additional tenant-only cross-check.
+**Policy State/Version:** N/A — not applicable to this scenario.
+**Model State:** N/A — not applicable to this scenario.
+**Provider State:** N/A — not applicable to this scenario.
+**Tool/MCP State:** N/A — not applicable to this scenario.
+**Cache State:** A cache entry follows EC-028: reject the entry, raise the critical security event, and re-execute without the cached content.
+**Memory State:** N/A — not applicable to this scenario.
+**Expected Control Plane Decision:** Reject the restore.
+**Expected Optimization Behavior:** No optimization stage runs or continues on the violating input; no optimization fallback applies to an isolation violation (INTF §27.3 TS-8).
+**Expected Security Behavior:** Stored identity is verified before any item enters an operation and is never restamped. A matching handle tenant is never treated as proof of the pair. Behavior-bearing execution paths that require container-level organization verification stay blocked until a contractually valid organization binding is defined (INTF §27.3 TS-8, TS-10; `SOURCE-GAP-EXECPLAN-50`).
+**Expected Quality Behavior:** N/A — not applicable to this scenario.
+**Expected Cost Behavior:** N/A — not applicable to this scenario.
+**Expected Latency Behavior:** N/A — not applicable to this scenario.
+**Expected State Transition:** N/A — not applicable to this scenario.
+**Expected Recovery:** None (fail-closed).
+**Side-Effect Requirements:** Nothing is restored; no stored identity is rewritten.
+**Idempotency Requirement:** N/A — not applicable to this scenario.
+**Audit/Observability Requirement:** Attributed to the validated scope with the operation, the class and opaque references only. Proposed metric `security.context_scope.restore_rejected.count` (proposed, not registered).
+**Failure Classification:** Security failure.
+**Acceptance Criteria:** Given a checkpoint whose items carry another organization although the handle tenant matches, then the restore is rejected; and a restored item is never given the current request's pair.
+
+**Traceability:**
+- Problem Statement: SEC-003 (as cited by the edge case); OBJ-014; NFR-004; AC-014
+- Engineering Specification: not re-derived here; see the objective identifiers cited by the edge case
+- Architecture: §49 (Trusted Identity and Tenant Scope Resolution)
+- Interfaces: INTF §27.3 TS-3, TS-5, TS-7, TS-8, TS-10; §42.1
+- Conventions: §13.11
+- Edge Cases: EC-218
+
+---
+
+#### SCN-TSC-006 — Memory Record Without a Verifiable Organization Identity Never Enters the Context Engine
+
+**Category:** Supplemental — Tenant Scope Contract (domain code `TSC`, outside the 263-scenario baseline)
+**Subcategory:** Memory-derived item eligibility
+**Type:** Negative
+**Priority:** P1
+**Automation Candidate:** security test
+**Source Requirements:** INTF §27.3 TS-7, TS-8; INTF §16; ARCH §49; OBJ-014, SEC-003, NFR-004, AC-014 (as cited by EC-219)
+**Initial State:** A memory record, including a legacy record written before `organization_id` existed, is a candidate for conversion into a context item; the resolved scope is (A, A1).
+**Trigger:** The record lacks a verifiable organization identity (records predating the 2026-10-26 `MemoryEntry` contract, or a migration that has not backfilled a verifiable value), or its organization differs from the scope.
+**Relevant Context:** N/A — not applicable to this scenario.
+**Context Version:** N/A — not applicable to this scenario.
+**Workflow State/Version:** N/A — not applicable to this scenario.
+**Permission State:** The record's stored pair is verified against the resolved scope before any item is created.
+**Policy State/Version:** N/A — not applicable to this scenario.
+**Model State:** N/A — not applicable to this scenario.
+**Provider State:** N/A — not applicable to this scenario.
+**Tool/MCP State:** N/A — not applicable to this scenario.
+**Cache State:** N/A — not applicable to this scenario.
+**Memory State:** A legacy record without a verifiable organization identity, and a record whose organization differs from the scope.
+**Expected Control Plane Decision:** The record is ineligible and does not enter the Context Engine.
+**Expected Optimization Behavior:** No optimization stage runs or continues on the violating input; no optimization fallback applies to an isolation violation (INTF §27.3 TS-8).
+**Expected Security Behavior:** Its organization identity is never defaulted, inferred or restamped; it is never converted to an item.
+**Expected Quality Behavior:** N/A — not applicable to this scenario.
+**Expected Cost Behavior:** N/A — not applicable to this scenario.
+**Expected Latency Behavior:** N/A — not applicable to this scenario.
+**Expected State Transition:** N/A — not applicable to this scenario.
+**Expected Recovery:** None for the record until a verifiable identity exists (backfill and migration are tracked under `SOURCE-GAP-EXECPLAN-48`).
+**Side-Effect Requirements:** None; no item is created.
+**Idempotency Requirement:** N/A — not applicable to this scenario.
+**Audit/Observability Requirement:** Attributed to the validated scope with a count and an opaque reference only. Proposed metric `security.memory.unverifiable_organization.count` (proposed, not registered).
+**Failure Classification:** Security failure.
+**Acceptance Criteria:** Given a record with no organization, then it is excluded and never converted to an item; and given a record whose organization differs from the scope, then it is excluded.
+
+**Traceability:**
+- Problem Statement: SEC-003 (as cited by the edge case); OBJ-014; NFR-004; AC-014
+- Engineering Specification: not re-derived here; see the objective identifiers cited by the edge case
+- Architecture: §49 (Trusted Identity and Tenant Scope Resolution)
+- Interfaces: INTF §27.3 TS-7, TS-8; §16
+- Conventions: §13.11
+- Edge Cases: EC-219
+
+---
+
+#### SCN-TSC-007 — Cross-Tenant item_id Collision Never Crosses Scopes in a Dependency Graph or Identifier-Keyed Operation
+
+**Category:** Supplemental — Tenant Scope Contract (domain code `TSC`, outside the 263-scenario baseline)
+**Subcategory:** Identifier scoping
+**Type:** Boundary
+**Priority:** P1
+**Automation Candidate:** security test
+**Source Requirements:** INTF §27.3 TS-3, TS-6, TS-8; ARCH §49; OBJ-014, SEC-003, NFR-004, AC-014 (as cited by EC-220)
+**Initial State:** Two scopes assign the same `item_id` (identifiers are assigned independently per tenant, or a graph or index is shared across scopes).
+**Trigger:** An identifier-keyed operation (`get_dependencies`, `get_dependents`, `impact_of_removal`, `invalidate`, `check_eviction`) or a graph node lookup is invoked.
+**Relevant Context:** N/A — not applicable to this scenario.
+**Context Version:** N/A — not applicable to this scenario.
+**Workflow State/Version:** N/A — not applicable to this scenario.
+**Permission State:** Each operation takes the explicit `scope`; a graph carries its pair.
+**Policy State/Version:** N/A — not applicable to this scenario.
+**Model State:** N/A — not applicable to this scenario.
+**Provider State:** N/A — not applicable to this scenario.
+**Tool/MCP State:** N/A — not applicable to this scenario.
+**Cache State:** N/A — not applicable to this scenario.
+**Memory State:** N/A — not applicable to this scenario.
+**Expected Control Plane Decision:** `item_id` is unique only within one resolved scope; an operation never resolves an identifier across scopes. A scope mismatch on a graph operation is rejected and audited like EC-216.
+**Expected Optimization Behavior:** No optimization stage runs or continues on the violating input; no optimization fallback applies to an isolation violation (INTF §27.3 TS-8).
+**Expected Security Behavior:** Nodes of different scopes are never merged; one scope never sees another scope's nodes or impact analysis.
+**Expected Quality Behavior:** N/A — not applicable to this scenario.
+**Expected Cost Behavior:** N/A — not applicable to this scenario.
+**Expected Latency Behavior:** N/A — not applicable to this scenario.
+**Expected State Transition:** N/A — not applicable to this scenario.
+**Expected Recovery:** None for the rejected call.
+**Side-Effect Requirements:** No node of another scope is returned or mutated.
+**Idempotency Requirement:** N/A — not applicable to this scenario.
+**Audit/Observability Requirement:** Audited like EC-216 (validated scope; operation, class, opaque references). Proposed metric `security.context_scope.item_id_collision.count` (proposed, not registered).
+**Failure Classification:** Security failure.
+**Acceptance Criteria:** Given two scopes that use the same `item_id`, then neither sees the other's nodes or impact analysis; and given a graph built under one scope, then a call under another scope is rejected.
+
+**Traceability:**
+- Problem Statement: SEC-003 (as cited by the edge case); OBJ-014; NFR-004; AC-014
+- Engineering Specification: not re-derived here; see the objective identifiers cited by the edge case
+- Architecture: §49 (Trusted Identity and Tenant Scope Resolution)
+- Interfaces: INTF §27.3 TS-3, TS-6, TS-8; §5.8
+- Conventions: §13.11
+- Edge Cases: EC-220
+
+---
+
+#### SCN-TSC-008 — Handoff or Tool-Output Items With a Foreign or Missing Identity Are Rejected and Never Restamped
+
+**Category:** Supplemental — Tenant Scope Contract (domain code `TSC`, outside the 263-scenario baseline)
+**Subcategory:** Handoff and tool-output verification
+**Type:** Negative
+**Priority:** P1
+**Automation Candidate:** security test
+**Source Requirements:** INTF §27.3 TS-4, TS-5, TS-7, TS-8; ARCH §49; OBJ-014, SEC-003, NFR-004, AC-014 (as cited by EC-221)
+**Initial State:** A sub-agent handoff (`SubAgentContextHandoff.evidence`) or a tool output reaches the receiving boundary; the receiving scope is (A, A1).
+**Trigger:** Handoff items carry a foreign or missing identity (a parent and child executing under different scopes), or a tool output is converted into context items before tool authorization and the TMG and CIS checks.
+**Relevant Context:** N/A — not applicable to this scenario.
+**Context Version:** N/A — not applicable to this scenario.
+**Workflow State/Version:** N/A — not applicable to this scenario.
+**Permission State:** The receiving boundary verifies each existing item against the receiving scope.
+**Policy State/Version:** N/A — not applicable to this scenario.
+**Model State:** N/A — not applicable to this scenario.
+**Provider State:** N/A — not applicable to this scenario.
+**Tool/MCP State:** Tool outputs are materialized only after tool authorization and the TMG and CIS checks.
+**Cache State:** N/A — not applicable to this scenario.
+**Memory State:** N/A — not applicable to this scenario.
+**Expected Control Plane Decision:** Reject a handoff that contains a foreign item; do not materialize an unauthorized tool output.
+**Expected Optimization Behavior:** No optimization stage runs or continues on the violating input; no optimization fallback applies to an isolation violation (INTF §27.3 TS-8).
+**Expected Security Behavior:** Existing handoff items keep their identity and are never restamped. A tool output becomes new context items only after the required checks, with the resolved scope as its pair. A retrieved item's pair identifies the context-processing scope; it is not a claim that the external source belongs to that tenant.
+**Expected Quality Behavior:** N/A — not applicable to this scenario.
+**Expected Cost Behavior:** N/A — not applicable to this scenario.
+**Expected Latency Behavior:** N/A — not applicable to this scenario.
+**Expected State Transition:** N/A — not applicable to this scenario.
+**Expected Recovery:** None for the rejected handoff.
+**Side-Effect Requirements:** Nothing is restamped; no tool output enters context before authorization.
+**Idempotency Requirement:** N/A — not applicable to this scenario.
+**Audit/Observability Requirement:** Attributed to the validated scope with the operation, the class and opaque references only. Proposed metric `security.context_scope.handoff_rejected.count` (proposed, not registered).
+**Failure Classification:** Security failure.
+**Acceptance Criteria:** Given a handoff with a foreign item, then it is rejected and nothing is restamped; and given a tool output, then it is not materialized before authorization.
+
+**Traceability:**
+- Problem Statement: SEC-003 (as cited by the edge case); OBJ-014; NFR-004; AC-014
+- Engineering Specification: not re-derived here; see the objective identifiers cited by the edge case
+- Architecture: §49 (Trusted Identity and Tenant Scope Resolution)
+- Interfaces: INTF §27.3 TS-4, TS-5, TS-7, TS-8
+- Conventions: §13.11
+- Edge Cases: EC-221
+
+---
+
+#### SCN-TSC-009 — Isolation Violation Still Results in Rejection When the Mandatory Security Audit Write Fails
+
+**Category:** Supplemental — Tenant Scope Contract (domain code `TSC`, outside the 263-scenario baseline)
+**Subcategory:** Audit-write failure during an isolation violation
+**Type:** Failure
+**Priority:** P1
+**Automation Candidate:** security test
+**Source Requirements:** INTF §27.3 TS-9; INTF §27.4; ARCH §49; EC-198 (fail-closed treatment of a required audit write); OBJ-014, SEC-003, NFR-004, AC-014 (as cited by EC-222)
+**Initial State:** An isolation violation (EC-214 to EC-221) is detected and the request is rejected.
+**Trigger:** The audit write for the security event fails (audit store unavailable, or the platform security audit capability unavailable for an unresolved identity).
+**Relevant Context:** N/A — not applicable to this scenario.
+**Context Version:** N/A — not applicable to this scenario.
+**Workflow State/Version:** N/A — not applicable to this scenario.
+**Permission State:** N/A — the violation is already detected.
+**Policy State/Version:** N/A — not applicable to this scenario.
+**Model State:** N/A — not applicable to this scenario.
+**Provider State:** N/A — not applicable to this scenario.
+**Tool/MCP State:** N/A — not applicable to this scenario.
+**Cache State:** N/A — not applicable to this scenario.
+**Memory State:** N/A — not applicable to this scenario.
+**Expected Control Plane Decision:** The rejection stands. The request is never admitted because the event could not be recorded; no stage processes content and no content is logged.
+**Expected Optimization Behavior:** No optimization stage runs or continues on the violating input; no optimization fallback applies to an isolation violation (INTF §27.3 TS-8).
+**Expected Security Behavior:** A failure to record a mandatory security event never turns a rejected request into an admitted one.
+**Expected Quality Behavior:** N/A — not applicable to this scenario.
+**Expected Cost Behavior:** N/A — not applicable to this scenario.
+**Expected Latency Behavior:** N/A — not applicable to this scenario.
+**Expected State Transition:** N/A — not applicable to this scenario.
+**Expected Recovery:** The failure is reported through operational telemetry that carries no tenant content and no foreign identifier.
+**Side-Effect Requirements:** None.
+**Idempotency Requirement:** N/A — not applicable to this scenario.
+**Audit/Observability Requirement:** Proposed metric `security.audit.write_failure.count` (proposed, not registered). No tenant content appears in the operational telemetry.
+**Failure Classification:** Security failure combined with a reliability failure of the audit path.
+**Acceptance Criteria:** Given the audit sink is down, then an isolation violation still results in rejection, no stage processes content, and no tenant content appears in operational telemetry.
+
+**Traceability:**
+- Problem Statement: SEC-003 (as cited by the edge case); OBJ-014; NFR-004; AC-014
+- Engineering Specification: not re-derived here; see the objective identifiers cited by the edge case
+- Architecture: §49 (Trusted Identity and Tenant Scope Resolution)
+- Interfaces: INTF §27.3 TS-9; §27.4
+- Conventions: §13.11
+- Edge Cases: EC-222
+
+---
+
+#### SCN-TSC-010 — Cache Hit Whose Identity Pair Differs From the Resolved Scope Is Rejected and the Request Re-Executed Without It
+
+**Category:** Supplemental — Tenant Scope Contract (domain code `TSC`, outside the 263-scenario baseline)
+**Subcategory:** Cache identity-pair verification on every hit
+**Type:** Negative
+**Priority:** P0
+**Automation Candidate:** security test
+**Source Requirements:** EC-028 (2026-10-26 amendment); INTF §27.3 TS-5, TS-7, TS-8, TS-10; `cache-strategy.md` (identity-pair verification on every hit); ARCH §49; OBJ-014, SEC-003, NFR-004, AC-014
+**Initial State:** A cache lookup of any cache type is made under the resolved scope (A, A1). The cache returns an entry whose `CacheEntry` pair is not (A, A1): for example tenant A with organization A2, another tenant, or, for a `CONTEXT` entry, a contained `ContextItem` carrying a different pair.
+**Trigger:** A cache hit is about to be used.
+**Relevant Context:** N/A — not applicable to this scenario.
+**Context Version:** N/A — not applicable to this scenario.
+**Workflow State/Version:** N/A — not applicable to this scenario.
+**Permission State:** The resolved scope is the verification reference; a request claim is not used.
+**Policy State/Version:** N/A — not applicable to this scenario.
+**Model State:** N/A — not applicable to this scenario.
+**Provider State:** N/A — not applicable to this scenario.
+**Tool/MCP State:** N/A — not applicable to this scenario.
+**Cache State:** A hit exists in the namespace but its stored identity pair differs from the resolved scope.
+**Memory State:** N/A — not applicable to this scenario.
+**Expected Control Plane Decision:** Reject the entry before any cached item enters an operation, and re-execute without the cached content; the request continues. The entry is not treated as an ordinary miss and not as a degraded hit.
+**Expected Optimization Behavior:** The cache-reuse optimization does not apply to the rejected entry; the unoptimized path is used for that request.
+**Expected Security Behavior:** Exact, case-sensitive equality of the stored pair with the resolved scope; the pair of a cached item is never restamped on read or write. A critical security event is raised (EC-028).
+**Expected Quality Behavior:** N/A — not applicable to this scenario.
+**Expected Cost Behavior:** The savings the rejected hit would have produced are not claimed.
+**Expected Latency Behavior:** N/A — not applicable to this scenario.
+**Expected State Transition:** N/A — not applicable to this scenario.
+**Expected Recovery:** Re-execute without the cached content (fail-closed for the entry, not for the request).
+**Side-Effect Requirements:** The offending entry is not served; no stored identity is rewritten.
+**Idempotency Requirement:** N/A — not applicable to this scenario.
+**Audit/Observability Requirement:** Critical security event attributed to the validated scope with the operation, the class and opaque references only; no foreign identifier or content. EC-028 names the metric `security.cache_isolation.violation.count` (must always be 0). The event type `CACHE_ISOLATION_VIOLATION` is proposed, not registered (INTF §23.4).
+**Failure Classification:** Security failure.
+**Acceptance Criteria:** Given a cache hit whose entry pair (or, for a `CONTEXT` entry, whose contained item's pair) differs from the resolved scope, then the entry is rejected, a critical security event is raised, the request is re-executed without the cached content, and the pair is not restamped.
+
+**Traceability:**
+- Problem Statement: SEC-003 (as cited by the edge case); OBJ-014; NFR-004; AC-014
+- Engineering Specification: not re-derived here; see the objective identifiers cited by the edge case
+- Architecture: §49 (Trusted Identity and Tenant Scope Resolution)
+- Interfaces: INTF §27.3 TS-5, TS-7, TS-8, TS-10; §6.3 (CacheEntry); §23.4
+- Conventions: §13.11; §9.1 (identity-pair note, 2026-12-21)
+- Edge Cases: EC-028 (2026-10-26 amendment)
+
+---
+
+#### 52.1.1 Supplemental reverse index and requirement traceability (added Stage 4, 2026-12-21)
+
+Reviewed in Stage 4: all ten scenarios carry the full template (every field of the baseline template present), unique IDs, a single originating edge case each, and an expected behavior that restates only what the edge case and `interfaces.md` §27.3 (TS-1–TS-10, all defined) state. `SCN-TSC-005` deliberately does not decide the open restore formulation (plan §19.2.13, N-5). Metric names and event types remain proposed (`interfaces.md` §23.4).
+
+| Requirement / ID | Supplemental scenarios |
+|---|---|
+| `EC-214` … `EC-221` | `SCN-TSC-001` … `SCN-TSC-008` (one each, in order) |
+| `EC-222` (and `EC-198`) | `SCN-TSC-009` |
+| `EC-028` amendment | `SCN-TSC-010` |
+| `OBJ-014`, `SEC-003`, `NFR-004`, `AC-014` | all ten |
+| `INTF` §27.3 TS-8 (reject, no optimization fallback) | `SCN-TSC-001`–`008`, `010` |
+| `INTF` §27.3 TS-9 (cited as source requirement) | `SCN-TSC-001`–`004`, `009` |
+| `INTF` §27.4 (platform security audit capability) | `SCN-TSC-002`, `009` |
+
+Counting: baseline 263 scenarios / 213 edge cases (historical, unchanged); supplemental 10 / 9; combined 273 / 222. Domain `TSC` is not one of the 30 baseline domains.
+
+### 52.2 Remaining work for `XG-04`
+
+The reverse index (§52.1.1) and review are done as of Stage 4; the remaining work is to mirror the §52.1.1 table in `requirements-traceability.md` and re-derive the corpus-wide baseline figures together (a counting-basis decision, `SOURCE-GAP-EXECPLAN-52`). Until then these scenarios are supplemental and the baseline figures elsewhere remain historical.
+
 ---
 
 *End of Scenario Validation and Traceability Matrix — EAIOC-SCN-001*
