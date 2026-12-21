@@ -18,11 +18,14 @@
 - 1.2.2 (2026-12-11) — Documentation reference synchronization. The §2.1 `interfaces/` comment now states that it is a conceptual grouping and that an interface index entry does not fix where its Java types live; the §4 and §5 traceability lines and the §4.2 required-field rule now refer to INTF as a whole, with §36 as its interface index, instead of the range §1–42, which omitted §43 and §44 (for §4.2 this extends the stated rule to those sections, including INTF-063–072); the stale `v1.0.0` closing version line was corrected. No interface definition, schema, package directory or implementation changed.
 - 1.2.3 (2026-12-11) — Scope correction by Product Owner decision (Option A, preserve the original mandatory-rule scope). The §4.2 required-field rule is limited to INTF §1–42 again; the extension of that rule to §43–44 stated in the 1.2.2 entry is withdrawn. Contract-specific constraints in INTF-063–072 are unaffected. No interface definition, schema or implementation changed.
 - (no revision change; document Revision remains 1.2.3) 2026-12-18 — Citation correction only, in the §13.1 SEC-009 row: `CacheWriteRequest` has no `ttl` field; the TTL is `CacheEntry.ttl_seconds` (INTF §6.3), carried in `CacheWriteRequest.entry` (INTF §6.4). No requirement, rule or enforcement scope changed.
+- (no revision change; document Revision remains 1.2.3) 2026-12-21 — Two additive clarifications, no rule changed: (1) a precedence note in the header block recording that the order shown does not rank `edge-cases.md` and `scenario-matrix.md` and that a conflict involving them is a human decision (DP-6, existing practice); (2) a note in §9.1 that every cache hit also verifies the stored `CacheEntry` identity pair against the resolved scope, as already required by INTF §27.3 and the `EC-028` amendment (DP-3). Neither note adds or relaxes a requirement.
 
 > [!IMPORTANT]
 > This document defines the engineering conventions that ALL future implementation must follow.
 > It does not redesign the architecture, introduce new implementation choices that contradict the authoritative documents, or silence, simplify, or reinterpret any requirement.
 > When in doubt, the authoritative source documents take precedence over any convention stated here, in the order listed above: Problem Statement > Engineering Specification > Architecture > Interfaces > this document.
+
+> **Precedence note (added 2026-12-21; DP-6, records existing practice).** The order above does not rank `edge-cases.md` or `scenario-matrix.md`, which `docs/execution-plan.md` §4 groups with the frozen documents without a stated order among them. No precedence is inferred for them. A conflict between either of them and `interfaces.md` or this document, for which no documented resolution exists, is a frozen-source inconsistency that requires a human decision (root `CLAUDE.md`, "Working with these documents"; Master Plan v0.5 §1.3 Rule 3). Whether the frozen documents are approved is Master Plan decision `D-07`, which remains open; this note neither decides it nor changes any precedence.
 > This document's own "Authoritative" status governs implementation conventions only; it does not imply the foundational documents (PS, Engineering Spec, Architecture) have exited PRE-APPROVAL status — implementation may not begin until they are explicitly approved.
 
 ---
@@ -784,6 +787,8 @@ For semantic cache, a match must pass **all four checks** before serving:
 2. Freshness check (`freshness_valid: true`)
 3. Tenant isolation check (`entry.tenant_id == request.tenant_id`)
 4. Policy check (`cache_allowed: true`)
+
+> **Identity-pair note (added 2026-12-21; DP-3, aligns this section with the human-authorized tenant-scope contract; no rule added).** Check 3 is the tenant half of a wider requirement. For every cache type, on every hit, the stored `CacheEntry` pair (`tenant_id` and `organization_id`, `interfaces.md` §6.3) is verified against the **resolved scope** (not against request claims) by exact, case-sensitive equality before the entry enters any operation (`interfaces.md` §27.3 TS-5, TS-7, TS-8 and the TS-10 register row for `CacheEntry`; `edge-cases.md` `EC-028` amendment; §13.11 below). A mismatch is rejected, a critical security event is raised and the request continues without the cached content. The request-schema consequences are tracked under `SOURCE-GAP-EXECPLAN-51`.
 
 ### 9.2 Cache Semantics by Type
 

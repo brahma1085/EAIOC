@@ -516,7 +516,7 @@ All algorithms below are Level 0 conceptual decision logic — no implementation
 
 **Algorithm F — Validate Provider/Model Security Eligibility.** Resolve provider/model eligibility (residency, authorization) independently from `provider-matrix.md`'s Recommended/economics dimensions (§22); a routing decision must confirm `Authorized`/`Eligible`, not infer it from `Discovered`/`Accessible`.
 
-**Algorithm G — Security-Aware Cache Reuse.** Before serving any cache hit: validate tenant match, current authorization, current policy, freshness/version, classification eligibility, deletion state, and provenance (§17); any failure denies the reuse and falls through to the uncached path (not a security failure of the request itself, since the request can still proceed without the cache hit).
+**Algorithm G — Security-Aware Cache Reuse.** Before serving any cache hit: validate the tenant match and the stored `CacheEntry` identity pair (`tenant_id` and `organization_id`) against the resolved scope (`interfaces.md` §27.3 TS-5; `EC-028` amendment; 2026-12-21 alignment note), current authorization, current policy, freshness/version, classification eligibility, deletion state, and provenance (§17); any failure denies the reuse and falls through to the uncached path (not a security failure of the request itself, since the request can still proceed without the cache hit).
 
 **Algorithm H — Security Revalidation.** Triggered by any state change in §5's list: re-run the applicable subset of Algorithms A–G against current state; a previously-ALLOW decision made under now-stale state is not honored until revalidated.
 
