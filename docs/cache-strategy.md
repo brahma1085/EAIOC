@@ -85,7 +85,7 @@ The schema types this document's policy populates — `CacheLookupRequest`, `Cac
 | 6 | `APPLICATION` | ARCH §16 |
 | 7 | `CONTEXT` | ARCH §15 (CL-001–007), ARCH §16 |
 
-Note: `CacheWriteRequest.cache_type` (`interfaces.md` §6.4) enumerates only five values (`EXACT, SEMANTIC, TOOL_RESULT, EMBEDDING, CONTEXT`) — `PROVIDER_NATIVE` and `APPLICATION` are omitted from the write-request enum in the live interface. This is recorded as `SOURCE-GAP-CACHESTRAT-03` (§31): `PROVIDER_NATIVE` writes are plausibly provider-adapter-owned (never written by core EAIOC code, consistent with CACHE-005's boundary in §6), which would explain its absence; `APPLICATION`'s absence has no equally clean explanation in the source documents and is flagged as a genuine gap for interface-schema reconciliation, not resolved here by assumption.
+Note: `CacheWriteRequest.cache_type` (`interfaces.md` §6.4) enumerates only five values (`EXACT, SEMANTIC, TOOL_RESULT, EMBEDDING, CONTEXT`) — `PROVIDER_NATIVE` and `APPLICATION` are omitted from the write-request enum in the live interface. This is recorded as `SOURCE-GAP-CACHESTRAT-03` (§31; resolved Stage 4 continuation 8, see below): `PROVIDER_NATIVE` writes are plausibly provider-adapter-owned (never written by core EAIOC code, consistent with CACHE-005's boundary in §6), which would explain its absence; `APPLICATION`'s absence has no equally clean explanation in the source documents and is flagged as a genuine gap for interface-schema reconciliation, not resolved here by assumption.
 
 **Cache-type enumeration mapping (added 2026-12-21; DP-5; documentation only, no interface changed).** Source facts per list, read from the live documents. "—" means the list does not include the type; "not stated" means no source states how the type maps onto that list, and none is inferred here.
 
@@ -93,14 +93,14 @@ Note: `CacheWriteRequest.cache_type` (`interfaces.md` §6.4) enumerates only fiv
 |---|---|---|---|---|---|
 | `EXACT` | yes | yes | `EXACT` | yes | Exact cache |
 | `SEMANTIC` | yes | yes | `SEMANTIC` | yes | Semantic cache |
-| `TOOL_RESULT` | yes | yes | not stated | yes | Tool result cache |
-| `EMBEDDING` | yes | yes | not stated | — | — |
-| `PROVIDER_NATIVE` | yes | — (plausibly provider-adapter-owned; `interfaces.md` §6.5: "Provider adapter manages; core treats as opaque") | not stated | — | Prompt cache (provider-native) |
-| `APPLICATION` | yes | — (no source rationale; `SOURCE-GAP-CACHESTRAT-03`) | not stated | — | — |
-| `CONTEXT` | yes | yes | not stated | — | — |
+| `TOOL_RESULT` | yes | yes | match method (`EXACT` by key, `SEMANTIC` by similarity) | yes | Tool result cache |
+| `EMBEDDING` | yes | yes | match method | yes (reconciled) | — (values: CACHE-004) |
+| `PROVIDER_NATIVE` | yes | — by design (`interfaces.md` §6.5: "Provider adapter manages; core treats as opaque") | match method | yes | Prompt cache (provider-native) |
+| `APPLICATION` | yes | yes (added Stage 4 continuation 8) | match method | yes (reconciled) | — (values: CACHE-006, proposed) |
+| `CONTEXT` | yes | yes | match method | yes (reconciled) | — (values: CACHE-007) |
 | *(staleness-only subjects)* `RESUME_ITEM`, `SUBAGENT_RESULT` | — | — | — | yes | — |
 
-`RESUME_ITEM` and `SUBAGENT_RESULT` appear only in the §42.11 staleness enumeration; the sources do not state a mapping from them to a `CacheType`, so this table does not assign one. The `hit_type` values for the five types marked "not stated" and the absence of `APPLICATION` from the write enumeration remain open interface questions under `SOURCE-GAP-CACHESTRAT-03`; the mapping above makes them visible without resolving them by assumption.
+**Reconciled (Stage 4 continuation 8, `CACHESTRAT-03`; Architect decision DP-5):** the table above now shows the decided values. `APPLICATION` joins the write enumeration (§6.4); `PROVIDER_NATIVE` stays out by design; `hit_type` is the match method for every type; the §42.11 staleness list carries all seven types plus `RESUME_ITEM` and `SUBAGENT_RESULT`, which are staleness subjects and not cache types. Rationale and basis (stated versus derived) are in `interfaces.md` §6.5. The note above this table that records the omission as an open gap is historical.
 
 ---
 

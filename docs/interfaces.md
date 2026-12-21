@@ -960,7 +960,7 @@ CacheLookupRequest {
 
 CacheLookupResult {
   hit:               boolean
-  hit_type:          enum { EXACT, SEMANTIC, NONE }
+  hit_type:          enum { EXACT, SEMANTIC, NONE }   // the match method, not the cache type (see the note below §6.5)
   entry:             CacheEntry | null
   similarity_score:  float | null
   freshness_valid:   boolean
@@ -1015,7 +1015,7 @@ CacheEntry {
 
 ```
 CacheWriteRequest {
-  cache_type:      enum { EXACT, SEMANTIC, TOOL_RESULT, EMBEDDING, CONTEXT }
+  cache_type:      enum { EXACT, SEMANTIC, TOOL_RESULT, EMBEDDING, APPLICATION, CONTEXT }   // PROVIDER_NATIVE is deliberately absent (§6.5); APPLICATION added Stage 4 continuation 8
   key:             string
   namespace:       string
   tenant_id:       string
@@ -1046,6 +1046,8 @@ CacheInvalidationRequest {
 | Provider-native cache | Provider adapter manages; core treats as opaque |
 | PII-containing data | Cache prohibited unless explicitly permitted by tenant policy |
 | Security instructions | Never serve from cache without auth check |
+
+> **Cache-type enumerations reconciled (Stage 4 continuation 8, `CACHESTRAT-03`; Architect decision DP-5, derived where marked).** The seven cache types of §6.2 are the canonical set. (1) **Write enumeration (§6.4):** `APPLICATION` is added. `architecture.md` §16.1 lists application caching as an EAIOC strategy attempted by the same net-value comparison as the others and `cache-strategy.md` CACHE-006 states its contract as `CacheStore.lookup/write` with `cache_type: APPLICATION`, so omitting it from the write enum was a defect; widening an enum accepted by `write` breaks no producer. `PROVIDER_NATIVE` stays out of the write enum: this section's own row says the provider adapter manages it and core treats it as opaque, so core never writes it (stated). (2) **`hit_type`:** it names how the entry matched, not what kind of cache it came from: `EXACT` for a key match (`CacheLookupRequest.key`), `SEMANTIC` for a similarity match (`query_embedding` with `similarity_score`), `NONE` for a miss. It is therefore defined for all seven types, which closes the five "not stated" cells (derived from the request and result fields). (3) **Staleness (§42.11):** every cache hit of every type passes SRP (`EC-098` item 1, "regardless of cache type"), so `StaleRejectionReason.cache_type` lists all seven types plus `RESUME_ITEM` and `SUBAGENT_RESULT` (stated by `EC-098`). `RESUME_ITEM` and `SUBAGENT_RESULT` are staleness subjects, not cache types, and need no `CacheType` mapping. (4) **`conventions.md` §9.2** lists four rows; the other three types' TTL, authorization and freshness values are those of `cache-strategy.md` CACHE-004, CACHE-006 and CACHE-007, which that document labels as its own proposed extension for `APPLICATION`; no type is exempt from the tenant, authorization, freshness and policy checks (`EC-098`, `EC-125`, root rule 4). No interface other than the two enums above changed.
 
 ---
 
@@ -4373,7 +4375,7 @@ StaleCheckResult {
 
 StaleRejectionReason {
   item_id:     string
-  cache_type:  enum { EXACT, SEMANTIC, TOOL_RESULT, PROVIDER_NATIVE, RESUME_ITEM, SUBAGENT_RESULT }
+  cache_type:  enum { EXACT, SEMANTIC, TOOL_RESULT, EMBEDDING, PROVIDER_NATIVE, APPLICATION, CONTEXT, RESUME_ITEM, SUBAGENT_RESULT }
   reason:      enum { FRESHNESS_FLAG_FALSE, TTL_EXPIRED, POLICY_VERSION_MISMATCH,
                       DEPENDENCY_CHANGED, SOURCE_TIMESTAMP_NEWER,
                       CONTEXT_VERSION_MISMATCH, WORKFLOW_VERSION_MISMATCH,
