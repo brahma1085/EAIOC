@@ -216,6 +216,26 @@ For the 22 metrics §7.1 marked "§27.2 only", "partial" or "no carrier", this t
 
 **Totals (22):** CARRIER LOCATED 5 (one only proposed), PARTIAL CARRIER 1, DERIVABLE or DERIVED 2, BLOCKED 1, NEEDS DEFINITION 13. Combined with §7.1 (25 already carried or derived), 32 of the 47 §40 metrics now have a located or derivable source, 1 has a partial carrier, 13 need a definition and 1 is blocked (32+1+13+1 = 47). The definitions fall into four shared causes, so four decisions resolve most of them: (1) what a "successful outcome" is (five `outcome.*` fields, Cost per successful outcome, Task completion); (2) a grouping dimension for business transaction and workflow; (3) one ROI definition (overall, cache); (4) a per-dimension quality result (Factuality, User satisfaction) in place of the single `ValidationResult.score`.
 
+### 7.3 Unit, attribution, denominator and prerequisite rules for the supported metrics (Stage 4 continuation 4, 2026-12-21)
+
+These rules apply to the 32 metrics of §7.1 and §7.2 that have a located or derivable source. Each is taken from a cited source; where a source is silent the rule says so and no value is supplied.
+
+| Aspect | Rule | Source |
+|---|---|---|
+| Token units | Integer token counts | `conventions.md` §3.6, §5.2 |
+| Money units | Float in the entry's `currency`; amounts in different currencies are never summed; an entry whose `currency` is the placeholder `"unknown"` is excluded from money totals | `conventions.md` §3.6, §5.2; `interfaces.md` §28.1 |
+| Time units | Milliseconds (`*_ms`); `ttft_ms` is an integer | `interfaces.md` §28.1 (HD-3) |
+| Quality scores | Float; the [0, 1] scale is fixed only for `semantic_preservation`; the others have no stated scale | `interfaces.md` §28.1 (HD-3) |
+| Measured versus estimated | A cost, token or savings figure is reported as measured only from a ledger entry with `verified = true`; everything else is reported as estimated or unverified, never merged into the measured figure | root rule 5; `conventions.md` §14.1 item 4; §7 derived metric `verified_pct` |
+| Baseline | A reduction needs a baseline for the same request (`cost.baseline_estimated`, or a BASELINE run, `eval.md` §15); with no baseline the reduction is unmeasurable, not zero | `architecture.md` §27.3; `interfaces.md` §18 |
+| Reduction and its denominator | Reduction is baseline minus optimized for one request. A percentage uses the baseline as denominator; only `Savings % = Net Savings / Baseline Cost x 100` is stated by a source (`architecture.md` §27.3); the token-reduction percentages quoted by the Problem Statement are baseline-denominated reference figures, not formulas | `architecture.md` §27.3; PS §16 |
+| Aggregation | Counters aggregate by sum. A ratio over a window is the ratio of the window's sums, not the mean of per-request ratios (`PROPOSED METHODOLOGY`: it avoids weighting small requests equally); the window itself is specified by no source and is chosen per dashboard | §7 table; `PROPOSED METHODOLOGY` |
+| Attribution | Tenant, application, model, provider and time are mandatory dimensions; workflow, agent, user or team, prompt type and intent are conditional query or grouping dimensions, with the label and cardinality rules of §14 and §15; a metric of §19.2 carries the labels listed in that table | §14, §15; `interfaces.md` §19.2 |
+| Correlation | By `request_id` (ledger, events, spans); events have no span id (§10.2) | §10.2 |
+| Not computed | A metric marked NEEDS DEFINITION or BLOCKED in §7.2 is not computed or displayed until its definition exists | §7.2 |
+
+None of the 32 is produced as a verified figure today (§7.1). With these rules, the 32 supported metrics are specified to the extent the sources allow; the remaining 14 depend on four shared definitions (task boundary and "verified" qualifier, business-transaction dimension, overall ROI, per-dimension quality result) and on `SOURCE-GAP-EVAL-01`. `OBS-SUCCESSMETRIC-CARRIERS` therefore stays PARTIALLY CLOSED for those 14 only.
+
 ## 8. Logging Pipeline
 
 `conventions.md` §17.2's log-level table is `SOURCE-DEFINED` and consumed verbatim: DEBUG (internal state, off in production by default), INFO (normal decisions, cache hits, model selections), WARNING (fallback triggered, quality degraded, near-threshold), ERROR (stage failure, policy violation, security check failure), CRITICAL (security breach, irrecoverable failure, data integrity issue). Every log entry carries the 11 `ControlPlaneLogEntry` fields (§19.1) — this document adds no new required field. Sensitive fields are redacted to `[REDACTED]` at the point of log generation, per §19.1's own rule — this document does not redefine the redaction mechanism (owned by `security.md`'s DGE/`GSP-002`), only consumes its output.
