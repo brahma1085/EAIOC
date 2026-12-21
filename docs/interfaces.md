@@ -4131,7 +4131,8 @@ PolicyEvaluationResult {
 }
 ```
 
-> **Policy Pinning Rule:** Optimization policy changes take effect on the NEXT admitted request — never mid-execution. The sole exception is SEC-001–010 security upgrades (increased restriction), which may force `SUSPEND_REQUIRED`.
+> **Policy Pinning Rule:** Optimization policy changes take effect on the NEXT admitted request — never mid-execution. The sole exception is SEC-001–010 security upgrades (increased restriction), which may force `SUSPEND_REQUIRED`.
+
 
 ---
 
