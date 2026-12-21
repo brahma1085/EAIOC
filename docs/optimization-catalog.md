@@ -1269,7 +1269,7 @@ All 25 DA modules are mandatory first-class requirements (PS §4C; ARCH §22; `c
 | **Expected Benefit** | Provides the smallest safe context required for a correct patch while preserving interfaces, dependencies, tests, and formatting constraints (ARCH §22) |
 | **Optimization Overhead** | Dependency/impact-analysis cost |
 | **Quality Risks** | Under-scoping the edit context and producing a patch that breaks an unseen dependent (the code analog of EC-022, dependency removal) |
-| **Fallback** | Expand context via CEC's `ContextExpansionRequest` if the initial scope proves insufficient |
+| **Fallback** | Expand context via CEC's `ContextExpansionRequest` if the initial scope proves insufficient; a `REFUSED` response (scope, authorization or screening; `interfaces.md` §42.7) is final for that request and is not worked around, and `SUSPENDED`/`BUDGET_EXCEEDED` follow CEC's own handling |
 | **Evaluation Methodology** | Patch-correctness rate; test-pass rate; regression rate on the edited scope |
 | **Observability Metrics** | `da019.patch_context_tokens`, `da019.patch_correctness_rate` |
 | **Implementation Priority** | P1-equivalent |
