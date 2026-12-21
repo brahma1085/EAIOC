@@ -252,7 +252,7 @@ Eleven entries, `INFOPT-001` through `INFOPT-011`, in `architecture.md` §26's e
 |---|---|
 | **Capability** | Model replica selection |
 | **Control-Plane Role** | Awareness / detection / negotiation / measurement only |
-| **Detection Mechanism** | CAR checks §25's provider-availability dimension; `provider-matrix.md` §8 row 9 records **Not exposed to API consumers** for Anthropic/OpenAI, and **Conditional** for Azure OpenAI (Global/Data Zone/Regional deployment selection — a coarser, customer-controllable analogue, VERIFIED, but a deployment/region choice, not model-replica-level selection) |
+| **Detection Mechanism** | CAR checks §25's provider-availability dimension; `provider-matrix.md` §8 row 9 records **Not exposed to API consumers** for Anthropic/OpenAI, and **Conditional** for Azure OpenAI (Global/Data Zone/Regional deployment selection — a coarser, customer-controllable analogue, VERIFIED on 17-09-2026 only; outside the 30-day freshness window of `provider-matrix.md` §3 and not re-read, so not current evidence (Stage 4 continuation 6), and a deployment/region choice, not model-replica-level selection) |
 | **Applicability Conditions** | Azure OpenAI's deployment-region selection is the only currently-exposed analogue; true replica-level selection is inapplicable elsewhere |
 | **Routing/Negotiation Policy** | Where a deployment/region choice is exposed (Azure), negotiate only when net-beneficial (latency/cost) and compliance-appropriate (data-residency requirements, §25's "Compliance/data-residency requirements" dimension, take precedence over any latency/cost gain) |
 | **Provider Adapter Negotiation** | Deployment/region preference hint, never a hard requirement bypassing residency policy |
@@ -597,7 +597,7 @@ Summary only — derived from the per-entry fields in §7–§17; not a second s
 | `INFOPT-006` | Decode optimization | Not exposed | Not exposed | Not exposed | `provider-matrix.md` §8 row 6 |
 | `INFOPT-007` | Speculative decoding | Not exposed | Not exposed | Not exposed | `provider-matrix.md` §8 row 7 |
 | `INFOPT-008` | Quantization | Not exposed | Not exposed | Not exposed | `provider-matrix.md` §8 row 8 |
-| `INFOPT-009` | Model replica selection | Not exposed to API consumers | Not exposed to API consumers | Conditional (region/deployment selection, VERIFIED) | `provider-matrix.md` §8 row 9 |
+| `INFOPT-009` | Model replica selection | Not exposed to API consumers | Not exposed to API consumers | Conditional (region/deployment selection; VERIFIED on 17-09-2026 only; outside the 30-day freshness window of `provider-matrix.md` §3 and not re-read, so not current evidence (Stage 4 continuation 6)) | `provider-matrix.md` §8 row 9 |
 | `INFOPT-010` | GPU utilization optimization | Not exposed | Not exposed | Not exposed | `provider-matrix.md` §8 row 10 |
 | `INFOPT-011` | Inference queue management | Not exposed directly (symptom-only) | Not exposed directly (symptom-only) | Not exposed directly (symptom-only) | `provider-matrix.md` §8 row 11 |
 
