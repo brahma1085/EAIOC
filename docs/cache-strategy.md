@@ -87,6 +87,21 @@ The schema types this document's policy populates — `CacheLookupRequest`, `Cac
 
 Note: `CacheWriteRequest.cache_type` (`interfaces.md` §6.4) enumerates only five values (`EXACT, SEMANTIC, TOOL_RESULT, EMBEDDING, CONTEXT`) — `PROVIDER_NATIVE` and `APPLICATION` are omitted from the write-request enum in the live interface. This is recorded as `SOURCE-GAP-CACHESTRAT-03` (§31): `PROVIDER_NATIVE` writes are plausibly provider-adapter-owned (never written by core EAIOC code, consistent with CACHE-005's boundary in §6), which would explain its absence; `APPLICATION`'s absence has no equally clean explanation in the source documents and is flagged as a genuine gap for interface-schema reconciliation, not resolved here by assumption.
 
+**Cache-type enumeration mapping (added 2026-12-21; DP-5; documentation only, no interface changed).** Source facts per list, read from the live documents. "—" means the list does not include the type; "not stated" means no source states how the type maps onto that list, and none is inferred here.
+
+| Cache type (this document, 7) | `interfaces.md` §6.2 lookup `cache_type` (7) | §6.4 write `cache_type` (5) | §6.2 `hit_type` (`EXACT`, `SEMANTIC`, `NONE`) | §42.11 `StaleRejectionReason.cache_type` (5) | `conventions.md` §9.2 row (4) |
+|---|---|---|---|---|---|
+| `EXACT` | yes | yes | `EXACT` | yes | Exact cache |
+| `SEMANTIC` | yes | yes | `SEMANTIC` | yes | Semantic cache |
+| `TOOL_RESULT` | yes | yes | not stated | yes | Tool result cache |
+| `EMBEDDING` | yes | yes | not stated | — | — |
+| `PROVIDER_NATIVE` | yes | — (plausibly provider-adapter-owned; `interfaces.md` §6.5: "Provider adapter manages; core treats as opaque") | not stated | — | Prompt cache (provider-native) |
+| `APPLICATION` | yes | — (no source rationale; `SOURCE-GAP-CACHESTRAT-03`) | not stated | — | — |
+| `CONTEXT` | yes | yes | not stated | — | — |
+| *(staleness-only subjects)* `RESUME_ITEM`, `SUBAGENT_RESULT` | — | — | — | yes | — |
+
+`RESUME_ITEM` and `SUBAGENT_RESULT` appear only in the §42.11 staleness enumeration; the sources do not state a mapping from them to a `CacheType`, so this table does not assign one. The `hit_type` values for the five types marked "not stated" and the absence of `APPLICATION` from the write enumeration remain open interface questions under `SOURCE-GAP-CACHESTRAT-03`; the mapping above makes them visible without resolving them by assumption.
+
 ---
 
 ## 4. Cache Key Construction (mandatory, structural — not merely policy)
@@ -820,6 +835,8 @@ No requirement above is force-mapped where the actual relevance is only incident
 **Developer-agent / multi-agent / recovery coverage:** §22–23, citing DA-003/022/024 by ID without redefining their applicability; `TECH-009/010/011/012` cited by ID throughout §6 without redefinition.
 
 **Scenario/edge-case coverage:** `SCN-CACHE-001`–`005` fully covered (one per type where a dedicated scenario exists; `EMBEDDING`/`APPLICATION`/`PROVIDER_NATIVE` honestly recorded as thin, `SOURCE-GAP-CACHESTRAT-05`); `EC-027`–`036` fully covered; not every one of the 213 edge cases or 263 scenarios is claimed to be cache-specific.
+
+> **Snapshot note (added 2026-12-21):** The references in this document to "the 213 edge cases" (here and in the Edge Cases row of the document-coverage table) and the "(not yet generated)" deferrals to other chain documents are generation-time statements. `edge-cases.md` (v1.3.1) now defines `EC-001`–`EC-222`; `EC-214`–`EC-222` are not mapped to cache types here, and this note claims no coverage of them (cache identity and tenant-scope contract gaps remain open, see the as-of qualification near the end of this document). The deferred documents now exist; see the canonical snapshot note in `requirements-traceability.md` (before §4). Alignment of the counts remains tracked under `SOURCE-GAP-EXECPLAN-52`. No design, key form or requirement is changed by this note.
 
 **Optimization-catalog traceability:** zero new `TECH-NNN`/`DA-NNN` entries created; `TECH-009/010/011/012`, `DA-003/022/024` all cited by ID and not redefined.
 
