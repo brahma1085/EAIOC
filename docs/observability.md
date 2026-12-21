@@ -183,6 +183,37 @@ Existing per-document metrics already named upstream and consumed (not re-derive
 
 **Totals (47):** CARRIED 22, DERIVED 3, PARTIAL 2, §27.2 ONLY 10, NO CARRIER FOUND 10. The ten §27.2-only metrics depend on 38 extended ledger fields (§27.2) that have no interface schema (gap `INTF-LEDGER-EXT`, `interfaces.md` §28.1); the ten with no carrier are open design questions (gap `OBS-SUCCESSMETRIC-CARRIERS`), not a claim that they are unnecessary. Where a metric is built from `architecture.md` §27 fields, the P0 producer (`REM-P0.1.B-04`, not integrated) can evidence only 10 of the 58 fields from real inputs and every real-input entry is `verified = false`, so none of these metrics is produced as a verified figure today.
 
+### 7.2 Resolution of the metrics that §7.1 left without a carrier (Stage 4, 2026-12-21)
+
+For the 22 metrics §7.1 marked "§27.2 only", "partial" or "no carrier", this table gives the resolution the sources support, using `interfaces.md` §28.1.1 for the extended fields. "CARRIER LOCATED" and "DERIVABLE" mean a field, event or formula already exists in a source; "NEEDS DEFINITION" means the metric is named by the architecture but its meaning, boundary or formula is stated nowhere, so none is invented here; the last column names who must supply it. None of these metrics is produced today (§7.1).
+
+| §40 metric | §7.1 status | Resolution | Basis | Needs from |
+|---|---|---|---|---|
+| Model calls avoided | §27.2 only | NEEDS DEFINITION | `agent.avoided_model_calls` has no home (§28.1.1); cache hits and skipped steps are carried but no source states that they sum to it | Architect |
+| Cost/workflow | §27.2 only | NEEDS DEFINITION | needs a workflow boundary and an outcome definition; `outcome.cost_per_agent_workflow` has no home | Architect |
+| Optimization overhead | §27.2 only | CARRIER LOCATED | `NetOptimizationValue.optimization_compute_cost`, `added_latency_ms` (§43.14); decision-level, not a ledger column | — |
+| Net optimization savings | §27.2 only | DERIVABLE | `NetOptimizationValue` fields with the §27.3 Net Savings formula (source-defined) | — |
+| Cost per successful outcome | §27.2 only | NEEDS DEFINITION | depends on one undefined notion, "successful outcome" (shared with the other four `outcome.*` fields and with Task completion) | Product Owner / Architect |
+| Context utility/token | §27.2 only | CARRIER LOCATED | `ContextItem.utility_score`; that it equals utility per token is not stated | — |
+| Tool-call ROI | §27.2 only | PARTIAL CARRIER | `ToolInvocationEstimate.roi` is a pre-call estimate; a realized ROI has no field | Architect |
+| Sub-agent ROI | §27.2 only | CARRIER LOCATED | sub-agent cost block with `roi` in §12.2 (`SubAgentResultHandoff`) | — |
+| Cache ROI | §27.2 only | NEEDS DEFINITION | `cache.roi` has no home; `CacheEntry.write_cost`/`read_cost` are inputs, formula unstated | Architect |
+| Cache miss diagnosis rate | §27.2 only | CARRIER LOCATED | `CacheLookupResult.miss_reason` and the `CACHE_MISS` event; the rate by reason is derived from them | — |
+| Task completion | partial | NEEDS DEFINITION | `quality.user_task_score` approximates `QG-002`; no distinct completion field | Architect |
+| User satisfaction | partial | NEEDS DEFINITION | `QG-008` takes an application-supplied signal that `ValidatorSpec.validator_type` has no value for (recorded in `quality-gates.md`); no ledger field | Architect |
+| Cost/business transaction | no carrier | NEEDS DEFINITION | a product dashboard metric (`architecture.md` §31.1) with no grouping dimension in §14's required dimensions or in the request | Architect |
+| ROI (overall) | no carrier | NEEDS DEFINITION | named for the Product/Operations dashboard; no overall formula in any source (only `cache.roi`, `context.roi`) | Product Owner |
+| Throughput | no carrier | DERIVED | rate of `control_plane.request.count` (§19.2) over a window; the window is not specified by any source | — |
+| Factuality | no carrier | NEEDS DEFINITION | `QG-004` has a methodology but `ValidationResult` returns one aggregate `score` and the ledger `quality` group has no factuality field | Architect |
+| Cache isolation failures | no carrier | CARRIER LOCATED (PROPOSED) | `CACHE_ISOLATION_VIOLATION` event type (`interfaces.md` §23.4, proposed, not registered); corrects the §7.1 row | — |
+| Regression rate | no carrier | BLOCKED | `RegressionReport` is undefined (`SOURCE-GAP-EVAL-01`) | — |
+| Optimization decision accuracy | no carrier | NEEDS DEFINITION | needs a ground truth for "correct decision"; defined nowhere | Product Owner |
+| Reversible-recovery success rate | no carrier | NEEDS DEFINITION | `ReversibilityRecord` exists, but none of the 14 events of §42.14 or the §23.2 events reports a restore outcome | Architect |
+| Policy adaptation success rate | no carrier | NEEDS DEFINITION | `EL-004` produces policy updates; no event or definition of "success" | Architect |
+| Quality-constrained cost frontier | no carrier | NEEDS DEFINITION | `architecture.md` §4 requires exposing it; per-request `quality.*`, `cost.*`, `perf.*` are carried but the aggregation (which points, which window) is unstated | Architect |
+
+**Totals (22):** CARRIER LOCATED 5 (one only proposed), PARTIAL CARRIER 1, DERIVABLE or DERIVED 2, BLOCKED 1, NEEDS DEFINITION 13. Combined with §7.1 (25 already carried or derived), 32 of the 47 §40 metrics now have a located or derivable source, 1 has a partial carrier, 13 need a definition and 1 is blocked (32+1+13+1 = 47). The definitions fall into four shared causes, so four decisions resolve most of them: (1) what a "successful outcome" is (five `outcome.*` fields, Cost per successful outcome, Task completion); (2) a grouping dimension for business transaction and workflow; (3) one ROI definition (overall, cache); (4) a per-dimension quality result (Factuality, User satisfaction) in place of the single `ValidationResult.score`.
+
 ## 8. Logging Pipeline
 
 `conventions.md` §17.2's log-level table is `SOURCE-DEFINED` and consumed verbatim: DEBUG (internal state, off in production by default), INFO (normal decisions, cache hits, model selections), WARNING (fallback triggered, quality degraded, near-threshold), ERROR (stage failure, policy violation, security check failure), CRITICAL (security breach, irrecoverable failure, data integrity issue). Every log entry carries the 11 `ControlPlaneLogEntry` fields (§19.1) — this document adds no new required field. Sensitive fields are redacted to `[REDACTED]` at the point of log generation, per §19.1's own rule — this document does not redefine the redaction mechanism (owned by `security.md`'s DGE/`GSP-002`), only consumes its output.
