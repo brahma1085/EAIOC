@@ -560,8 +560,11 @@ The prior S4-17 report contained only aggregate domain disposition counts, not a
 **Git and validation.**
 - `6aca88d` — added section S, the 102-row current-state inventory, in the existing canonical register.
 - `a3a5077` — forward correction of the three normalized intake dispositions and the primary-domain crosswalk.
-- Both commits were written to `main` using the repository's file update workflow. The current branch tip was read back as `a3a5077a23dd9b7d5b2f93a6f6c164e55d01041e`.
-- Remote read-back verified 102 inventory rows, 102 unique canonical IDs, disposition counts 51/11/4/11/24/1, and domain counts A–L of 1/12/11/14/19/4/2/1/11/5/11/11.
+- `125a2d7` — added an explicit continuation/state lineage entry for every one of the 102 inventory rows, rather than a generic reconstruction note.
+- `7d301e4` — recorded this structural repair in the existing cumulative report.
+- `f8b5d0e` — added the disposition-by-domain matrix computed from the row-level crosswalk and clarified that it supersedes the older unreproducible per-domain split.
+- The register changes were each written to `main` separately; the current report changes were also written separately. The current remote branch tip was subsequently read back as `f8b5d0e...` before the final lineage addition; this section is now being updated to include the later register commit.
+- Remote read-back verified 102 inventory rows, 102 unique canonical IDs, disposition counts 51/11/4/11/24/1, domain row totals A–L of 1/12/11/14/19/4/2/1/11/5/11/11, and the per-domain disposition matrix recorded above.
 - No production source code was changed. No Maven build or test suite was run. No execution-plan unit, gate, provider, ADR, or production approval was authorized by this structural repair.
 
 **Net gap movement:** zero closures, zero new gaps, zero reclassifications. The canonical denominator remains 102 and unresolved/partial remains 50. The improvement is that the current state is now represented once, row by row, in the canonical repository register and can be reconciled without reconstructing dispositions from narrative history.
