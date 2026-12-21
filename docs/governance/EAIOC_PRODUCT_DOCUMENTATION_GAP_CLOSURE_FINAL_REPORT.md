@@ -1,0 +1,397 @@
+# EAIOC product documentation gap closure — final report (2026-12-21)
+
+Mission EAIOC-MISSION-DOC-CLOSURE-001. One consolidated report; no new register was created. **The mission is NOT complete** (see §16). It closed what existing authority and evidence allow in this pass, reconciled the register against records made since 2026-12-18, and isolated the genuine human, research and implementation dependencies.
+
+## 1. Repository baseline and final state
+- Start: branch `main`, HEAD = `origin/main` = `5c8343e22496771643b4e21e5968bda896870ba3` (`git fetch origin` ran, nothing new). Pre-existing working-tree change: `docs/EAIOC_Master_Plan_Human_Approval_Record.md` (the §12 EAF-026 procedural disposition, SHA-256 `360404842055e04c810c52d9d2a1295ad28ff74cde5d11233caa4473144deda5`). It was left byte-for-byte unchanged.
+- End: same HEAD. Modified, unstaged, uncommitted: the Approval Record (pre-existing) plus four documents edited here (§4). **No commit, stage or push was made.** The Product Owner's recorded deferral of commits (2026-12-11) and the standing rule against committing without authorization were respected; this mission's commit clause is conditional ("where permitted") and no commit authorization was given.
+
+## 2. Documents covered (and not)
+Read or checked this pass: `docs/execution-plan.md` (C-06 state, §18.14.9/2147–2252, rows 1844–1872), runbook (C-06 state), `requirements-traceability.md` (header, §3, notes), `optimization-catalog.md` (header and the two 213-edge-case statements), `cache-strategy.md` (status notes, 213 statements), `security.md` (status notes), `provider-matrix.md` (revision note, F6/F7 rows), `edge-cases.md` / `conventions.md` (Batch-1 citation corrections), `docs/adr/0001`–`0007` (status lines, ADR-0005), `control_plane/providers/adapters/RealProviderExecution.md`, the architecture/interfaces/edge-cases/conventions/spec headers (current versions).
+**Not content-audited this pass, and not covered by prior passes either** (the master register itself says so): agent-optimization, inference-optimization, quality-gates, observability, eval, SCALING, scenario-matrix, and edge-cases beyond EC-028/EC-214–222; Domain A product-definition consistency; Domain B traceability counts beyond the notes above; architecture ≈60% and interfaces ≈91% read. See §16.
+
+## 3. Existing evidence reused
+Prior-session artifacts (scratchpads `873430020134` and `861626760542`, 2026-12-18): master documentation gap register (67 table rows by my count; recorded as 66), count reconciliation, closure plan, Batch 1 / 1B / 1C reports, handoff, decision packet (DP-1…DP-8), project-wide gap register, provider coverage report; plan §38 states for `SOURCE-GAP-EXECPLAN-01…53` (carried as recorded, not re-derived); commits `aa62090`, `832e9d6`, `9b69f95` (Batch 1/1B/1C edits, already in HEAD), `7a58f31`/`18cfe2d` (C-06 reconciliation and approval), `4dd4941`/`ee5c196` (D-37), `5c8343e` (D-39).
+
+## 4. Corrections completed this mission
+Pre-edit copies and hashes are kept outside the repository in the session scratchpad (`closure-preedit-20261221\`). `git diff --check` clean; no other file changed.
+
+| # | File | Change | Gap IDs | SHA-256 before → after |
+|---|---|---|---|---|
+| 1 | `docs/requirements-traceability.md` | l.39 row corrected ("ADRs (not yet generated…)" → ADR-0001…0007 exist); one canonical dated snapshot note before §4 stating that "(not yet generated)" and header source-version statements in 10 chain documents are generation-time, listing the existing chain documents/ADR statuses and the current foundational versions (arch Rev 1.4, INTF v1.4.0, CONV Rev 1.2.3, EDGE v1.3.1, Spec Rev 1.4). 3 insertions / 1 replaced line | F7-2, SEC-AUD-09, SEC-AUD-10 (aliases CCH-AUD-12) | `cdbadf744961e4bf8788c7c5a3ec49a57af7175ed82ee9c1305e1ae60b1009d1` → `f7fdd1d216522068ce0ca87810a100ca64916b446d9b878980a3a9c615776071` |
+| 2 | `docs/optimization-catalog.md` | two snapshot notes: the "213 edge cases" review covers EC-001–EC-213 only; EC-214–222 not classified; no coverage claimed. 4 insertions | F7-1 (partial) | `0ef84e52451e00ca7a904a387a4f0440d868a3d4e3ec6d8081b0ffaed4e8e093` → `36916474d6e1293df6488793c716faec560ebe6a6322b8f054466eba3af04229` |
+| 3 | `docs/cache-strategy.md` | one snapshot note after the scenario/edge-case coverage paragraph: the "213 edge cases" statements and "(not yet generated)" deferrals are generation-time; EC-214–222 not mapped here. 2 insertions | F7-1 (partial) | `4c21e9cd27d3511ea050ae3b2973f789ea5e99b1915f4092007c1a1d336c4fba` → `da758cdf4c10f24973fc6a0bd5c00537a1da8ec429ce6d41893082142cfa59a6` |
+| 4 | `docs/adr/0005-provider-adapter-implementation-pattern.md` | Status section: clarification note that `ExecutionPort`, `ProviderFactory` and the Anthropic adapter are unit-local realizations approved as units only and **do not ratify ADR-0005**, which stays `PROPOSED` (cites plan §18.14.9 REM-P0.5.C-01 record and line 1872). Status/decision text unchanged. 2 insertions | AUD-06 | `96d416af747c1a3d9a8ca740f2fe325ccc16b363e4e24845d6a3f3617fc500a4` → `5d913002fc6d48af621b7cbc6e81d6e6c96d74746edb8c0965942e85cb5762f7` |
+
+## 5. Decisions made using existing authority
+- **DP-8 (method for stale generation-time statements):** decided as an ordinary editorial-method decision within the mission's authority: one canonical note (Option B in the decision packet) rather than ~40 per-document edits; no requirement, count or status was changed. The "SOURCE-GAP-EXECPLAN-52 alignment" authorization asked for in DP-8 was treated as covered by the mission's explicit instruction to reconcile EXECPLAN-52, but **only the non-asserting qualification notes were made**; no plan row, count or coverage claim was altered.
+- AUD-06 and the 213-count qualifications are clarifications, not decisions on product behaviour.
+
+## 6. Existing human decisions applied
+D-37 (DECIDED 2026-12-18) and D-39 (DECIDED 2026-12-20, bounded) unchanged; R-01 Option A and the C-06 finding classifications (Product Owner 2026-12-18, plan v1.1.53/v1.1.54); the C-06 approval (2026-12-18); MPD-01/02/10/13 (Approval Record Part A); Approval Record §12 (EAF-026 procedural disposition: Q1 Option C, Q2 Option D, operator as final authority for the workstream). Nothing in the EAF-026 threshold-resolution proposals (rev1–rev7) was adopted; they remain unapproved drafts.
+
+## 7–9. Gap dispositions (counting basis)
+**Basis.** Unit = *master-register table row* (sections A–E of `EAIOC-master-documentation-gap-register-20261218.md`). I count **67** rows (A 19, B 10, C 13, D 9, E 16); the register's own count is 66 and the dedup report counts section C as 12. The 1-row difference is a counting-basis discrepancy I could not resolve from the files; I report my count. Rows can carry several IDs and aliases (aliases are *not* counted separately; no alias row is separate, so DUPLICATE/ALIAS = 0 as rows). The 53 `SOURCE-GAP-EXECPLAN` IDs are a **separate block** and are not added to the 67; some master rows (R-b/R-c/R-d, -40, -46, -51…-53) cite them.
+
+| Disposition | Rows | Notes |
+|---|---|---|
+| CLOSED (correction verified) | 12 | CCH-AUD-15, CCH-AUD-16 (832e9d6); SEC-AUD-03, -08 (9b69f95); SEC-AUD-15, -16 (832e9d6); AUD-A11/CONV2-05 (aa62090); C06-DOC41 (7a58f31, verified in `RealProviderExecution.md` l.41/51); architecture §15.3/§15.4 map (audit-map correction); **F7-2 and SEC-AUD-09/10 and AUD-06 (this mission)** |
+| CLOSED BY EXISTING DECISION | 7 | DOC-C06-STATUS, C06-AIV, C06-ANNEX/AC6, C06-R01, C06-R02..R08 (plan l.2147, 2174, 2244–2252; runbook l.2725; PO 2026-12-18); OD-28.1-A/B; CONTRA-EXECPLAN-02/-03 and CORE-GAP-04 (last two groups carried as recorded, not re-derived) |
+| CLOSED BY EVIDENCE | 1 | ADR status lines verified this pass: ADR-0001…0006 `PROPOSED`, ADR-0007 `ACCEPTED` |
+| NOT APPLICABLE | 1 | C06-CORPUS-DRIFT (operator-confirmed intentional deletion; no repository gap) |
+| PARTIALLY CLOSED | 6 | R-b (text corrected aa62090; plan §19.2 row not synced); XG-03/CCH-AUD-03 (OpenAI research blocked); F7-1 (notes added; scenario-matrix l.13326–13776 mentions not individually verified; EC-214–222 coverage open); Master Plan v0.5 row (adoption record is now committed; MPD-05 and v0.6 remain human decisions); D-07/D-37…D-44 row (D-37, D-39 decided; D-38, D-40, D-07, D-44, D-35, MPD-11/14, Requests A/B open); provider-matrix F6-1..3/F7-3/F7-4/AUDIT-NINE-SIX (F6 rows and F7-3 verified by direct read; F7-4 and AUDIT-NINE-SIX not verified) |
+| OPEN | 7 | AUD-05 (primary artifact for the first live call; only `docs/evidence/live-provider/C-04B-…md` exists), E1/C-02 raw evidence, SOURCE-GAP-SECURITY-02..05, SEC-AUD-11/N-3 (mitigated), AUD-A7, AUD-A12 group, EXECPLAN-52 R-a/R-e..R-j/N-1/N-2/N-4 |
+| BLOCKED | 10 | CCH-AUD-08 (no cache implementation), CCH-AUD-14 (research), PROVMTX-02/03/04, D-34 follow-ups, E1-002B/003B, Vertex/Azure/Bedrock, OpenAI mapping/billing (all research), SOURCE-GAP-SECURITY-01, SOURCE-GAP-ARCH-02, ARCH-AUD-07 (implementation) |
+| HUMAN DECISION REQUIRED | 23 | A: R-d (DP-1), XG-05 (DP-2), R-c (DP-3), XG-02 (DP-4), CACHESTRAT-03 (DP-5), XG-07, XG-08, D6 (DP-6), AUD-A6 (DP-7), CCH-AUD-06/07/09/10/13; B: PROVMTX-01; C: SEC-AUD-01, -02, -06/07, EC-214..222; D: EXECPLAN-51/AUD-A9, AUD-A4, AUD-A10; E: C-05 |
+| **Total** | **67** | 12 + 7 + 1 + 1 + 6 + 7 + 10 + 23 |
+
+**Newly closed by action in this mission:** 3 rows (F7-2, SEC-AUD-09/10, AUD-06) plus partial progress on F7-1. **Reclassified after verification against existing records** (not new work): the C-06 group (7 rows incl. DOC41 and the C-06 decisions), ADR statuses, and the Approval Record being tracked. The 53 EXECPLAN IDs: states carried as recorded (8 resolved/closed-by-decision: 05, 06, 16, 17, 20, 27, 28, 34; 1 partially resolved: 18; 44 open/deferred/other); **no per-ID state was changed or re-derived**; rows 01–04, 07–08, 36–38 still have inconsistent state text and need the plan's version process.
+
+## 10. Human decisions required (smallest set; none made by me)
+Existing IDs are used; the full text is in `EAIOC-documentation-decision-packet-20261218.md` (scratchpad `873430020134`). Answers unlock the listed edits.
+
+| ID | Question | Recommendation (not approved) | Unlocks |
+|---|---|---|---|
+| DP-6 | Precedence: edge-cases/scenario-matrix vs INTF/CONV; D-07 | B: leave order, record in plan §4 that same-tier conflicts go to a human | every precedence-sensitive edit; DP-3 |
+| DP-1 | Cache key form (organization, policy_version key vs hit-check, user/workspace) | B: organization in the namespace for every cache type, tenant first, pair check on hit; policy_version stays a hit check | EC-028, conv §9.1, INTF §6/§27.1, cache-strategy §4/§6, security §17, SCN-CACHE-003; R-d, XG-07, XG-08 |
+| DP-3 | Lookup gate: pair check for all cache types; `cache_allowed` toggles for all seven | A (pair check mandatory) | conv §9.1/§13.2, INTF §6.2/§21.2, TS-10 rows; R-c |
+| DP-2 | Permission-context hash and branch+commit by cache type | A: apply INTF §6.5 per data category | cache-strategy §4/§6, INTF §6.3 if a new carrier |
+| DP-4 | DataSurface/deletion mapping for all cache types | B: keep enum, document explicit mapping, provider-native outside EAIOC control | INTF §43.2, arch §47.2.2, conv §13.5 |
+| DP-5 | Cache-type/write/hit enumerations | B: document a mapping first (non-breaking) | CACHESTRAT-03 |
+| DP-7 | Residency in cache key | A for EXACT/SEMANTIC (region-tagged namespace) | AUD-A6 |
+Further genuine human decisions already registered elsewhere (unchanged): C-05 acceptance (D-38/D-40), Master Plan D-06 (and the bounded EAF-026 component question), ADR-0005 ratification, Requests A and B, MPD-05/MPD-11/MPD-14, D-07/D-44/D-35, PROVMTX-01 roster, security threat model and credential lifecycle (SEC-AUD-01/-02), SEC-AUD-06/07. Provider-research authorizations are listed in §11.
+
+## 11. External-source dependencies (no fabricated evidence)
+OpenAI usage-inclusion semantics and failure billing; provider data handling for provider-native caches (CCH-AUD-14); Vertex AI, Azure and AWS Bedrock evidence (kept distinct; Vertex AI is not treated as verified by the Gemini Developer API inclusion); D-34 second reads and pricing freshness (30-day window runs through 2027-01-11 per the registered record); E1-002B/E1-003B residual single reads; PROVMTX-02/03/04. All need a separately authorized research task.
+
+## 12. Cross-document consistency results
+- Edited passages re-read; direct references checked: the traceability note's version list matches the headers of the four foundational documents and the Spec; the ADR list matches the files and their `Status` rows; the snapshot notes reference the existing `SOURCE-GAP-EXECPLAN-52`.
+- Verified in HEAD: EC-028 amendment cites INTF §6.3; cache-strategy l.119 cites §6.3; conventions SEC-009 row cites `CacheEntry.ttl_seconds`; no `CacheWriteRequest.ttl` citation remains.
+- Verified: `RealProviderExecution.md` l.41 and l.51 agree with the R-01 Option A decision (plan l.2174, l.2250).
+- **Not** done: a repository-wide recount of the "213 edge cases" mentions in `scenario-matrix.md` (l.13326–13776 not individually checked; l.17 carries a historical-baseline note), requirements-traceability counts, and Domain A product-definition consistency.
+
+## 13. Validation commands and actual results
+`git fetch origin` (no change); `git rev-parse HEAD origin/main` (equal); `git status --short` (5 modified files); `Get-FileHash` before/after for the four edited files (§4); `git diff --numstat` (cache-strategy 2/0, optimization-catalog 4/0, requirements-traceability 3/1, ADR-0005 2/0); `git diff --check` (exit 0; line-ending warnings are the repository's existing LF/CRLF notice, not new); targeted greps for the stale phrases, ADR status lines, `CacheWriteRequest.ttl`, `RealProviderExecution.md` JSON lines, plan C-06 lines. No build, test, network call (other than the authorized `git fetch`), agent review or provider call was run.
+
+## 14. Commit IDs
+None created by this mission (see §1). Commits that already contain earlier closures: `aa62090`, `832e9d6`, `9b69f95`, `7a58f31`, `18cfe2d`, `4dd4941`, `ee5c196`, `5c8343e`.
+
+## 15. Final repository status
+HEAD `5c8343e`; modified and uncommitted: `docs/EAIOC_Master_Plan_Human_Approval_Record.md` (pre-existing §12 change, unchanged), `docs/requirements-traceability.md`, `docs/optimization-catalog.md`, `docs/cache-strategy.md`, `docs/adr/0005-provider-adapter-implementation-pattern.md`. Nothing staged.
+
+## 16. Not completed, and why (completion criteria not met)
+1. **Criterion 1 (every relevant document covered): NOT met.** Domains A, B (beyond notes), F–L were not content-audited; prior passes had not covered them either. A real content pass over agent-optimization, inference-optimization, quality-gates, observability, eval, SCALING, scenario-matrix and the remaining architecture/interfaces ranges is still outstanding.
+2. **Criterion 3 (every resolvable gap corrected): not demonstrated.** Items that need only a method choice were done; I did not attempt AUD-A7, AUD-A12-group items or CCH-AUD-10 because each needs wording or scope choices I could not ground in an authoritative statement within this pass.
+3. **Plan/runbook synchronization (Batch 7) not done:** the §19.2 R-b row, the inconsistent §38 rows (01–04, 07–08, 36–38) and a plan version entry for the new Approval Record §12 require the plan's version process; I did not bump the plan or runbook, to avoid changing execution documentation without a recorded authorization for that specific edit.
+4. **DP-1…DP-7 unanswered:** they gate the largest cluster (cache/identity/deletion contract, EC-214–222 scenario traceability). I did not choose a security or tenant-isolation architecture.
+5. **Per-ID EXECPLAN state audit** and independent row-level verification of the register's older line references were not repeated.
+6. Counting discrepancy: 67 rows counted vs 66 recorded.
+7. No commit was made; the edits are reviewable only as working-tree changes.
+
+
+---
+
+# CONTINUATION — Stage 2, whole-product gap resolution (2026-12-21)
+
+Mission EAIOC-MISSION-DOC-CLOSURE-002. Stage 1 above is preserved unchanged. This section is the cumulative update; no second report and no second register was created (the existing master register received a delta section H).
+
+## S2-1. Reconciled count (the 67 vs 66 discrepancy is resolved)
+Counted from the table structure of the canonical register: A 19, B 10, C 13, D 9, E 16 = **67 data rows**. The register's own "66" and the dedup report's "12 rows in section C" were counting slips (section C has 13 rows, as listed by ID in the dedup output itself). **67 is the reconciled Stage 1 denominator.** Stage 2 then registered **3 newly discovered genuine gaps** (S2-3), so the cumulative denominator is **70**. The 53 `SOURCE-GAP-EXECPLAN` IDs remain a separate block and are not added.
+
+## S2-2. Whole-product dashboard
+| Metric | Stage 1 baseline | Current (Stage 2) |
+|---|---:|---:|
+| Total canonical gap rows | 67 | **70** (67 reconciled + 3 new) |
+| Fully resolved (Closed + Closed by existing decision + Closed by evidence) | 20 | **25** |
+| Partially resolved | 6 | **8** |
+| Open | 7 | **7** |
+| Blocked | 10 | **10** |
+| Product Owner decisions required | 23 | **19** |
+| Not applicable | 1 | **1** |
+| Not verified / unclassified | 0 | **0** |
+| Fully resolved percentage | 20/67 = 29.9% | **25/70 = 35.7%** (25/69 = 36.2% excluding the not-applicable row) |
+
+Counting method: one table row counts once; aliases and multi-ID rows are not split; a partially closed row is never counted as closed; "inspected" is never closure. The 25 = 14 Closed + 7 Closed by existing decision + 1 Closed by evidence + 3 new (Closed).
+
+## S2-3. Current-cycle results
+**Newly closed (original rows):** `R-b` (Partial → Closed: both citations verified in HEAD at §6.3; the plan's R-b row is a historical finding record under the plan's append-only convention) and `F7-1` (Partial → Closed: every remaining "213" mention is now dated, range-qualified or covered by a baseline note; EC-214–222 coverage is tracked in its own row).
+**Newly partially closed (were Product Owner decision):** `EXECPLAN-51 / R-c` (DP-3), `CACHESTRAT-03` (DP-5), `D6` (DP-6), `EC-214..222 coverage` (XG-04).
+**New gaps discovered by scripted cross-reference checks, registered and closed:**
+- `ID-COLLISION-SC` — `SC-NNN` is used for two different series (`security.md` §28 Security Control `SC-001`–`SC-018`; `SCALING.md` Scaling Capacity `SC-001`–`SC-008`). Not previously registered; a bare-ID check across the chain found it. Closed by a binding document-qualification rule (notes in `security.md`, `SCALING.md` and `requirements-traceability.md`); no ID was renumbered because ~100 qualified references stay valid.
+- `CITE-EC070-ARCH44` — `edge-cases.md` EC-070 cited "ARCH §4.4"; "Mandatory Module Reporting" is `interfaces.md` §4.4 (architecture has no §4.4). Corrected.
+- `CITE-OPTCAT-CONV477` — `optimization-catalog.md` cited `conventions.md` §47.7 twice (`TECH-016`, `DA-014`); `conventions.md` has no §47; the AL-001/AL-002 classifier is `architecture.md` §47.7. Corrected.
+**Previously blocked, unblocked:** none (the 10 blocked rows need external research or implementation).
+**Reclassified using existing decisions:** none beyond Stage 1; this stage found no new existing decision that closes a registered row.
+**No change:** 61 of the 67 original rows (6 original rows changed; the unchanged ones are the Product Owner-decision, blocked, open and already-closed rows this stage could not or need not move).
+
+## S2-4. Corrections made (all uncommitted, additive; before/after hashes below; pre-edit copies in the session scratchpad `closure-preedit-20261221\`)
+| File | Change | Gap IDs |
+|---|---|---|
+| `docs/conventions.md` | changelog line; **precedence note** (DP-6: edge-cases and scenario-matrix are not ranked; same-tier conflicts are a human decision; D-07 untouched); **identity-pair note** under §9.1 (DP-3: every cache hit verifies the stored `CacheEntry` pair against the resolved scope, per INTF §27.3 TS-5/7/8/10 and the EC-028 amendment) | D6, R-c |
+| `docs/security.md` | Algorithm G now requires the stored pair check; §28 namespace note | R-c, ID-COLLISION-SC |
+| `docs/cache-strategy.md` | **cache-type enumeration mapping table** (DP-5): the 7 types against `interfaces.md` §6.2, §6.4, `hit_type`, §42.11 and `conventions.md` §9.2; unstated cells recorded as "not stated", not inferred | CACHESTRAT-03 |
+| `docs/SCALING.md`, `docs/requirements-traceability.md` | `SC-` namespace notes; ID-integrity result recorded (see S2-6) | ID-COLLISION-SC |
+| `docs/scenario-matrix.md` | new §52 **supplemental coverage register** for EC-214–222 outside the 263-scenario baseline: all nine NOT COVERED, nearest related scenarios named, each EC's own testing requirements stated, closure conditions listed; no count changed | EC-214..222 coverage |
+| `docs/edge-cases.md` | EC-070 citation corrected (ARCH §4.4 → INTF §4.4) + changelog line | CITE-EC070-ARCH44 |
+| `docs/optimization-catalog.md` | two `conventions.md` §47.7 → `architecture.md` §47.7; citation-correction note | CITE-OPTCAT-CONV477 |
+Stage 1 edits (requirements-traceability, optimization-catalog, cache-strategy, ADR-0005) are intact.
+
+## S2-5. Decisions
+**Existing decisions applied:** the human-authorized tenant-scope contract (decisions G1–G9, plan v1.1.19 §19.2.9; `interfaces.md` §27.3 TS-1…TS-10) settles DP-3's pair-check-on-every-hit requirement; Master Plan Rule 3 and the root `CLAUDE.md` rule settle DP-6's practice (a statement of existing practice, no new precedence).
+**Technical decisions made (documentation only):** ID-namespace qualification instead of renumbering; DP-5 mapping expressed as source facts with unstated cells left unstated; DP-6 recorded as existing practice.
+**Not decided by me, consolidated for the Product Owner (one decision, "CIN" = Cache Identity and Namespace; covers DP-1, DP-2, DP-4, DP-7):**
+| Item | Recommendation | Reason it needs you |
+|---|---|---|
+| Namespace | `{tenant_id}/{organization_id}/{region?}/{cache_type}/…` for every cache type; tenant stays first; pair check on hit stays | The documented design uses tenant-only structural namespacing plus runtime pair checks. With a tenant-only namespace, two organizations of one tenant with identical keys collide, the pair check fires, and a legitimate collision is handled as a **critical isolation violation** (EC-028 outcome), so organization belongs in the namespace for correctness as well as defence in depth. It changes the cache key contract |
+| EXACT key (EC-028 minimum) | `hash(tenant_id + organization_id + prompt_content + policy_version)` plus the hit-time policy-version check (`POLICY_VERSION_MISMATCH`, INTF §42.11) | EC-028 states the minimum; `cache-strategy.md` templates omit organization and `policy_version` (the document itself says EC-028 includes them) |
+| Permission/branch (DP-2) | Permission-context hash in the key for EXACT and TOOL_RESULT and any permission-sensitive CONTEXT/APPLICATION; branch + commit in coding-context keys; **no new `CacheEntry` field** (a hit implies hash equality; permission change invalidates by reason `PERMISSION_CHANGE`) | INTF §6.5 states the requirement per data category; the carrier is a contract choice |
+| DataSurface (DP-4) | keep the enum; map exact-match stores (EXACT, TOOL_RESULT, CONTEXT, APPLICATION) to `CACHE_EXACT`, similarity stores (SEMANTIC, EMBEDDING) to `CACHE_SEMANTIC`; PROVIDER_NATIVE documented as outside EAIOC control | PS SEC-013 says deletion covers every surface; the mapping is a design choice |
+| Residency (DP-7) | region tag in the namespace for EXACT and SEMANTIC where residency applies | INTF §38 Q9 is an open question with a recommended default |
+Single approval phrase for the Product Owner: **"APPROVE CIN AS RECOMMENDED"** (or name the part to change). On approval I will edit EC-028 (clarification), conv §9.1/§13.2, INTF §6.2/§6.5/§27.1/§21.2 (namespace text; no schema field is added), cache-strategy §4/§6, security §17/Matrix 7 and SCN-CACHE-003 together, and register the changes.
+**Other decisions still open (unchanged):** C-05 (D-38, D-40), D-06 (and the EAF-026 threshold proposals rev1–rev7, which remain unadopted drafts), ADR-0005, Requests A and B, MPD-05/11/14, D-07/D-44/D-35, PROVMTX-01, SEC-AUD-01/-02/-06/-07, CCH-AUD-06/07/09/10/13, AUD-A4/A10, the `cache_allowed` toggles for all seven types, and the counting basis for adding EC-214–222 scenarios to the corpus baseline.
+
+## S2-6. Cross-document consistency results (scripted, over the 29 chain documents)
+| Check | Result |
+|---|---|
+| EC identifiers | EC-001…EC-222: 222 defined headings; no out-of-range reference |
+| INTF / OBJ / SEC / NFR / AC / TECH / DA / CACHE / INFOPT / QG / GSP / OBS / EL | no out-of-range reference in any series |
+| `SC-` series | **collision found** (see S2-3), closed by qualification |
+| `SCN-` identifiers | 263 defined; **0** references outside `scenario-matrix.md` to an undefined scenario |
+| Section references to `architecture.md`, `interfaces.md`, `conventions.md`, `edge-cases.md`, `scenario-matrix.md` (explicit-file and ARCH/INTF/CONV forms) | 3 unresolved targets: 2 real (fixed), 1 false positive (`edge-cases.md` §43.13 exists as a bold sub-heading) |
+| `PS §` / `SPEC §` references | 0 unresolved |
+Limits: definition completeness of each ID range was verified only for EC and SCN; section-reference resolution covers only the numbering forms the script matches; neither checks that a cited section says what the citing sentence claims.
+
+## S2-7. Domain coverage A–L (rows mapped to one primary domain each, so counts do not double-count; derived from the 70 rows)
+| Domain | Rows | Resolved | Partial | Open | Blocked | PO decision | Implementation evidence | Next action |
+|---|---:|---:|---:|---:|---:|---:|---|---|
+| A Product definition | 1 | 0 | 1 | 0 | 0 | 0 | n/a (documentation). Scripted check found no reductive product definition; provider-neutrality is stated in arch, INTF, conv | Product-definition content review not yet done; Master Plan MPD-05/v0.6 decisions |
+| B Requirements/traceability | 11 | 8 | 2 | 1 | 0 | 0 | n/a | Author EC-214–222 scenarios; precedence D-07; SEC-AUD-11 counts |
+| C Architecture | 3 | 1 | 0 | 0 | 1 | 1 | partial: architecture ≈60% read in Stage 1; remaining §46.2.1–7/13, §47.10–13, §31–45 tables **not read** | finish architecture read; AUD-A4 |
+| D Interfaces | 6 | 2 | 0 | 2 | 0 | 2 | interfaces ≈91% read; remaining §43.3–43.8, §44 **not read** | AUD-A7, AUD-A12 group; R-c schemas |
+| E Cache/identity/security/lifecycle | 18 | 3 | 2 | 0 | 2 | 11 | **Not implemented** (zero cache/governance types in `src`, checked 2026-12-18) | answer CIN; then DP-1/2/4/7 edits |
+| F Optimization catalogue | 0 | — | — | — | — | — | not assessed | content pass over `optimization-catalog.md` still outstanding; EC-214–222 not classified |
+| G Agent/workflow | 0 | — | — | — | — | — | not assessed | content pass over `agent-optimization.md` outstanding |
+| H Inference optimization | 0 | — | — | — | — | — | not assessed | content pass over `inference-optimization.md` outstanding |
+| I Provider/accounting | 11 | 2 | 2 | 1 | 5 | 1 | Anthropic adapter implemented and offline-tested (C-06); live evidence only `docs/evidence/live-provider/C-04B…` (reported) | research-gated items need a separately authorized task |
+| J Quality/evaluation | 2 | 1 | 0 | 1 | 0 | 0 | measurement notes present; raw E1 evidence not located | quality-gates/eval content pass outstanding |
+| K Observability/security/governance | 8 | 2 | 0 | 1 | 2 | 3 | SGE/DGE/TMG/HAG/CIS not implemented; only adapter-local controls | observability content pass outstanding |
+| L Scaling/ops/execution docs | 10 | 6 | 1 | 1 | 0 | 1 | composition root + deterministic test adapter exist; no real provider execution demonstrated | SCALING content pass outstanding |
+| **Total** | **70** | **25** | **8** | **7** | **10** | **19** (+1 N/A in L) | | |
+Rows per domain are the register's, not a measure of how much content is correct: **Domains F, G, H have no registered rows because no content audit of those documents exists, which is not evidence that they are gap-free.**
+
+## S2-8. Dependency view (a dependency is not a defect)
+Product Owner decisions: CIN (DP-1/2/4/7), C-05 D-38/D-40, D-06, ADR-0005, Requests A/B, MPD-05/11/14, D-07/D-44/D-35, PROVMTX-01, security threat model and credential lifecycle, `cache_allowed` toggles, counting basis for EC-214–222 scenarios. External evidence: OpenAI usage-inclusion and failure billing, provider-native cache data handling, Vertex AI/Azure/Bedrock, D-34 second reads, PROVMTX-02/03/04. Implementation: cache layer, governance components (SGE/DGE/TMG/HAG/CIS), CIS validation, pair-verification owner (`SOURCE-GAP-EXECPLAN-46`…`-53`). Process: plan/runbook entries only if a governed state changes; none was needed this stage (see S2-9).
+
+## S2-9. Execution documentation (Domain L)
+No plan, runbook, `CLAUDE.md` or Approval Record edit was needed or made. Findings, verified by direct read: the plan's §38 register "retains rows unmodified as history", and a status-update row governs (rows 07/08 have "RESOLVED AT SOURCE" updates at l.3933–3934), so the Stage 1 "inconsistent row text" was by design and is not a defect; the plan contains no reference to EAF-026 (so the Approval Record §12 is the recording location and needs no plan entry); the runbook already records C-06 as approved (l.2725). No approval, gate or authorization was touched.
+
+## S2-10. Validation actually executed
+`git status`, `git rev-parse HEAD origin/main` (equal, `5c8343e…`); `Get-FileHash` before/after for every edited file; `git diff --numstat` (all additive; largest `cache-strategy.md` 17/0, `scenario-matrix.md` 20/0); `git diff --check` exit 0 for all edited files; scripted ID, section-reference and `SCN` integrity checks (S2-6); targeted greps for enumerations, gate text, EC-028, security Algorithm G, C-06 plan/runbook lines. No build, test, network call or provider call; no agent was used.
+
+## S2-11. Repository state
+HEAD = `origin/main` = `5c8343e22496771643b4e21e5968bda896870ba3` (fetch run in Stage 1). **Nothing staged.** Modified, uncommitted (10): `docs/EAIOC_Master_Plan_Human_Approval_Record.md` (pre-existing §12 change, unchanged, SHA-256 `360404842055e04c…`), `docs/SCALING.md`, `docs/adr/0005-provider-adapter-implementation-pattern.md`, `docs/cache-strategy.md`, `docs/conventions.md`, `docs/edge-cases.md`, `docs/optimization-catalog.md`, `docs/requirements-traceability.md`, `docs/scenario-matrix.md`, `docs/security.md`. Commit deferral respected; no push.
+
+## S2-12. After-hashes (first 16 hex)
+conventions `60bd07f91194fffd`; security `b0ca0f9e57226886`; cache-strategy `476e26f9ed0031a5`; SCALING `1b2c1f628339706b`; requirements-traceability `5ee2b6a04ff59524`; scenario-matrix `53ba8e50469b9a14`; edge-cases `ec6a98e17fcc278d`; optimization-catalog `e26dce8e2d4da05f`; ADR-0005 `5d913002fc6d48af`.
+
+## S2-13. Not completed, and why (the mission is NOT complete)
+1. **Content-level review of Domains F, G, H and of the bodies of quality-gates, observability, eval, SCALING, inference-optimization, agent-optimization and optimization-catalog was not performed**; only mechanical integrity checks were run over them. Remaining architecture (≈40%) and interfaces (≈9%) were not read. This is the largest open scope and the main reason the whole-product percentage understates unknown remaining gaps.
+2. **EC-214–222 scenarios are not authored** (register only). Authoring needs a counting-basis decision for the corpus-wide figures.
+3. **DP-1, DP-2, DP-4, DP-7 are unresolved** pending your CIN approval; DP-3, DP-5 and DP-6 are applied only to the extent existing authority allows (see the partial rows).
+4. **Market/competitor research alignment (Domain A) was not re-examined**: the two prior research artifacts were not located or re-read this stage, so no capability-versus-research validation was done. This is stated as undone, not as passed.
+5. No implementation work, test, or build was done; implementation status in S2-7 rests on earlier verified evidence and was not re-run.
+6. No commit was made.
+
+---
+
+# CONTINUATION — Stage 3, substantive product validation (2026-12-21)
+
+Mission EAIOC-MISSION-DOC-CLOSURE-003. Stages 1 and 2 above are preserved unchanged. No second report and no second register was created (existing register: delta section I).
+
+## S3-1. Whole-product dashboard
+| Metric | Stage 2 | Stage 3 (now) |
+|---|---:|---:|
+| Total canonical gap rows | 70 | **73** |
+| Fully resolved | 25 | **27** |
+| Partially resolved | 8 | **9** |
+| Open | 7 | 7 |
+| Blocked | 10 | 10 |
+| Product Owner decisions required | 19 | 19 |
+| Not applicable | 1 | 1 |
+| Newly discovered gaps this cycle | 3 (Stage 2) | **3** |
+| Current-cycle closures | 5 (Stage 2) | **2** (CCH-AUD-13, RES-CE002-CATALOG) |
+| Fully resolved percentage | 35.7% (25/70) | **37.0%** (27/73; 27/72 = 37.5% excluding the not-applicable row) |
+| Unresolved rows (partial + open + blocked + decision) | 44 | **45** |
+
+**Honest reading:** the unresolved count rose from 44 to 45, not below 44. The substantive content work surfaced two genuine new unresolved gaps (below) while closing one existing row, and the remaining unresolved rows are gated on your decisions, on external research and on implementation, none of which a documentation pass can supply. Fully-resolved rows rose by two and the percentage by 1.3 points. Counting method as in Stage 2: one table row counts once, aliases are not split, a partial row is never counted as closed, and mechanical checks are not content closure.
+
+## S3-2. Current-cycle results
+**Closed:** `CCH-AUD-13` (no scenario for cache identity-pair verification): supplemental scenario `SCN-TSC-010`, built only from the human-authorized EC-028 amendment and INTF §27.3 TS-8/TS-10. `RES-CE002-CATALOG` (new, closed): the catalog's context-rewriting techniques did not carry the existing authoritative cache-prefix constraint (`architecture.md` §16.2 CE-002); one cross-cutting note added, no new requirement, no effect size claimed.
+**New unresolved gaps (registered):**
+- `ARCH38-CONFIG-HOME` (PARTIALLY CLOSED): `architecture.md` §38 lists 15 minimum configurable parameters; the interface home of each was mapped (7 have a home, 6 only at plan, request or entry level or partial, 2 have none: retrieval Top-K limits and tool-output field policies). Whether to add policy-level fields is an interface-design decision.
+- `RES-NATIVE-APPLICABILITY` (PRODUCT OWNER DECISION): research M1/M5 (native compaction, context editing, reasoning controls, routing, batch) is not reflected as an applicability condition in the technique entries (only `provider-matrix.md` sources it, and the cache document cross-references `PROVIDER_NATIVE`). Adding a native-baseline comparison requirement would adopt part of the unadopted November proposals (decisions `D-01`..`D-04`), so it is not made here.
+**Partially closed, unchanged state:** `EC-214..222 coverage`: nine dedicated scenarios `SCN-TSC-001`–`009` now exist (see S3-5) but are unreviewed and not integrated into the reverse index or the corpus-wide counts.
+**Reclassified using existing decisions:** none. **Previously blocked, unblocked:** none.
+
+## S3-3. Existing research located and aligned (no new research)
+Evidence baseline: `EAIOC-MASTER-PLAN-BASELINE-AUDIT\EAIOC_Master_Market_Standards_Reconciliation.md` (cumulative disposition of both studies; v1/v2 review copies beside it); the studies: September 14, 2026 `docs/strategy/control-plane-stress-test.md` (EAIOC-STRAT-001, non-authoritative) and November 27, 2026 `EAIOC_Revalidation_Package_2026-11-27.md` (preserved in `preserved-sources/`, never adopted). Neither study is authoritative and neither was repeated. Capability-to-research mapping (current documents read or grepped 2026-12-21):
+| Research finding | EAIOC capability / document | Represented in current documents? | Evidence checked now | Disposition |
+|---|---|---|---|---|
+| S1 erasure; S2 portability | DGE / SEC-013 / H07; CPM / H16 / AC-053 | Yes (adopted on paper) | `architecture.md` §47.2.2, §47.11; INTF §43.2 | no change; code absent |
+| S6 coding-agent feasibility; S7 spend breaker; S8 verifier reliability; S13/S14 injection and human approval | FTR; SGE; VCL; CIS, HAG | Yes | `architecture.md` §47.10, §47.2.1, §47.4.3, §47.2.5, §47.2.4 | no change; code absent |
+| S9 reflection mistaken for waste | H10 | Yes | `architecture.md` §47.7; catalog citation fixed (Stage 2) | no change |
+| STRAT §44 objective is heuristic | arch §4 | Yes | `architecture.md` H04 note at the objective function | status moves from "needs validation" to represented |
+| Invariants (overhead never exceeds value; fail restrictive; cache authorization at read time) | NFR-009; conv §16.2; cache-strategy | Yes | arch and conv anti-pattern lists; cache-strategy lookup-time authorization and per-hit revalidation | represented |
+| S19 500K soft-reset default | `TECH-020`; arch §11.12 (T1.5 Soft Reset) | Represented as a configurable starting point (arch: "validated, not guaranteed") | `architecture.md` l.1018; catalog `TECH-020` | calibration is a measurement task, not a documentation fix |
+| M9 compression versus provider prefix cache (LOW confidence) | arch §16.2 CE-002 | Requirement existed; entries did not carry it | catalog note added | closed (`RES-CE002-CATALOG`) |
+| M1/M5 native compaction, context editing, reasoning, routing, batch | provider-matrix sources; technique entries | Not as applicability conditions | catalog entries `TECH-003/004/007/011/013/014/015/019` | **new decision row** (`RES-NATIVE-APPLICABILITY`) |
+| M8 OpenTelemetry `gen_ai` | observability (illustrative only) | Yes, deliberately provider-neutral | `observability.md` l.69; ADR-0004 open | no change |
+| November proposals (native baseline, cost per successful outcome, capability registry, proving lab, three-arm experiment, `SCN-NATIVE-*`) | none adopted | Correctly absent as adopted content | no product document asserts them; cost-per-outcome metrics exist (arch outcome-metric lists, `OI-005`, `AC-033`) | stay `D-01`..`D-04` decisions |
+| Standards inventory (OWASP LLM, NIST AI RMF, MITRE ATLAS, ISO/IEC 42001, regulations) | none mapped | Not mapped, unchanged | reconciliation §6 | needs legal/applicability decision first |
+| Build-versus-integrate; positioning; wedge | ADR-0005 open; Master Plan `D-02` | Open decisions | reconciliation §2, §7 | unchanged |
+The differentiators in reconciliation §5 stay "hypothesis" (only honest accounting is demonstrated, small scale); no document was changed to claim more.
+
+## S3-4. Substantive content work performed (not mechanical)
+Read this stage: `architecture.md` §31–§38 and §47.10–§47.13; `interfaces.md` §20.1 (policy schema), §27.3 (Tenant Scope Contract, TS-1 to TS-10), index §36; edge cases EC-214–222 in full; scenarios `SCN-TEN-001`, `SCN-CMP-006`, `SCN-AUDIT-004`; the two research dispositions above. Checks: required-field uniformity of every canonical entry in `INFOPT` (11), `AL/AR` (10), `QG` (10) (no entry missing a field its peers carry); title agreement between architecture and the downstream documents for `AL/AR` (10/10) and `EL` (5/5); a component chain for all 22 hardening components (13 `INTF-050–062` ↔ §42.1–42.13 ↔ arch §46.2.1–13; 9 `INTF-063–071` ↔ §43.1–43.9 ↔ arch §47.2–47.4), each present in conventions, edge cases and scenarios. **Not completed:** a full read of `agent-optimization.md`, `inference-optimization.md`, `quality-gates.md`, `eval.md`, `observability.md` and `SCALING.md` bodies; architecture §39–§45 tables and §46.2 sub-sections; interfaces §43.3–43.8 and §44. A heuristic check of references *within* a document was attempted and discarded (too many references to other documents to triage reliably). Their domains therefore remain only partly examined (S3-7).
+
+## S3-5. EC-214–222 scenario closure
+`scenario-matrix.md` §52 now authors `SCN-TSC-001`–`009` (one per edge case) and `SCN-TSC-010` (the EC-028 cache identity-pair amendment) under a separate supplemental domain code `TSC`. Each is derived only from the edge case's own trigger, detection, expected behavior, observability and testing requirements and INTF §27.3; metric names and event types are marked proposed. **Counts, reported separately:** baseline 263 scenarios / 213 edge cases (unchanged); supplemental 10 scenarios; combined 273 scenarios / 222 edge cases. They are unreviewed drafts; no other document's count changed; reverse-index entry, traceability entry and the corpus-wide counting decision remain (`SOURCE-GAP-EXECPLAN-52`). No case lacked enough authoritative behavior, so no case was left without a scenario.
+
+## S3-6. Implementation feasibility (source inspected 2026-12-21; `control_plane/src`: 123 main and 96 test Java files; last source commit `86447b5`, 2026-12-18)
+| Capability | Documented | Designed | Implemented | Tested | Integrated | Production-ready |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|
+| Token accounting and cost ledger; baseline harness; sanitizer; context policy; prompt assembler; output controls (the six P0 capabilities) | yes | yes | yes | yes (unit and integration tests, offline) | yes, through the central execution layer and composition root with a deterministic test adapter only | **no** (no durable store, audit sink or live provider; Requests A and B open) |
+| Anthropic provider adapter and CLI (C-05) | yes | yes | yes | offline/loopback only | loopback only; C-05 approval pending | **no**; live evidence `docs/evidence/live-provider/C-04B…` is reported only |
+| Cache layer (7 cache types) | yes | yes | **no** (only `OptimizationPlan` flags `serveFromExactCache`/`serveFromSemanticCache`; no cache store, lookup or write type) | no | no | no |
+| Governance plane (SGE, DGE, TMG, HAG, CIS), trusted identity and tenant-scope resolution | yes | yes | **no** (zero matches for the type names) | no | no | no |
+| Model routing, cascade, reasoning-budget controller | yes | yes | **no** (only the `reasoningBudget` plan field) | no | no | no |
+| Agent loop controls, delegation, early exit, shadow/A-B/regression detector | yes | yes | **no** (ledger counter and plan flag fields only) | no | no | no |
+"Implemented" means source exists; a plan flag or schema field is not an implementation. Test counts and results are from earlier recorded evidence and were not re-run.
+
+## S3-7. Domain coverage A–L (73 rows; each row mapped to one primary domain)
+| Domain | Rows | Resolved | Partial | Open | Blocked | PO decision | Content status |
+|---|---:|---:|---:|---:|---:|---:|---|
+| A Product definition | 1 | 0 | 1 | 0 | 0 | 0 | scripted check found no reductive definition; research alignment done (S3-3); Master Plan decisions open |
+| B Requirements/traceability | 11 | 8 | 2 | 1 | 0 | 0 | ID, `SCN`, section-reference checks and a `§38` mapping done |
+| C Architecture | 3 | 1 | 0 | 0 | 1 | 1 | §31–38 and §47.10–13 read; §39–45 tables and §46.2 sub-sections not read |
+| D Interfaces | 7 | 2 | 1 | 2 | 0 | 2 | policy schema, §27.3, index read; §43.3–43.8, §44 not read |
+| E Cache/identity/security | 18 | 4 | 2 | 0 | 2 | 10 | pair-check contract aligned; CIN decision pending |
+| F Optimization catalogue | 2 | 1 | 0 | 0 | 0 | 1 | cache-prefix constraint added; no full content pass of the 20 entries |
+| G Agent optimization | 0 | — | — | — | — | — | structure uniform; **full content pass not done** |
+| H Inference optimization | 0 | — | — | — | — | — | structure uniform; **full content pass not done** |
+| I Provider/accounting | 11 | 2 | 2 | 1 | 5 | 1 | research-gated items unchanged |
+| J Quality/evaluation | 2 | 1 | 0 | 1 | 0 | 0 | entry structure checked; **bodies not read** |
+| K Observability/governance | 8 | 2 | 0 | 1 | 2 | 3 | **observability body not read** |
+| L Scaling/ops/execution docs | 10 | 6 | 1 | 1 | 0 | 1 | **SCALING body not read** (1 not-applicable row) |
+| **Total** | **73** | **27** | **9** | **7** | **10** | **19** | |
+Domains G and H have no register rows because no content audit of those documents has been completed, which is not evidence that they are gap-free.
+
+## S3-8. Decisions
+Existing decisions applied: the human-authorized tenant-scope contract (INTF §27.3) is the only authority for `SCN-TSC-001`–`010`. Technical decisions made: supplemental domain code `TSC` kept outside the baseline counts. **Still yours:** `CIN` (single phrase "APPROVE CIN AS RECOMMENDED", unchanged from S2-5; the seven-document edit remains prepared and deferred), the §38 configuration-home question (add or not add policy-level fields for Top-K limits and tool-output field policies, plus the partial homes), the native-applicability question (`D-01`..`D-04`), C-05, D-06, ADR-0005, Requests A/B, and the other registered decisions.
+
+## S3-9. Defects introduced earlier in this mission and corrected this stage (disclosed)
+While re-checking my own edits I found two of mine had been written through a PowerShell double-quoted string, in which a backtick is an escape character: (1) the `optimization-catalog.md` citation-correction note contained a BEL control character and the typo "rchitecture.md"; (2) the ADR-0005 clarification note had lost its code formatting. Both lines were rewritten correctly and all edited files were rescanned for control characters (none remain). A third near-miss in this stage (a line-ending corruption of `scenario-matrix.md` from the same cause) was caught by `git diff --numstat` and fixed by restoring the pre-edit copy and redoing the edit; the file is pure CRLF again with 458 insertions and 0 deletions against HEAD. No other repository file was affected.
+
+## S3-10. Validation actually executed
+`git status`, `git rev-parse` (HEAD = origin/main = `5c8343e`); before/after hashes and pre-edit copies in the scratchpad (`closure-preedit-20261221\`); `git diff --numstat` and `git diff --check` (exit 0, all ten files); control-character and line-ending byte scans; scripted structure, title and component-chain checks; targeted greps of source packages. No build, test, network call, provider call or agent was used.
+
+## S3-11. Repository state
+HEAD = `origin/main` = `5c8343e22496771643b4e21e5968bda896870ba3`. Nothing staged. Ten modified files, uncommitted: Approval Record (pre-existing §12 change, hash `360404842055e04c…` unchanged), `SCALING.md` (+2), `adr/0005-…` (+2), `cache-strategy.md` (+17), `conventions.md` (+5), `edge-cases.md` (+2/−1), `optimization-catalog.md` (+10/−2), `requirements-traceability.md` (+27/−1), `scenario-matrix.md` (+458), `security.md` (+3/−1). Commit deferral respected.
+
+## S3-12. Not completed, and why (the mission is NOT complete)
+1. Full content passes of `agent-optimization.md`, `inference-optimization.md`, `quality-gates.md`, `eval.md`, `observability.md` and `SCALING.md`, and the remaining architecture and interface sections, were not done in this checkpoint. Several thousand lines remain unread; Domains G, H, J, K and L cannot be called content-complete.
+2. `CIN` and the other decisions above are unanswered, so the largest cluster (cache/identity, 10 decision rows) is unchanged.
+3. The `SCN-TSC` scenarios are unreviewed and not yet reflected in the reverse index, traceability or the corpus-wide counts.
+4. Research-gated provider items need a separately authorized task.
+5. No commit was made.
+
+---
+
+# CONTINUATION — Stage 4, product-domain content completion (2026-12-21)
+
+Mission EAIOC-MISSION-DOC-CLOSURE-004. Stages 1-3 above are preserved unchanged. The register was recovered from the earlier scratchpad (`873430020134`) and updated in place (delta section J); no second report or register was created. The register and this report live in the session scratchpads, not the repository.
+
+## S4-1. Whole-product dashboard
+| Metric | Stage 3 | Stage 4 (now) |
+|---|---:|---:|
+| Total canonical gap rows | 73 | **80** |
+| Fully resolved | 27 | **30** |
+| Partially resolved | 9 | **8** |
+| Open | 7 | **9** |
+| Blocked | 10 | **11** |
+| Product Owner decisions required | 19 | **21** |
+| Not applicable | 1 | 1 |
+| Fully resolved percentage | 37.0% (27/73) | **37.5%** (30/80; 30/79 = 38.0% excluding the not-applicable row) |
+| Unresolved rows (partial + open + blocked + decision) | 45 | **49** |
+
+**Honest reading:** the percentage rose by 0.5 points but the unresolved count rose from 45 to 49, not down. Reading previously unread sections and the six downstream bodies found seven genuine new defects (two fixed in this cycle, five registered and unresolved) while one existing row closed. The unresolved rows are now gated on decisions, on the undesigned platform security audit capability and on research or implementation, which documentation cannot supply. Arithmetic: 30+8+9+11+21+1 = 80.
+
+## S4-2. Results by priority
+**A Architecture (§39-§45, §46.2).** §39 (53 ACs), §46.2.1-13 read at structure level: each of the 13 components maps one-to-one to an interface in §42. §45's consistency table is stale (pre-hardening counts and a "must not begin until approved" sentence): `ARCH45-STALE` closed with a snapshot addendum in requirements-traceability (no edit to architecture, per the Stage 2 method). Not done: line-by-line review of the §40-§44 prose, and of each §46.2 component's behavior against edge cases.
+**B Interfaces (§43.3-§43.8, §44, undefined types).** §43.3-43.8 read in full; §44 read in full (sound, openly gap-tracked; cosmetic: 44.7 precedes 44.6). Found `INTF43-GOV-SCOPE` (see S4-3). **Undefined types:** `ToolResultFilterPolicy` and `ToolCachePolicy` have no source schema, but sources do establish constraints (per-tool required-field list defined before filtering, SEC-006; per-tool TTL, `IF_ABSENT`/`ALWAYS` write policy, idempotent-only caching, non-cacheable-by-policy for regulated data); these are recorded in interfaces §10.3 with no field added. `PolicyOverride`: only the requirement exists (NFR-012, per-intent budgets); no source states which fields an override may change or how it merges; recorded in interfaces §20 with no schema. **One consolidated recommendation (not a request to re-ask):** define `PolicyOverride` as a sparse override of `OptimizationPolicy`'s existing fields, make the security-relevant fields (`pii_handling`, `data_residency`, `cache_pii_prohibited`) non-weakenable, and define the two tool policy types as part of the per-tool registration record with exactly the constraints above; this is one design decision covering all three types and `ARCH38-CONFIG-HOME`'s policy-level question.
+**C Optimization catalogue.** All 20 `TECH` entries carry all 23 schema fields (scripted). The cache-prefix constraint is consistent (`TECH-008` and `TECH-009` state it; the Stage 3 cross-cutting note covers the rest). `RES-NATIVE-APPLICABILITY`: a factual provider-native constraints note was added citing provider-matrix §15.4 (cache invalidation by context editing, compaction side effects, billing `NOT STATED` where it is, `ILLUSTRATIVE` reasoning controls, `STALE` batch discount) without adopting `D-01`-`D-04`. Not done: a per-technique semantic review of effect claims against the research.
+**D Agent optimization.** All 17 algorithm entries (`AL`, `AR`, `DA`) have a fallback and a `Validated By` line; `AL-004` and `AR-002` honestly state no dedicated scenario. No implementation exists for any of it (status note added). Not done: line-level verification of each algorithm's thresholds.
+**E Inference optimization.** No unlabeled numeric performance or percentage claim; no research percentage hard-coded (scripted over the downstream docs). No routing/cascade/serving code exists (status note added). Not done: feasibility check of each `INFOPT` entry against provider contracts.
+**F Quality and evaluation.** All 53 ACs appear in the baseline scenario matrix (a scenario-level validation path exists for each); 43 are not cited by ID in quality-gates/eval/observability, which key on `OBJ`/`QG`/`EL`, a presentation limit, not a missing path. Found `QG-FRESHNESS-GATE`. Only the baseline harness exists in code. Not done: verification of the statistical methodology and of AC objectivity.
+**G Observability.** No unlabeled numeric targets; overhead and net savings are covered. Found `OBS-TSC-EVENTS` (blocked by `SOURCE-GAP-EXECPLAN-49`). Not done: metric-by-metric mapping to architecture §27 and interface homes.
+**H Scaling and operations.** No unlabeled numbers; multi-tenant fairness and provider outage are present. Found `SOURCE-GAP-SCALING-06`. No deployment, queue or backpressure code exists.
+**I Supplemental scenarios.** Done (see register row EC-214..222).
+**J CIN.** Untouched; no unrelated work was blocked by it.
+
+## S4-3. New and closed IDs
+Closed: `EC-214..222 coverage` (prior row); `ARCH45-STALE`, `IMPL-STATUS-6DOCS` (new, closed). New unresolved: `ARCH38-TOOLFILTER-TYPE` (PO decision), `INTF43-GOV-SCOPE` (open), `SOURCE-GAP-SCALING-06` (open), `OBS-TSC-EVENTS` (blocked), `QG-FRESHNESS-GATE` (PO decision). Unchanged but updated: `ARCH38-CONFIG-HOME` (partial), `RES-NATIVE-APPLICABILITY` (decision). Unblocked: none. Decisions closed by existing authority: none.
+
+## S4-4. Domain coverage A-L (80 rows; one primary domain each)
+| Domain | Rows | Resolved | Partial | Open | Blocked | PO decision | Content status |
+|---|---:|---:|---:|---:|---:|---:|---|
+| A Product definition | 1 | 0 | 1 | 0 | 0 | 0 | unchanged |
+| B Requirements/traceability | 12 | 10 | 1 | 1 | 0 | 0 | EC-214..222 closed; status notes added |
+| C Architecture | 4 | 2 | 0 | 0 | 1 | 1 | §39, §45, §46.2 structure read; §40-§44 prose not read |
+| D Interfaces | 9 | 2 | 1 | 3 | 0 | 3 | §43.3-43.8 and §44 read; 3 undefined types |
+| E Cache/identity/security | 18 | 4 | 2 | 0 | 2 | 10 | unchanged; CIN pending |
+| F Optimization catalogue | 2 | 1 | 0 | 0 | 0 | 1 | 20 entries structurally and cache-wise reviewed |
+| G Agent optimization | 0 | - | - | - | - | - | entries checked; no row; not a claim of gap-free |
+| H Inference optimization | 0 | - | - | - | - | - | numbers/claims scanned; no row; not a claim of gap-free |
+| I Provider/accounting | 11 | 2 | 2 | 1 | 5 | 1 | unchanged |
+| J Quality/evaluation | 3 | 1 | 0 | 1 | 0 | 1 | AC validation paths and freshness checked |
+| K Observability/governance | 9 | 2 | 0 | 1 | 3 | 3 | body scanned |
+| L Scaling/ops/execution docs | 11 | 6 | 1 | 2 | 0 | 1 | body scanned (1 not-applicable row) |
+| **Total** | **80** | **30** | **8** | **9** | **11** | **21** | |
+
+## S4-5. Implementation feasibility
+Unchanged from Stage 3 and re-confirmed by package listing of `control_plane/src/main` (accounting, application, benchmarking, core, evaluation, output_controls, pipeline/t1_context, policy, prompt_assembler, providers): six P0 capabilities implemented and offline-tested, not production-ready; one Anthropic adapter, offline/loopback only; no cache layer, governance plane, routing/cascade, agent-loop control, shadow/rollout machinery, telemetry pipeline or scaling machinery. The six downstream documents now say so.
+
+## S4-6. Validation executed
+`git status`, `git diff --check` (no whitespace error; CRLF warnings only, pre-existing), scripted checks: 23-field schema over `TECH-001`-`020`, ten-scenario template over `SCN-TSC-001`-`010`, TS-1-TS-10 definition check, AC-to-scenario presence over 53 ACs, live counts of OBJ/SEC/NFR/AC, per-component architecture-to-interface mapping, unlabeled-number scans. Edits were made with Python in UTF-8 with explicit newline handling (no PowerShell string edits); diff scope was checked after each file (insertions only except the corrected map rows and note wording). Two of my own wrong statements were caught and corrected in-cycle (TS-8/TS-9 mapping; an interface-over-architecture precedence claim). No build, test, network or provider call.
+
+## S4-7. Repository state
+HEAD = `5c8343e`; nothing staged, no commit or push. Modified files: the ten Stage 3 files plus `interfaces.md`, `agent-optimization.md`, `inference-optimization.md`, `quality-gates.md`, `eval.md`, `observability.md`; the register and report themselves are scratchpad files, not repository files.
+
+## S4-8. Not completed, and why (the mission is NOT complete)
+1. Line-by-line content verification remains for architecture §40-§44 prose, each §46.2 behavior, each catalogue technique's effect claims, each agent/inference algorithm's thresholds, the evaluation statistics and the observability metric-to-interface mapping. This cycle verified structure, consistency, labelling and cross-document mapping, and found real defects, but did not re-derive every claim.
+2. Open decisions are yours and unchanged in number except two added: the consolidated interface-type decision (S4-2 B) and whether freshness needs a quality gate. CIN, C-05, D-06, ADR-0005, Requests A/B and the others stand.
+3. Research-gated provider items and implementation of any designed capability are outside a documentation pass.
+4. No commit was made.
+
+## S4-9. Git workflow change and commit trail (2026-12-21)
+The commit deferral is superseded by the Product Owner's instruction: every logically complete modification is validated, committed on its own, pushed and verified. Stage 1-4 changes were committed in 19 commits on `main` (base `5c8343e`, head `342d82d`, `origin/main` equal, working tree clean): `c4935e1` CLAUDE.md permanent instructions; `4091b40` approval record section 12 (pre-existing operator change, committed separately); `9315fca` ADR-0005 wording; `0aec7b8` line-ending normalization of those two (my helper had written CRLF; fixed forward, no history rewrite); `38c42ef` identity-pair alignment; `81a579e` SC namespace notes; `425fb75` cache-strategy mapping; `34398f5` citation fixes; `5ea356e`, `06d8e37` catalogue snapshot, CE-002 and native-applicability notes (`5ea356e` placed two notes one line off and `06d8e37` moved them; final content is correct); `9ed7e65`, `040fbc8`, `b6daf04` interfaces notes; `dce8038` status notes; `3a248da` quality-gates; `d9bde20` observability; `42a9a39` SCALING-06 (also relocated the status note by one line); `92ced5b` scenarios; `342d82d` traceability. All committed blobs have LF endings. Dashboard unchanged by committing: 80 rows, 30 resolved (37.5%), 49 unresolved.
+Also verified in this cycle: architecture section 44's matrix cites all 35 OBJ, 16 SEC, 14 NFR and 53 AC identifiers (scripted).
+
+## S4-10. Continuation checkpoint (post-commit; every item below committed and pushed individually)
+**Dashboard (reconciled, 86 rows):** resolved 32, partial 9, open 10, blocked 11, owner decisions 23, not applicable 1; closure **37.2%** (32/86; 32/85 = 37.6% excluding the not-applicable row); unresolved **53** (was 49). Arithmetic: 32+9+10+11+23+1 = 86. Previous checkpoint: 80 rows, 30 resolved, 37.5%. **Honest reading:** the percentage fell 0.3 points and the unresolved count rose by four, because reading the metric, ledger, evaluation, scaling and component-behaviour content found six new defects (two fixed, four open or decision) while one row moved from open to partial. This is net discovery, not regression of earlier work.
+**Delta:** newly closed 2 (new rows `ARCH43-SCALE-LABEL`, `CAT-UNSOURCED-RANGES`); newly partially closed 1 (`SOURCE-GAP-SCALING-06`); newly discovered 6 (`ARCH43-SCALE-LABEL`, `CAT-UNSOURCED-RANGES` closed; `INTF-LEDGER-EXT`, `OBS-SUCCESSMETRIC-CARRIERS`, `ARCH46-CEC-ADMISSION` open; `SOURCE-GAP-EVAL-06` decision); reclassified `INTF43-GOV-SCOPE` open -> decision; unblocked none; decisions closed by existing authority none.
+**Commits (all pushed, `origin/main` verified equal after each):** `40d92dd` architecture §43.3; `55a677d` observability §7.1 carrier map; `c6f667f` INTF-LEDGER-EXT; `b4bf0dc` and `b270a08` INTF43-GOV-SCOPE; `d05c506` SCALING §46.1; `5e13249` eval §20.1; `5e48e3a` freshness recommendation; `4f53097` catalogue evidence classes; `d9c7570` inference provider coverage; `5dca83f` CEC admission.
+**Domains A-L (86 rows):** A 1 (0 resolved,1 partial); B 12 (10,1 partial,1 open); C 6 (3 resolved,1 open,1 blocked,1 decision); D 10 (2 resolved,1 partial,3 open,4 decision); E 18 (4,2 partial,2 blocked,10 decision); F 3 (2 resolved,1 decision); G 0 and H 0 (checked, no rows; not a claim of gap-free); I 11 (2,2 partial,1 open,5 blocked,1 decision); J 4 (1,1 open,2 decision); K 10 (2,2 open,3 blocked,3 decision); L 11 (6,2 partial,1 open,1 decision,1 not applicable). Totals 86/32/9/10/11/23/1.
+**Owner decisions now (consolidated, no repeats):** (1) the interface-type decision (PolicyOverride, ToolResultFilterPolicy, ToolCachePolicy, policy-level fields; recommendation in S4-2 B); (2) INTF43-GOV-SCOPE: scope-keyed identifiers plus whether a platform-wide quarantine may apply across tenants; (3) QG-FRESHNESS-GATE: binary constraint evidence class, not an eleventh dimension (recommendation recorded); (4) semantics of max_regression_delta and min_task_success_rate; (5) CIN; plus the standing C-05, D-06, ADR-0005, Requests A and B, D-01..D-04. Open design items needing the Architect, not a product choice: INTF-LEDGER-EXT, OBS-SUCCESSMETRIC-CARRIERS, ARCH46-CEC-ADMISSION.
+**External dependencies:** research-gated provider profiles (Gemini Developer API, Vertex AI, Bedrock); `SOURCE-GAP-EXECPLAN-49` (blocks OBS-TSC-EVENTS); backend ADRs (block real storage figures).
+**Validation:** scripted checks (§40 carrier map counts 22+3+2+10+10 = 47; component EC/SCN counts; numeric-label scans; §44 identifier coverage); `git diff` scope and blob line-ending checks after every commit; no build or test run (documentation only).
+**Remaining (exact):** line-by-line architecture §40-§43 prose beyond the metric and reference rows, §46.2 behaviour of each component against every cited edge case (this cycle examined CEC in depth and counted coverage for the rest), per-technique effect claims for the 16 techniques not flagged, DA/AL algorithm behaviour beyond the threshold and fallback check, observability event-to-interface mapping (metrics done, events not), SCALING quantities.
+
+## S4-11. Continuation 2 (committed and pushed individually; HEAD = origin/main verified after each)
+**Dashboard (reconciled, 89 rows):** resolved 32, partial 12, open 9, blocked 11, owner decisions 24, not applicable 1 (32+12+9+11+24+1 = 89). Closure **35.9%** (32/89; 32/88 = 36.4% excluding the not-applicable row). Unresolved **56** (was 53). Previous: 86 rows, 37.2%. **Honest reading:** closure fell 1.3 points and unresolved rose by three. Three new rows were found (two unresolved) and one previously closed row was reopened to partial because its Specification half cannot be edited without an authorized revision, while two open rows advanced to partial. This cycle produced complete dispositions and recommendations for most items but few closures; most remaining rows now wait on definitions or owner decisions, not on reading.
+**Delta:** newly closed 1 (`CAT-EFFECT-CLAIMS`); newly partially closed 2 (`INTF-LEDGER-EXT`, `OBS-SUCCESSMETRIC-CARRIERS`); reclassified closed -> partial 1 (`ARCH43-SCALE-LABEL`); newly discovered 3 (`CONTRA-RETENTION-ERASURE` decision, `ARCH46-FAILSAFE-ROWS` open, `CAT-EFFECT-CLAIMS` closed); unblocked none; closed by existing authority none.
+**Commits:** `0ccfbf2` ledger disposition; `d692cd7` metric resolution; `0f24082` EVAL-06 semantics; `281edeb` freshness representation; `9dcb36d` fail-safe rows; `bb694bc` traceability repair; `359ce0e` Spec conflict; `e7e55f9`, `bded021` catalogue claims; `869978c` retention versus erasure; `3f0bcee` per-class sizing; `ab9d0ad` quarantine recommendation; `783686a` interface-type decision table.
+**Domains A-L (89 rows):** A 1 (0 resolved, 1 partial); B 12 (10, 1 partial, 1 open); C 7 (2 resolved, 1 partial, 2 open, 1 blocked, 1 decision); D 10 (2, 2 partial, 2 open, 4 decision); E 19 (4, 2 partial, 2 blocked, 11 decision); F 4 (3 resolved, 1 decision); G, H no rows (checked; not a claim of gap-free); I 11 (2, 2 partial, 1 open, 5 blocked, 1 decision); J 4 (1, 1 open, 2 decision); K 10 (2, 1 partial, 1 open, 3 blocked, 3 decision); L 11 (6, 2 partial, 1 open, 1 decision, 1 not applicable).
+**Owner decision queue (consolidated, 24 rows; each with a recommendation recorded in the repository):** (1) interface types and policy-level fields (requirements-traceability table); (2) INTF43-GOV-SCOPE incl. platform revocation (interfaces §43); (3) QG-FRESHNESS-GATE (quality-gates); (4) EVAL-06 semantics of the two policy fields (eval §20.1); (5) CONTRA-RETENTION-ERASURE (interfaces §31.4); (6) successful-outcome definition, grouping dimension, ROI definition, per-dimension quality result (observability §7.2; the four causes behind 13 metrics); (7) the Spec §36.3 patch revision; plus CIN, C-05, D-06, ADR-0005, Requests A and B, D-01..D-04. Architect items (no owner choice): ARCH46-CEC-ADMISSION, ARCH46-FAILSAFE-ROWS, INTF-LEDGER-EXT's 15 NO HOME fields.
+**Implementation evidence:** unchanged: six P0 capabilities implemented and offline-tested, not production-ready; the Anthropic adapter is offline/loopback only; none of the 47 metrics, 37 extended economics fields, governance plane, cache layer, routing or agent controls is implemented. No code, test or build was touched or run.
+**Remaining:** line-level prose of architecture §40-§43 beyond metrics; the behaviour of the 20 §46.2 components other than CEC and CPM against every cited edge case; observability events (metrics are done); agent and inference algorithm behaviour beyond threshold, fallback and provider-scope checks; capacity numbers (need measurements); definitions listed in the decision queue.
