@@ -4017,6 +4017,8 @@ SuspensionEvent {
 
 ---
 
+> **Re-admission carries no explicit authorization, integrity or scope step, and no denial outcome (Stage 4, 2026-12-21; new gap `ARCH46-CEC-ADMISSION`).** `request_expansion` takes `execution_id` and `item_id` only, and `architecture.md` §46.2.7's protocol checks freshness and budget but not whether the item may still be admitted. Cross-cutting rules already apply to a re-admitted item and are not weakened here: current authorization is evaluated by PRV and `AuthorizationService` (§21), an item re-fetched from an external source must be screened by CIS and return `PASS` before admission (§43.5 invariant, `SEC-016`: "for every `source` value"), each item's identity pair is verified against the resolved scope (§27.3 TS-5), and `item_id` is unique only within one scope (`EC-220`). But `ContextExpansionResponse.status` has no outcome for "not authorized", "screening failed" or "scope mismatch", so a conforming implementation has no contract-level way to refuse a re-admission except by overloading `FRESHNESS_INVALID`, which would misreport the cause. Only `EC-122` mentions CEC substantively. **Recommended, not applied:** state the three pre-admission checks in the §46.2.7 protocol, ahead of the freshness step, and add a fail-closed refusal status to the response (a MAJOR change under §24.1). Until decided, an implementation must not re-admit an item without performing those checks and must fail closed. No contract is changed here.
+
 ### 42.8 Permission Revalidation (PRV)
 
 *Traceability: ARCH §46.2.8; SPEC §41.8; SEC-002, SEC-007*
