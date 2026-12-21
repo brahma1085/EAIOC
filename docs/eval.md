@@ -439,7 +439,7 @@ No mandatory recovery behavior is invented beyond what §7–§11, §33, and roo
 
 `PROPOSED METHODOLOGY` unless a step cites a specific source. Lettered per this chain's established convention.
 
-**A — Baseline Selection.** Given a request, select the most recent `EvaluationRun` with `run_type = BASELINE` matching the request's workload/model/provider/policy-version signature (§15); if none exists, execute a fresh baseline run before proceeding.
+**A — Baseline Selection.** Given a request, select the most recent `EvaluationRun` with `run_type = BASELINE` matching the request's signature (§15): `tenant_id` and `organization_id` first, by exact equality (a baseline of another tenant or organization is never selected, root rule 4), then workload, model, provider and policy version; if none exists, execute a fresh baseline run before proceeding.
 
 > **Correction (2026-09-25, execution-plan v1.0.11 / DB-3):** "select the most recent `EvaluationRun` with `run_type = BASELINE`" does not apply to the P0 baseline path. There, the baseline measurement is exactly one matching ledger entry per `(tenant_id, request_id)`, consumed only when it is `verified = true`; zero or several matching entries (counted over all matching entries, whatever their `verified` value) mean no measurement, never "most recent" (`interfaces.md` §18 notes). Selection among several prior baseline results by signature (§15) remains `PROPOSED METHODOLOGY` for the deferred optimized path.
 
@@ -457,13 +457,13 @@ No mandatory recovery behavior is invented beyond what §7–§11, §33, and roo
 
 **H — Regression Attribution.** Per §34: segment by independently-varying dimension (A/B group, model-version epoch, pricing-change epoch) before attributing cause; if segmentation cannot isolate a cause, report as `UNATTRIBUTED` rather than guessing.
 
-**I — Rollout Promotion Decision.** Advance a technique to its next `EL-002` percentage step only when: (1) no active `EL-005` rollback trigger; (2) minimum dwell time/sample count at the current step is met (§8); (3) `EvaluationComparison.recommendation != REJECT`.
+**I — Rollout Promotion Decision.** Advance a technique to its next `EL-002` percentage step only when: (1) no active `EL-005` rollback trigger; (2) minimum dwell time/sample count at the current step is met (§8); (3) `EvaluationComparison.recommendation = APPROVE` (`INVESTIGATE` holds the technique at its current step and `REJECT` blocks it; the enum is `APPROVE | REJECT | INVESTIGATE`, `interfaces.md` §18); (4) algorithms `D` and `L` have passed for the comparison; (5) quality non-inferiority holds before the saving is considered (§20.1). *Stage 4 continuation 6, `EVAL-ALGO-CONTRACT`:* the earlier test `!= REJECT` promoted a comparison that was still marked `INVESTIGATE`, and omitted the validity and integrity checks that `D` and `L` say must precede any promotion.
 
 **J — Rollback Decision.** Trigger automatic rollback when `EL-005` reports `regression_detected = true` with `regression_dimensions` including quality or net-value degradation beyond the technique's own validated baseline (`EC-071`); manual rollback always available independent of this check (§8).
 
 **K — Benchmark Corpus Freshness Check.** Compare `benchmark.corpus_age_days` and distribution-divergence signal against the refresh policy (§14, `EC-072`); flag results as potentially unrepresentative rather than silently trusting a stale corpus.
 
-**L — Evaluation Evidence Integrity Check.** Before any evaluation result is used to justify a promotion/rollback/governance decision, confirm its evidence-integrity label (§32) is `VERIFIED`/`OBSERVED`/`BENCHMARK-DERIVED`/`PRODUCTION-DERIVED` as appropriate to the decision's stakes; an `ESTIMATED`/`SIMULATED`/`UNVERIFIED` result may inform but never alone justify a PRODUCTION-phase promotion.
+**L — Evaluation Evidence Integrity Check.** Before any evaluation result is used to justify a promotion/rollback/governance decision, confirm its evidence-integrity label (§32) is `VERIFIED`/`OBSERVED`/`BENCHMARK-DERIVED`/`PRODUCTION-DERIVED` as appropriate to the decision's stakes; an `ESTIMATED`/`INFERRED`/`SIMULATED`/`UNVERIFIED` result may inform but never alone justify a PRODUCTION-phase promotion (`INFERRED` was in the §32 taxonomy but in neither list here). The label, the confidence intervals, the significance classification, the confounders and the calibration status that `D`, `E` and this check consume are carried in `EvaluationComparison.evidence` (`interfaces.md` §18, PROPOSED).
 
 ---
 

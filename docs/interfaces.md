@@ -2140,6 +2140,28 @@ EvaluationComparison {
   task_success_delta: float
   recommendation:     enum { APPROVE, REJECT, INVESTIGATE }
   rejection_reasons:  string[]
+  evidence:           EvaluationEvidence | null   // PROPOSED, additive (Stage 4 continuation 6, `EVAL-ALGO-CONTRACT`); null for a comparison with no statistical treatment
+}
+
+// PROPOSED. Carries what eval.md §15, §18-§20, §27-§28 and §32 require a comparison to report and the schema above cannot hold.
+// No numeric default is implied by any field; eval.md owns the methodology.
+EvaluationEvidence {
+  design:                enum { PAIRED, UNPAIRED }          // eval.md §18
+  sample_pairs:          integer | null                     // paired samples, or samples per arm when UNPAIRED
+  confidence_level:      float | null                       // eval.md §19 (a PROPOSED DEFAULT, not a source value)
+  net_savings_pct_ci:    ConfidenceInterval | null
+  quality_delta_ci:      ConfidenceInterval | null
+  statistically_significant: boolean | null                 // eval.md §20, kept separate from the next field
+  practically_significant:   boolean | null
+  confounders:           string[]                           // eval.md §15: identified, never absorbed into the delta
+  evaluator_calibration: enum { CALIBRATED, UNCALIBRATED, NOT_APPLICABLE }   // eval.md §27-§28, algorithm D
+  evidence_label:        enum { OBSERVED, ESTIMATED, INFERRED, SIMULATED, BENCHMARK_DERIVED,
+                                PRODUCTION_DERIVED, VERIFIED, UNVERIFIED }   // eval.md §32
+}
+
+ConfidenceInterval {
+  lower: float
+  upper: float
 }
 
 // Added by execution-plan v1.0.11 / DB-3 (operator decision D-B): the baseline-only result of run_baseline().
