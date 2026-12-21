@@ -526,7 +526,27 @@ Arithmetic: 51 + 11 + 4 + 11 + 24 + 1 = **102**. Unresolved/partial = 11 + 4 + 1
 | L | Scaling, operations and execution documents | 11 |
 | **Total** | | **102** |
 
-The assignment rationale for cross-domain cases is recorded at the row level in section S. In particular, the security source-version and Final Report count audit entries are assigned to K; the CAR no-eligible-model contract is assigned to C as an architecture contract; the unsupported quantitative effect-range claim is assigned to J as a quality/evidence issue; and the E1/C-02 raw-evidence dependency is assigned to J as evaluation evidence. These are explicit primary-domain classifications, not changes to the underlying gap scope. The A–L figures match the prior S4-17 aggregate exactly.
+The assignment rationale for cross-domain cases is recorded at the row level in section S. In particular, the security source-version and Final Report count audit entries are assigned to K; the CAR no-eligible-model contract is assigned to C as an architecture contract; the unsupported quantitative effect-range claim is assigned to J as a quality/evidence issue; and the E1/C-02 raw-evidence dependency is assigned to J as evaluation evidence. These are explicit administrative primary-domain classifications, not changes to the underlying gap scope.
+
+The prior S4-17 report contained only aggregate domain disposition counts, not a row-ID-to-domain crosswalk. The new crosswalk reproduces the prior **domain row totals**, but the old disposition-by-domain split cannot be independently reproduced from the prior artifacts. Accordingly, the following matrix is computed from the 102 rows in register §S and supersedes the historical per-domain disposition split. It does not change the whole-product dispositions.
+
+| Domain | Resolved | Partial | Open | Blocked | Product Owner decision | N/A | Total |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| A | 0 | 1 | 0 | 0 | 0 | 0 | 1 |
+| B | 10 | 1 | 1 | 0 | 0 | 0 | 12 |
+| C | 7 | 2 | 0 | 2 | 0 | 0 | 11 |
+| D | 8 | 2 | 0 | 0 | 4 | 0 | 14 |
+| E | 5 | 0 | 0 | 2 | 12 | 0 | 19 |
+| F | 3 | 0 | 0 | 0 | 1 | 0 | 4 |
+| G | 2 | 0 | 0 | 0 | 0 | 0 | 2 |
+| H | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
+| I | 2 | 2 | 1 | 5 | 1 | 0 | 11 |
+| J | 1 | 1 | 1 | 0 | 2 | 0 | 5 |
+| K | 4 | 1 | 1 | 2 | 3 | 0 | 11 |
+| L | 8 | 1 | 0 | 0 | 1 | 1 | 11 |
+| **Total** | **51** | **11** | **4** | **11** | **24** | **1** | **102** |
+
+**Classification caveat:** domain is a primary-area reporting field assigned for deduplication and portfolio visibility. It is not stored as a normative field in the Problem Statement, Spec, or original intake rows. Where an issue crosses architecture/interfaces, provider/accounting, or catalogue/evaluation boundaries, the primary domain is a documented classification judgment. Future register additions must assign exactly one primary domain using the same rule.
 
 **Inventory fields.** Each of the 102 rows now includes: canonical ID/group; one primary domain; current disposition; decision owner/accountable role; evidence anchors; closure criteria or remaining dependency; and state lineage. Where the intake did not name an owner or a distinct closure test, the inventory says so or carries the registered route rather than inventing a named owner. Where evidence anchors came from the intake/delta record, the inventory expressly does not imply that every underlying source passage or historical line reference was freshly revalidated in this structural pass.
 
