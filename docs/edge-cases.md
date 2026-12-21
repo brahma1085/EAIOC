@@ -4149,7 +4149,7 @@ The edge cases in this section arise from conditions the static pipeline model (
 
 **Expected Behavior:**
 1. An unauthorized model is skipped in the cascade regardless of its availability — authorization is checked before availability is used as a selection criterion.
-2. If every authorized cascade member is unavailable, CAR does not fall through to an unauthorized model — it returns `SUSPENDED_PROVIDER_UNAVAILABLE`.
+2. If every authorized cascade member is unavailable, CAR does not fall through to an unauthorized model — it returns `NO_ELIGIBLE_MODEL` (INTF §42.10), the execution moves to `SUSPENDED_PROVIDER_UNAVAILABLE`, and the caller receives PARTIAL with `status = PROVIDER_UNAVAILABLE` (PS §51.5).
 3. The exhaustion of the authorized cascade is surfaced explicitly, not silently masked by picking whatever remains available.
 
 **Fallback/Recovery:** `SUSPENDED_PROVIDER_UNAVAILABLE`; never widen the authorization boundary to restore availability.

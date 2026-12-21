@@ -3379,13 +3379,15 @@ If any check fails: block the next step; surface the specific failure to the cal
 **Purpose:** Extend T0.1 (Model Router) to detect real-time capability and availability changes.
 
 **Inputs:** `CapabilityChangeEvent`; `ModelAvailabilityEvent`; current `ModelPolicy`.
-**Outputs:** Updated `ModelAvailability` record; routing decision for failover.
+**Outputs:** Updated `ModelAvailability` record; routing decision for failover (`AvailabilityRoutingDecision`, interfaces §42.10), whose `outcome` is `MODEL_SELECTED` or `NO_ELIGIBLE_MODEL`.
 
 **Requirements:**
 - Activates circuit breaker on provider outage.
 - Selects the next available model from the configured cascade.
-- Validates that the failover model meets context window, tool support, and compliance constraints.
+- Validates that the failover model meets context window, tool support, and compliance constraints. `compliance_validated` means the same predicate original routing applied holds for the candidate against the pinned `ModelPolicy` (allow/deny lists for models and providers, `compliance_requirements`, `data_residency`) and current authorization; spend governance is separate (interfaces §42.10).
+- Checks authorization before availability is used as a selection criterion; an unauthorized model is skipped however available it is (`EC-110`).
 - Updates the running `execution_version` when a model change is made mid-execution.
+- When no cascade member is eligible, or an eligibility check cannot be performed, returns `NO_ELIGIBLE_MODEL` with no selected model: the execution moves to `SUSPENDED_PROVIDER_UNAVAILABLE` with its checkpoint and the caller receives a PARTIAL result with `status = PROVIDER_UNAVAILABLE` (PS §51.5). It never returns a model whose check did not run and never widens the authorization boundary to restore availability.
 
 ---
 

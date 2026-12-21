@@ -4187,20 +4187,24 @@ ModelAvailabilityStatus {
 }
 
 AvailabilityRoutingDecision {
-  selected_model_id:    string
-  selected_provider_id: string
-  failover_applied:     boolean
+  outcome:              enum { MODEL_SELECTED, NO_ELIGIBLE_MODEL }
+  selected_model_id:    string | null    // null iff outcome = NO_ELIGIBLE_MODEL
+  selected_provider_id: string | null    // null iff outcome = NO_ELIGIBLE_MODEL
+  failover_applied:     boolean          // false when NO_ELIGIBLE_MODEL
   failover_reason:      string | null
-  context_window_validated: boolean
-  tool_support_validated:   boolean
-  compliance_validated:     boolean
-  execution_version_bumped: boolean    // True when model changes mid-execution
+  // The three flags are null iff outcome = NO_ELIGIBLE_MODEL; true only when the check ran and passed.
+  context_window_validated: boolean | null
+  tool_support_validated:   boolean | null
+  compliance_validated:     boolean | null   // see the note below the contract for the definition
+  execution_version_bumped: boolean          // True when model changes mid-execution; false when NO_ELIGIBLE_MODEL
+  exclusion_causes:     enum { UNAVAILABLE, UNAUTHORIZED, CONTEXT_WINDOW, TOOL_SUPPORT, COMPLIANCE }[]
+                                             // distinct causes that excluded candidates; non-empty iff NO_ELIGIBLE_MODEL
 }
 ```
 
 ---
 
-> **CAR cannot express "no eligible model", and `compliance_validated` is undefined (Stage 4 continuation 4, 2026-12-21; new gap `ARCH46-CAR-OUTCOMES`).** `AvailabilityRoutingDecision.selected_model_id` and `selected_provider_id` are non-nullable strings, but Problem Statement §51 (provider outage) requires, when failover is unavailable, a PARTIAL result with status `PROVIDER_UNAVAILABLE`, and the execution state machine already has `SUSPENDED_PROVIDER_UNAVAILABLE` (`architecture.md` §46, "circuit breaker; awaiting failover"). A conforming implementation therefore has no contract-level way to report that no model qualifies, and could only return some model. Separately, `compliance_validated` is a boolean with no stated meaning, while `architecture.md` §46.2.10 and `EC-109` require the failover model to meet "the same compliance constraints" as the original, and routing must honor the model allowlist and denylist (`OptimizationPolicy`, §20.1), data residency (`architecture.md` §47, DGE) and spend governance (SGE). **Recommended, not applied (Architect; a MAJOR change under §24.1 if fields become nullable):** add an explicit outcome for no eligible model, mapped to the existing `SUSPENDED_PROVIDER_UNAVAILABLE` state and the stated PARTIAL result, and define `compliance_validated` as the conjunction of the policy allowlist and denylist, residency, authorization and budget checks already required elsewhere, with a failed check never silently treated as passed. Until decided, an implementation must not return a failover model whose compliance, residency or allowlist check was not performed, and must treat "no eligible model" as the suspended or PARTIAL outcome above. ESM, CVM, CIG and RCO were read against the same questions in this pass and showed no further missing behavior that the sources substantiate (their failure classes are in §42.15).
+> **CAR outcomes: RESOLVED (Stage 4 continuation 5, 2026-12-21; `ARCH46-CAR-OUTCOMES`).** `AvailabilityRoutingDecision` now has an explicit `outcome` (`MODEL_SELECTED` or `NO_ELIGIBLE_MODEL`); the selected identifiers and the three validation flags are null exactly when no model qualifies, and `exclusion_causes` records why candidates were excluded. `NO_ELIGIBLE_MODEL` is the condition Problem Statement §51.5 (provider outage: failover unavailable) answers with a PARTIAL result, `status = PROVIDER_UNAVAILABLE`; the execution moves to `SUSPENDED_PROVIDER_UNAVAILABLE` with its checkpoint (PS §51.5; `architecture.md` §46.3; `EC-110`) in the same way cancellation returns PARTIAL while the execution stays resumable. `compliance_validated` is defined as: for the selected candidate, the **same** predicate the original routing applied (`EC-109`: "the same compliance constraints") holds against the current `ModelPolicy` and the candidate's `ModelProfile` (§8.1): `allowed_models`/`denied_models` and `allowed_providers`/`denied_providers` (§9.1), `compliance_requirements` against `compliance_certifications`, `data_residency` against `data_residency_regions`, and current authorization to use the model (`EC-110`: authorization is checked before availability). Producer: CAR, from the registry profile and policy in force for the execution (the pinned policy version, §42.9). A check that cannot be performed counts as failed; `true` is never produced for a check that did not run. Spend governance (SGE) is independent and is **not** part of `compliance_validated` (`architecture.md` §47: governance decisions are never inferred from one another). **Basis and limits:** the semantics of "satisfies" for residency and certifications are those of the original routing predicate and are not restated or decided here; the `NO_ELIGIBLE_MODEL` mapping is derived from PS §51.5 and `EC-110`; PS gives no separate status for "all candidates excluded by policy rather than by outage", so `PROVIDER_UNAVAILABLE` is reported with `exclusion_causes` distinguishing them. Initial routing by T0.1 (`ModelRoutingResult`, §9.2) is unchanged: with no eligible model it returns an error (`EC-037` expected behavior 3: "escalate (return error, do not route to an ineligible model)"), which is a request-time rejection, not the mid-execution PARTIAL above. Required-field/enum additions to a response with no producer or consumer in the repository; classification under §24.1 and the per-schema `schema_version` question follow the note under §42.7 and `SOURCE-GAP-EXECPLAN-51`. Documented and designed only; CAR has no implementation. ESM, CVM, CIG and RCO were read against the same questions in this pass and showed no further missing behavior that the sources substantiate (their failure classes are in §42.15).
 
 ### 42.11 Stale Result Protection (SRP)
 
@@ -4353,6 +4357,7 @@ The following rows extend the Per-Stage Fallback Requirements table in §22.2:
 | PRV — authorization failure | Block affected steps; fail-closed | No |
 | DPE — `SUSPEND_REQUIRED` | Suspend + revalidate; fail-closed | No |
 | CAR — provider outage | Activate failover cascade | Yes (fail-open to next model) |
+| CAR — no eligible model, or an eligibility check cannot be performed | `NO_ELIGIBLE_MODEL`: execution moves to `SUSPENDED_PROVIDER_UNAVAILABLE` with its checkpoint, and the caller receives PARTIAL, `status = PROVIDER_UNAVAILABLE` (PS §51.5; `EC-110`). Never return a candidate whose check did not run; never widen the authorization boundary | No (fail-closed on eligibility; derived mapping) |
 | SRP — stale result | Reject; re-fetch or re-execute | Yes (fail-open) |
 | CPM — checkpoint write failure, internal trigger (every 3 steps, before a long-running tool call, on interruption) | Warn; continue without checkpoint (stated by this row; resumability is reduced and the warning is the signal) | Yes (fail-open; stated) |
 | CPM — checkpoint write failure on an explicit client `CheckpointRequest` | Return the failure to the requester as an error and never report a checkpoint that does not exist; the execution itself continues (derived: an explicit request is a client operation whose requested result was not achieved, not an optimization stage, and §51.10's fail-open covers optimization-stage failures; §51.6 requires checkpointing to be supported) | No for the request (surfaced); execution continues |
