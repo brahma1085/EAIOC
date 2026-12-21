@@ -4648,6 +4648,8 @@ LockResult {
 
 ---
 
+> **Tenant-scope observation for §43.3 and §43.7 (Stage 4, 2026-12-21; new gap `INTF43-GOV-SCOPE`).** Read against §27.3, two governance interfaces take only unscoped identifiers. TMG's four operations take `tool_id` and `mcp_server_id` and no tenant or organization; XEC's `SharedResourceRef` is `(resource_type, resource_id, resource_version)` with no scope, and `LockResult.holder_execution_id` is returned to the caller. If `tool_id` or `resource_id` values are not globally unique across tenants, a trust decision, a staleness check, a conflict result or a lock could be shared or observed across tenants, the same class of failure as `EC-220`. The sources do not say whether these identifiers are globally unique, and `architecture.md` §47.3.2 does not mention tenant scope for XEC. §27.3's catch-all row (`NONCONFORMANT unless recorded`, `SOURCE-GAP-EXECPLAN-51`) already covers both implicitly; this note makes the two cases explicit and **adds no field** (adding a scope input is a contract change under the TS-3/TS-5 decisions, not made here). Separately, `architecture.md` §47.3.2 lists `RECONCILED` among the `ConcurrencyConflictResult` outputs while this section carries it in `CrossExecutionReconciliationResult`; the two are compatible if the architecture's output list is read as the union of the two interface results (architecture ranks above interfaces in the documented order, so no interface-side change is made, and none is needed unless a human decision says `ConcurrencyConflictResult` itself must carry `RECONCILED`).
+
 ### 43.8 Self-Protection Controller (SPC)
 
 *Traceability: ARCH §47.4.1; SPEC §42.3; PS §52.3; OBJ-025; NFR-014; AC-041*
