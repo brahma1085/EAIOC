@@ -2899,7 +2899,7 @@ Every optimization technique shall have a production lifecycle level.
 | Default soft-reset budget | 500K tokens |
 | Representative agentic task | 52K tokens |
 | Scale: 1,000 developers x 5 tasks/day x 50K tokens | 250M tokens |
-| Saved tokens/call (estimated) | ~119.4M tokens |
+| Scale illustration: 327 saved tokens/call | approximately 119.4M tokens in total (Problem Statement §16; the number of calls and the period behind the total are not stated in the source; reference only) |
 | Net annual savings | $253.70 (Sonnet) to $1,666.34 (Opus) per workload |
 
 ### 43.4 Evidence Classification Policy
