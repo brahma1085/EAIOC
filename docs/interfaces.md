@@ -2839,6 +2839,8 @@ Status values: **CARRIES** (both identifiers present), **INHERITS** (scope inher
 
 **Deferred universal fields.** The context-operation family remains nonconformant to `schema_version` (`conventions.md` §4.3, §5.1), `timestamp` (`conventions.md` §5.1) and `correlation_id`, `span_id` and `parent_span_id` (§1.10) while those fields are absent from its schemas (`SOURCE-GAP-EXECPLAN-51`). Carrying the identity pair and `request_id` is partial identity conformance. It is not full schema conformance, and no document or component may claim otherwise.
 
+**Edge-case cross-reference (added Stage 4, 2026-12-21; reverse index only, no rule changed).** The rules above are exercised by `edge-cases.md` `EC-214`–`EC-222` and the `EC-028` amendment, and by the supplemental scenarios `SCN-TSC-001`–`010` (`scenario-matrix.md` §52): `EC-214` → TS-1, TS-2, TS-8, TS-9; `EC-215` → TS-1, TS-8, TS-9; §27.4; `EC-216` → TS-5, TS-8, TS-9; `EC-217` → TS-4, TS-5, TS-8, TS-9; `EC-218` → TS-3, TS-5, TS-7, TS-8, TS-10; `EC-219` → TS-7, TS-8; §16; `EC-220` → TS-3, TS-6, TS-8; `EC-221` → TS-4, TS-5, TS-7, TS-8; `EC-222` → TS-9; §27.4; EC-198; `EC-028 amendment` → TS-5, TS-7, TS-8, TS-10. The mapping is the one each scenario cites as its source requirements.
+
 ### 27.4 Platform Security Audit Capability (PROPOSED)
 
 `AuditRecord` (§19.5) is attributed to a validated tenant and is queried per tenant (§21.3 item 7), and events must not cross tenant boundaries (§23.3). A security event whose identity cannot be validated therefore has no valid tenant destination. A platform-level security audit capability is required for such events.
