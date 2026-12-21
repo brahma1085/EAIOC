@@ -165,3 +165,9 @@ All of the above rest on the operator's report (`REPORTED`), not on a preserved 
 ## N. Evidence integrity statement
 
 This record is a retrospective documentation of the original reported execution. Missing fields (the full ledger identifier, provider request ID, HTTP status, stop reason, formal latency, cache fields, per-field ledger values) have not been fabricated, reconstructed or retroactively inferred. Reported facts have not been promoted to verified facts; the only items marked `VERIFIED FROM ARTIFACT` concern repository code, documentation and git state, not the live call. Unreconciled reported figures (notably "64" unmeasured members) are recorded as reported and flagged. This record changes no gate, capability, ADR, source-gap, request or authorization status.
+
+## O. AUD-05 disposition — primary-artifact limitation explicitly recorded
+
+**Disposition of the evidence-gap row:** the registered closure test for `AUD-05` permits either the primary artifact or an explicit limitation. This record supplies the latter. The original live-call console output, provider response artifact, raw log, full ledger entry and per-field values were not preserved; HTTP status, provider request ID, stop reason, formal provider latency, cache fields and complete ledger values remain `NOT CAPTURED`. The call narrative remains `REPORTED`, not `VERIFIED FROM ARTIFACT`.
+
+This closes **the documentation/provenance gap only** because the absence and limits of the primary evidence are explicitly recorded. It does not verify the historical live call, promote any reported fact to verified, establish provider cost/savings, prove production readiness, complete C-04C, or authorize a repeat. The live execution must not be repeated to recreate the missing historical record; any new provider call or C-04C work requires its own authorization.
