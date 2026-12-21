@@ -5223,6 +5223,8 @@ The edge cases in this section arise from conditions the static pipeline model (
 **Testing Requirements:**
 - Test: Reorder a checkpointed workflow's steps at resume → assert per-step PRV still runs for every step in the new order.
 
+> **Disposition (Stage 4 continuation 8, `WVM-ORDER-AUTH`):** the source silence remains, and the contract now states its model: authorization is evaluated per step at dispatch against current state and step order carries no authorization meaning of its own; prerequisites are `depends_on` links that `reorder_steps` may not cross (`interfaces.md` §42.3, derived Architect decision). The original source-gap statement follows as the record of the gap as found.
+
 > **Source Gap:** Neither `architecture.md` §46 nor Engineering Spec §41 specifies whether step *order* itself carries authorization semantics when WVM permits reordering (as opposed to each step's own authorization being independently and identically checked regardless of order). This edge case documents the gap; the per-step PRV check itself (EC-106) is established and unaffected by this gap.
 
 ---
