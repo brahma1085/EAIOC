@@ -363,6 +363,47 @@ Per §5's decision: eight independently-scaled surfaces, `SOURCE-DERIVED`, not a
 | `SC-007` | Evaluation/benchmark-pipeline capacity | Shadow/A-B/regression worker load, production-isolation | `eval.md` |
 | `SC-008` | Observability/telemetry ingestion | Metric cardinality, trace/event/log volume | `observability.md` |
 
+### 46.1 Durable-record storage and regional capacity model (added Stage 4, 2026-12-21; addresses `SOURCE-GAP-SCALING-06`)
+
+**What this is.** A sizing *model*: the data classes, their source-defined retention, the formula to size them and the evidence needed to populate it. It contains **no storage figure**, because no source defines a workload volume, a record size or a growth rate; every input below is `NOT YET MEASURED`. It is `PROPOSED METHODOLOGY`, and it is not a commitment. It adds no `SC-NNN` entry: cache entries are already `SC-004`; for the other classes no source assigns a scaling surface, so they are recorded as an open extension of §5's eight-surface decision, not as a ninth surface.
+
+**Data classes and retention as the sources state them** (`interfaces.md` §31.4 unless noted; minimum / maximum):
+
+| Data class | Minimum retention | Maximum retention | Writer / owner (as cited) | Mutability |
+|---|---|---|---|---|
+| Audit records (`AuditRecord`, §19.5) | 7 years | Unlimited | Governance/audit layer | Immutable, not deletable (§19.5) |
+| Cost ledger (`CostLedgerEntry`, INTF-047) | 3 years | Unlimited | Accounting | Append-only (`conventions.md` §14.1) |
+| Policy version history | 5 years | Unlimited | Policy layer | Versioned, append-style |
+| Optimization trace | 90 days | Configurable | Observability | Sampleable (`observability.md` §16) |
+| Cache entries | Per TTL | Per policy | Cache layer (`cache-strategy.md`) | TTL expiry and invalidation |
+| Memory, TURN layer | Session lifetime | Configurable | Memory (`MemoryStore`, §16) | Per-layer retention (`conventions.md` CL-006) |
+| Reversibility records | 24 hours | Configurable | Reversibility (CL-004) | Expiry |
+| Execution checkpoints (`CheckpointRecord`) | Default TTL 24 hours (`conventions.md`, §31.4 reference) | Configurable | `execution/` CPM | Expiry; organization binding unresolved (`SOURCE-GAP-EXECPLAN-50`) |
+
+The other memory layers (TASK, SESSION, PROJECT, ORGANIZATION, HISTORICAL) have independent retention under CL-006 that §31.4 does not enumerate; their sizing inputs are unknown. The ledger and audit classes have **no maximum**, so their stored volume has no upper bound the sources define; the sizing question is growth over time, not a ceiling.
+
+**Model, per data class `c`, per tenant `t`, per region `g`:**
+
+`stored_bytes(c,t,g) = records_per_unit(c) x units_per_period(t) x bytes_per_record(c) x replication_factor(c,g) x index_and_overhead_factor(c) x retention_periods(c)`, then summed over `t` within each `g`, and multiplied by `(1 + peak_headroom)` for provisioning. Residency fixes the set of regions `g` a tenant's records may occupy (`OptimizationPolicy.data_residency`; `architecture.md` §47 requires T0.1 routing and T1.6/T1.7 caching to honor it), so each region is sized from the tenants placed there, not from a global total, and a residency-constrained tenant cannot be rebalanced into a lower-utilization region. Deletion propagation (`SEC-013`, `security.md`) reduces stored volume only for classes that are deletable; audit records are not, and a deletion request must not be counted as capacity relief for them.
+
+**Inputs the model needs and where each would come from** (none is available today):
+
+| Input | Evidence that would populate it | Status |
+|---|---|---|
+| `units_per_period(t)` (requests, executions, checkpoints per period) | Production or benchmark request volume per tenant (`eval.md` benchmarking; §32 here) | NOT YET MEASURED |
+| `records_per_unit(c)` | Counting writers per request on a real pipeline (ledger: one entry per `(tenant_id, request_id)` under `REM-P0.1.B-03`; audit: per governed decision, §47.16; trace: per span) | Ledger rule known, others NOT YET MEASURED |
+| `bytes_per_record(c)` | Serialized size measured on real records; the 58-field `CostLedgerEntry` size depends on the chosen store and serialization | NOT YET MEASURED (no store selected; `ADR-0002`/`ADR-0004` are `PROPOSED`) |
+| `replication_factor`, `index_and_overhead_factor` | Chosen backend and its configuration | UNKNOWN until the backend ADRs are accepted |
+| `retention_periods(c)` | Table above for classes with a fixed minimum; policy for the configurable ones | Minimums known |
+| `peak_headroom` | Burst measurements (§30) | NOT YET MEASURED |
+| Region placement per tenant | Tenant policy `data_residency` and deployment topology | Deployment-specific (`SOURCE-GAP-ARCH-01`) |
+
+**Dimensions to size besides bytes:** write throughput (records per second at peak, per class), read and query load (audit retrieval per `observability.md` §12, ledger reporting per INTF-048), index growth, backup and replication bandwidth, and the cost of retention (§34). **Scaling signals and backpressure:** storage utilization per region and per class, write-queue depth and write latency of the ledger and audit writers, and the retention backlog (records past expiry not yet removed); a durable-write failure follows the existing fail-closed rule for required audit writes (`EC-198`) and must never be absorbed as an optimization fallback.
+
+**Measurements required before any production sizing:** (1) one measured record size per class on the real serialization; (2) a measured records-per-request count per class on a running pipeline (the P0 pipeline produces only offline test entries); (3) per-tenant volume from a real or benchmark workload; (4) the chosen backend's overhead factors; (5) a burst profile. Until all five exist, any storage number is an unsupported estimate and must be labelled `PROPOSED DEFAULT — VALIDATE LOCALLY`.
+
+**Disposition.** `SOURCE-GAP-SCALING-06` is **PARTIALLY RESOLVED**: the model, data classes, retention inputs, residency treatment and measurement prerequisites are now defined; the quantities cannot be, and a legal-hold interaction is not covered because the corpus defines none (the only hold concept found is `SurfaceHoldRecord` in `security.md` for deletion propagation, whose capacity effect is unknown).
+
 ## 47. Cross-Document Boundary Matrix
 
 | Document | What `SCALING.md` consumes | What it owns here | What it never redefines |
@@ -393,7 +434,7 @@ Per §5's decision: eight independently-scaled surfaces, `SOURCE-DERIVED`, not a
 
 `SOURCE-GAP-SCALING-05` — **No canonical scaling/capacity catalog exists upstream** (see §5). *Source:* full-text search across `architecture.md`/`interfaces.md`/`conventions.md`. *Why it matters:* this document's own `SC-NNN` series (§46) is `SOURCE-DERIVED`, not upstream-defined, and a future architecture amendment could define a competing canonical catalog that would need reconciliation. *Proposed treatment:* flagged for architecture-owner awareness; not treated as blocking. *Blocking:* No.
 
-`SOURCE-GAP-SCALING-06` — **Durable-record storage growth and residency-constrained regional capacity are not covered by any `SC-NNN` entry.** *Source (found Stage 4, 2026-12-21):* `interfaces.md` §31.4 sets minimum retention of 7 years for audit records, 3 years for the cost ledger, 5 years for policy version history and 90 days for optimization traces, with maximum retention "Unlimited" for the first three; `architecture.md` §47 (T0.1 routing and T1.6/T1.7 caching) requires residency constraints to be honored. `SC-004` covers cache storage growth only, and this document contains no capacity treatment of audit, ledger, trace, checkpoint or memory storage, and none of regional capacity under a residency constraint (the word "residency" does not appear). *Why it matters:* unbounded maximum retention means durable-record storage grows with request volume and has no stated bound, and residency can split capacity by region. *Disposition:* **registered, not resolved**; no storage or regional figure is proposed here because no source defines one, and any such figure would be `PROPOSED DEFAULT — VALIDATE LOCALLY`. The storage backend decision is `ADR-0001`/`ADR-0002`/`ADR-0004`, all `PROPOSED`.
+`SOURCE-GAP-SCALING-06` — **Durable-record storage growth and residency-constrained regional capacity are not covered by any `SC-NNN` entry.** *Source (found Stage 4, 2026-12-21):* `interfaces.md` §31.4 sets minimum retention of 7 years for audit records, 3 years for the cost ledger, 5 years for policy version history and 90 days for optimization traces, with maximum retention "Unlimited" for the first three; `architecture.md` §47 (T0.1 routing and T1.6/T1.7 caching) requires residency constraints to be honored. `SC-004` covers cache storage growth only, and this document contains no capacity treatment of audit, ledger, trace, checkpoint or memory storage, and none of regional capacity under a residency constraint (the word "residency" does not appear). *Why it matters:* unbounded maximum retention means durable-record storage grows with request volume and has no stated bound, and residency can split capacity by region. *Disposition:* **PARTIALLY RESOLVED in Stage 4** by the sizing model in §46.1 (data classes, formula, inputs, measurement prerequisites); the quantities remain unresolved. No storage or regional figure is proposed here because no source defines one, and any such figure would be `PROPOSED DEFAULT — VALIDATE LOCALLY`. The storage backend decision is `ADR-0001`/`ADR-0002`/`ADR-0004`, all `PROPOSED`.
 
 ## 49. Source Contradictions
 
