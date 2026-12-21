@@ -127,6 +127,62 @@ Where a **derived metric** is necessary (a KPI not directly one of the 13 above)
 
 Existing per-document metrics already named upstream and consumed (not re-derived) here include: `tmg.schema_staleness_event.count` (`security.md` `GSP-003`), `verifier.pass_rate`/`verifier.escalations_triggered.count`/`verifier.acceptance_rate_drift` (`agent-optimization.md` `AR-004`), the `inference_serving.*` namespace (`inference-optimization.md`, all 11 `INFOPT-NNN` entries), `explainability.audit_write_failure.count`/`explainability.stage_blocked_due_to_audit_failure.count` (`EC-198`'s own Observability field), `audit.reversibility_write_failed.count` (`EC-066`'s own Observability field), `ledger.unverified_estimate.count` (`EC-067`'s own Observability field).
 
+### 7.1 Success-metric carrier map (added Stage 4, 2026-12-21; `architecture.md` §40 against the interfaces)
+
+`architecture.md` §40 lists 47 success metrics in seven categories. This table records, for each, what actually carries it. "CARRIED" means a field of `architecture.md` §27.1 (all of which `interfaces.md` INTF-047 holds, 58 fields) or a §19.2 metric or §23.2 event; "§27.2 ONLY" means the field is defined by `architecture.md` §27.2 but **no `interfaces.md` schema carries it** (INTF-047 holds the §27.1 fields only); "DERIVED" and "PARTIAL" are as stated. Nothing here defines a metric, a field or a formula, and no unit or aggregation window is asserted where the sources give none. Whether a metric is mandatory is governed by the cited source, not by this table.
+
+| Category | §40 metric | Carrier (source names as read) | Status |
+|---|---|---|---|
+| Token efficiency | Input token reduction | `tokens.raw_input` against `tokens.sanitized`, `tokens.query_compressed`, `tokens.uncached_input` (§27.1) | CARRIED (INTF-047 `input` group; reduction is derived) |
+| Token efficiency | Output token reduction | `tokens.raw_output` against `tokens.optimized_output` | CARRIED (`output` group; derived) |
+| Token efficiency | Context token reduction | `tokens.context`, `tokens.pruned`, `tokens.context_compressed` | CARRIED (derived) |
+| Token efficiency | Duplicate-token reduction | `tokens.deduplicated` | CARRIED |
+| Token efficiency | Tool-output reduction | `tools.output_tokens`, `tools.filtered_tokens` | CARRIED |
+| Token efficiency | Tokens reused through caching | `cache.reused_tokens`, `tokens.cached_input` | CARRIED |
+| Inference efficiency | Model calls avoided | `agent.avoided_model_calls` (§27.2 only); §27.1 has no model-call-avoided counter | §27.2 ONLY (no interface carrier) |
+| Inference efficiency | Tool calls avoided | `tools.calls_avoided`; `control_plane.tool.calls_avoided` (§19.2) | CARRIED |
+| Inference efficiency | Agent steps avoided | `workflow.steps_skipped` | CARRIED |
+| Inference efficiency | Early exits | `workflow.early_exits` | CARRIED |
+| Inference efficiency | Routing to lower-cost models | `model.selected`, `model.candidate`, `model.routing_decision`; "lower-cost" needs a price comparison | CARRIED (derived) |
+| Inference efficiency | Reasoning budget reduction | `model.reasoning_budget`, `model.reasoning_tokens`; reduction is against a baseline | CARRIED (derived) |
+| Cost efficiency | Cost/request | `cost.total_optimized` | CARRIED |
+| Cost efficiency | Cost/workflow | `outcome.cost_per_agent_workflow` (§27.2) | §27.2 ONLY |
+| Cost efficiency | Cost/user/team | `cost.total_optimized` grouped by an authorization-gated dimension (§14) | DERIVED |
+| Cost efficiency | Cost/business transaction | No field or dimension named in §27 or `interfaces.md` | NO CARRIER FOUND |
+| Cost efficiency | Total monthly cost | Sum of `cost.total_optimized` over a window | DERIVED |
+| Cost efficiency | Total annual cost | Sum of `cost.total_optimized` over a window | DERIVED |
+| Cost efficiency | Net savings | `cost.net_savings` | CARRIED |
+| Cost efficiency | ROI | No overall ROI definition; `cache.roi` and `context.roi` (§27.2) are narrower | NO CARRIER FOUND (overall) |
+| Performance | Latency | `perf.e2e_latency_ms`; `control_plane.request.latency_ms` (§19.2) | CARRIED |
+| Performance | TTFT | `perf.ttft_ms` | CARRIED |
+| Performance | Throughput | No ledger field or §19.2 metric; a capacity measure (`SCALING.md`) | NO CARRIER FOUND |
+| Quality | Accuracy | `quality.correctness_score` | CARRIED |
+| Quality | Factuality | No distinct field (`QG-004` has none) | NO CARRIER FOUND |
+| Quality | Relevance | `quality.relevance_score` | CARRIED |
+| Quality | Task completion | `quality.user_task_score` approximates it; no named completion field | PARTIAL |
+| Quality | Schema compliance | `quality.schema_compliance` | CARRIED |
+| Quality | User satisfaction | `quality.user_task_score` is a task score, not a satisfaction measure | PARTIAL |
+| Governance | Policy violations | `POLICY_VIOLATION` event (§23.2) | CARRIED (event) |
+| Governance | Cache isolation failures | No event type or metric verified in this pass | NO CARRIER FOUND (not verified further) |
+| Governance | Optimization failures | `control_plane.stage.success_rate` (§19.2) | CARRIED |
+| Governance | Fallback rate | `control_plane.stage.fallback_rate` (§19.2) | CARRIED |
+| Governance | Unverified accounting | INTF-047 `verified`; `governance.savings_report.verified_pct` (§7 above) | CARRIED |
+| Governance | Regression rate | `RegressionReport` is undefined (`SOURCE-GAP-EVAL-01`) | NO CARRIER FOUND |
+| Control-plane effectiveness | Optimization decision accuracy | None | NO CARRIER FOUND |
+| Control-plane effectiveness | Optimization overhead | `optim.compute_cost`, `optim.latency_ms` (§27.2) | §27.2 ONLY |
+| Control-plane effectiveness | Net optimization savings | `optim.net_inference_savings` (§27.2) | §27.2 ONLY |
+| Control-plane effectiveness | Cost per successful outcome | `outcome.cost_per_successful_outcome` (§27.2) | §27.2 ONLY |
+| Control-plane effectiveness | Context utility/token | `context.utility_per_token` (§27.2) | §27.2 ONLY |
+| Control-plane effectiveness | Tool-call ROI | `agent.tool_call_roi` (§27.2); `ToolInvocationEstimate.roi` is a pre-call estimate (§10.3) | §27.2 ONLY |
+| Control-plane effectiveness | Sub-agent ROI | `agent.subagent_roi` (§27.2) | §27.2 ONLY |
+| Control-plane effectiveness | Cache ROI | `cache.roi` (§27.2) | §27.2 ONLY |
+| Control-plane effectiveness | Cache miss diagnosis rate | `cache.miss_causes` (§27.2) | §27.2 ONLY |
+| Control-plane effectiveness | Reversible-recovery success rate | `ReversibilityRecord` exists; no rate metric | NO CARRIER FOUND |
+| Control-plane effectiveness | Policy adaptation success rate | None (`EL-004` is not wired to a metric) | NO CARRIER FOUND |
+| Control-plane effectiveness | Quality-constrained cost frontier | `architecture.md` §4 requires exposing it; no field or formula | NO CARRIER FOUND |
+
+**Totals (47):** CARRIED 22, DERIVED 3, PARTIAL 2, §27.2 ONLY 10, NO CARRIER FOUND 10. The ten §27.2-only metrics depend on 38 extended ledger fields (§27.2) that have no interface schema (gap `INTF-LEDGER-EXT`, `interfaces.md` §28.1); the ten with no carrier are open design questions (gap `OBS-SUCCESSMETRIC-CARRIERS`), not a claim that they are unnecessary. Where a metric is built from `architecture.md` §27 fields, the P0 producer (`REM-P0.1.B-04`, not integrated) can evidence only 10 of the 58 fields from real inputs and every real-input entry is `verified = false`, so none of these metrics is produced as a verified figure today.
+
 ## 8. Logging Pipeline
 
 `conventions.md` §17.2's log-level table is `SOURCE-DEFINED` and consumed verbatim: DEBUG (internal state, off in production by default), INFO (normal decisions, cache hits, model selections), WARNING (fallback triggered, quality degraded, near-threshold), ERROR (stage failure, policy violation, security check failure), CRITICAL (security breach, irrecoverable failure, data integrity issue). Every log entry carries the 11 `ControlPlaneLogEntry` fields (§19.1) — this document adds no new required field. Sensitive fields are redacted to `[REDACTED]` at the point of log generation, per §19.1's own rule — this document does not redefine the redaction mechanism (owned by `security.md`'s DGE/`GSP-002`), only consumes its output.
