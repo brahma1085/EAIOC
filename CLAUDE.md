@@ -2,6 +2,18 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Permanent operating instructions (Product Owner, 2026-12-21; override every earlier handoff or prompt)
+
+These apply to every session and supersede any historical "do not commit / do not push / commit deferral" instruction, including the 2026-12-11 deferral.
+
+1. **Product Owner authority.** The user is the EAIOC Product Owner and final decision authority. Never ask who owns the product or who decides. Make routine engineering and documentation decisions where existing evidence permits; escalate only real product, security or architecture decisions, once, with one recommendation, and keep working on unrelated domains meanwhile.
+2. **Git workflow (permanent).** Every small, logically complete modification: validate it, make its **own** commit with a descriptive message, push to `origin`, then verify the remote has the commit (`git fetch` and compare `HEAD` with `origin/<branch>`). Do not leave a finished change uncommitted because later work is planned. Report, per modification: file, change, validation, commit hash, push result.
+3. **Git safety.** No force push, `reset --hard`, `clean`, history rewriting or discarding of changes. Stage files by explicit path, never `git add -A`. Keep pre-existing user changes in separate commits from Claude's. Never commit secrets or `.vscode/settings.json` unless asked. Commit messages end with the attribution lines the session specifies.
+4. **Gated execution is unchanged.** This workflow does not authorize any `EXE-*`/`REM-*` unit, approval or Gate: those still need their own explicit command (see "Implementation status"). A unit's commit still holds only that unit's files, and `CLAUDE.md` and status docs are committed separately, never inside a unit commit.
+5. **Whole-product gap tracking.** Keep one cumulative gap register and one cumulative report, updated in place, never a second register or a report per document. Show the whole-product dashboard (total rows, resolved, partial, open, blocked, Product Owner decisions, not applicable, closure %, unresolved) at every meaningful checkpoint. One table row counts once; aliases are not counted separately; a partial row is not closed; an inspected document is not a closed gap; a new gap is counted, never hidden. The register and report currently live in the session scratchpads (`C:\Users\LENOVO\AppData\Local\Temp\claude\s\873430020134\scratchpad\EAIOC-master-documentation-gap-register-20261218.md` and `...\168457969733\scratchpad\EAIOC_PRODUCT_DOCUMENTATION_GAP_CLOSURE_FINAL_REPORT.md`); locate them before creating anything new.
+6. **Reuse, do not repeat.** Reuse existing research (the September and November market and competitor research and the provider matrix); do not redo market or competitor research or re-audit sections already verified. Pattern: inspect once, decide, correct, verify, update the register, continue. Do not write a new master prompt per task.
+7. **Honesty.** Distinguish designed, implemented, tested, integrated and production-ready. Never claim implementation from a field, DTO or plan flag. Documentation edits use UTF-8 with explicit newline handling (the working copies are CRLF, the index is LF); verify diff scope after each edit; do not edit through PowerShell double-quoted strings.
+
 ## Repository status: documentation baseline complete; P0 implementation underway (gated)
 
 This repository's documentation baseline — two authoritative source documents plus twelve documents derived from them, described below — is complete and frozen. A real implementation has since begun under `control_plane/` (a Java/Spring Boot Maven project), built one atomic, human-approved step at a time under the strictly gated protocol in `docs/execution-plan.md` §18.11 — see "Implementation status: `control_plane/`" further down for what actually exists and the rules for touching it. Everything in this section and the next few describes the planning corpus that governs that implementation, not the implementation itself:
@@ -220,7 +232,7 @@ These are structural, not stylistic — violating them is a spec violation, not 
 - Also bring the operator runbook `docs/execution-plan-p0-steps.md` in line with it. The user asked for this explicitly even though the prompts themselves restrict scope to `execution-plan.md`; note the deviation in the plan's own version self-check.
 - Check that the prompt's own claims about repository state match `git log`. The v1.0.4 prompt omitted Capability 1's G commit; record the actual state, not the prompt's.
 - Verify via `git status --short`/`git diff --stat` that only those two files changed.
-- Do not commit unless asked. These correction passes accumulate uncommitted until the user is ready to commit them together.
+- Commit and push each logically complete correction under the permanent Git workflow in "Permanent operating instructions" at the top of this file (the earlier "accumulate uncommitted" practice is superseded).
 
 ## Custom subagents and skills (existing project assets)
 
