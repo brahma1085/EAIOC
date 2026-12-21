@@ -234,7 +234,7 @@ These rules apply to the 32 metrics of §7.1 and §7.2 that have a located or de
 | Correlation | By `request_id` (ledger, events, spans); events have no span id (§10.2) | §10.2 |
 | Not computed | A metric marked NEEDS DEFINITION or BLOCKED in §7.2 is not computed or displayed until its definition exists | §7.2 |
 
-None of the 32 is produced as a verified figure today (§7.1). With these rules, the 32 supported metrics are specified to the extent the sources allow; the remaining 14 depend on four shared definitions (task boundary and "verified" qualifier, business-transaction dimension, overall ROI, per-dimension quality result) and on `SOURCE-GAP-EVAL-01`. `OBS-SUCCESSMETRIC-CARRIERS` therefore stays PARTIALLY CLOSED for those 14 only.
+None of the 32 is produced as a verified figure today (§7.1). With these rules, the 32 supported metrics are specified to the extent the sources allow; the remaining 15 are 13 that depend on four shared definitions (task boundary and "verified" qualifier, business-transaction dimension, overall ROI, per-dimension quality result), 1 with only a partial carrier (realized tool-call ROI) and 1 blocked by `SOURCE-GAP-EVAL-01` (32+13+1+1 = 47). `OBS-SUCCESSMETRIC-CARRIERS` therefore stays PARTIALLY CLOSED for those 15 only.
 
 ## 8. Logging Pipeline
 
