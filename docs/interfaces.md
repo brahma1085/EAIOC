@@ -3037,7 +3037,7 @@ CostLedgerEntry {
 | `outcome.cost_per_verified_answer` | NO HOME | none; needs a "verified" definition distinct from ledger `verified` |
 | `context.utility_per_token` | HOME elsewhere | `ContextItem.utility_score` (composite relevance x density x authority / cost; per-token equivalence not stated) |
 | `context.freshness_score` | HOME elsewhere | `ContextItem.freshness_score`, `CacheEntry.freshness_score` (same name) |
-| `context.roi` | NO HOME | none (the OI-004 context ROI has no schema) |
+| `context.roi` | NO HOME | none (the OI-004 context ROI is defined conceptually in Problem Statement §33 as Context Utility / Context Cost, formula configurable; no schema carries it) |
 | `context.cacheability_score` | NO HOME | none |
 | `context.reuse_probability` | HOME elsewhere | `CacheEntry.reuse_probability` (cache level) |
 | `context.compression_benefit` | DERIVABLE | `tokens.context` against `tokens.context_compressed`; formula not stated |
