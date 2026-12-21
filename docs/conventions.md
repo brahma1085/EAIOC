@@ -799,6 +799,8 @@ For semantic cache, a match must pass **all four checks** before serving:
 | Tool result cache | Yes (per-tool policy) | Yes | Yes | N/A |
 | Prompt cache (provider-native) | Provider TTL | Provider contract | Provider contract | N/A |
 
+> **Threshold wording reconciled (Stage 4 continuation 8, `AUD-A15`).** `architecture.md` §38 and its open item 3 make the default semantic threshold configurable per tenant and per workflow; this table states the global floor of 0.92 and that tenants may only raise it. These do not conflict: the floor applies at every level at which the threshold is configured, so a tenant or workflow setting below 0.92 is invalid and a setting at or above it is valid (`cache-strategy.md` Similarity Threshold). Workflow-level configuration is derived from the architecture text; this table does not list it.
+
 ### 9.3 PII and Sensitive Data in Cache
 
 > [!CAUTION]
@@ -824,6 +826,10 @@ The following patterns are prohibited in cacheable prompt sections:
 - Dynamic metadata in stable prefixes
 - Changing tool definition ordering
 - Unstable context ordering
+- Serialization changes
+- Whitespace or format changes
+- Changing system instructions
+- Changing tool definitions (content, not only ordering)
 
 ---
 
@@ -1205,7 +1211,7 @@ Candidate verifiers: unit tests, schema validation, type checking, static analys
 | Request schema validation and Trusted Identity and Tenant Scope Resolution (pre-pipeline, ARCH §49.2; always required) | Fail-closed: REJECT before content processing; never sheddable |
 | Tenant scope verification (any context operation, INTF §27.3) | Fail-closed: REJECT. `RESTORE_ORIGINAL` never applies to an isolation violation (§13.11) |
 | T1.x — Context ops | Fail-open: RESTORE_ORIGINAL — for an ordinary optimization failure only, and only on a context that has already passed tenant-scope verification (§13.11) |
-| T2.x — Cache lookup | Fail-open: MISS, proceed |
+| T2.x — Cache lookup | Fail-open: MISS, proceed, for an ordinary failed check (cache unavailable, freshness, authorization, policy). **Not for an isolation violation:** a cache entry or contained item whose tenant and organization pair differs from the resolved scope is rejected, the critical security event is raised and the request re-executes without the cached content (`EC-028`; INTF §27.3 TS-8; §13.11) — fail-closed on the entry, not a quiet miss |
 | T3.x — Model routing | Fail-open: use default model |
 | OI.x — Decision | Fail-open: PROCEED_WITHOUT_OPTIMIZATION |
 | TE.x — Tool executor | Fail-open: SKIP_TOOL |
