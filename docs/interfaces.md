@@ -3914,6 +3914,15 @@ interface WorkflowVersionManager {
                          step: CompletedStep)           -> WorkflowVersionResult
   add_step(execution_id: string, step: WorkflowStep)   -> WorkflowVersionResult
   remove_step(execution_id: string, step_id: string)   -> WorkflowVersionResult
+  reorder_steps(execution_id: string,
+                ordered_step_ids: string[])             -> WorkflowVersionResult   // pending steps only; ARCH 46.2.3 input, EC-086
+  mark_replan_superseded(execution_id: string,
+                         step_id: string)               -> WorkflowVersionResult   // EC-086; never edits completed_actions
+  record_in_flight_action(execution_id: string,
+                          action: InFlightAction)       -> WorkflowVersionResult   // EC-087, EC-101, EC-131
+  resolve_in_flight_action(execution_id: string,
+                           action_id: string,
+                           outcome: enum { COMPLETED, NOT_COMPLETED }) -> WorkflowVersionResult
   resolve_question(execution_id: string,
                    question_id: string,
                    resolution: string)                  -> WorkflowVersionResult
@@ -3928,6 +3937,22 @@ WorkflowState {
   unresolved_questions: UnresolvedQuestion[]
   suspension_markers:   SuspensionMarker[]
   sub_agent_registry:   SubAgentRecord[]
+  replan_markers:       ReplanMarker[]     // completed steps no longer applicable under the current workflow_version
+  in_flight_actions:    InFlightAction[]   // dispatched actions whose outcome is not yet recorded
+}
+
+ReplanMarker {
+  step_id:          string      // a step in completed_actions
+  marked_at:        ISO8601 string
+  workflow_version: integer     // the version that made the step inapplicable (EC-086: SUPERSEDED_BY_REPLAN)
+}
+
+InFlightAction {
+  action_id:     string
+  step_id:       string
+  idempotent:    boolean
+  status:        enum { DISPATCHED, OUTCOME_UNCERTAIN }   // resolved actions leave the list and, if completed, enter completed_actions
+  dispatched_at: ISO8601 string
 }
 
 CompletedStep {
@@ -3966,6 +3991,8 @@ WorkflowVersionResult {
 ```
 
 > **Invariant:** `completed_actions` is append-only. A step_id that appears in `completed_actions` must never be re-executed. WVM must be consulted before every tool call and sub-agent spawn.
+>
+> **Edge-case representation (Stage 4 continuation 6, `INTF-EXEC-EC-REPRESENTATION`).** `reorder_steps` carries the "reorderings" input of `architecture.md` §46.2.3, which the interface lacked. `EC-086` requires a completed step made inapplicable by a re-plan to be marked `SUPERSEDED_BY_REPLAN` without being deleted or silently reused: `completed_actions` stays append-only, so the mark is a separate `ReplanMarker`, and re-running such a step needs a new step in the new workflow version. `EC-087`, `EC-101` and `EC-131` require in-flight non-idempotent actions to be tracked explicitly through mutation and supersession and an uncertain outcome to be recorded as `OUTCOME_UNCERTAIN`, neither failed (which would license a retry) nor succeeded (which would license dependent steps): `InFlightAction` is that record; an action leaves the list only through `resolve_in_flight_action` (out-of-band verification or explicit surfacing, `EC-131`). `OUTCOME_UNCERTAIN` is set when an interruption is recorded while an action is `DISPATCHED`. Each of these is **stated** by the cited edge case; the field and operation names are **derived** (the edge cases name the states, not the schema). A checkpoint copies `in_flight_actions` (§42.4).
 
 ---
 
@@ -3992,6 +4019,7 @@ CheckpointRecord {
   model_selected:       string
   completed_actions:    CompletedStep[]
   unresolved_questions: UnresolvedQuestion[]
+  in_flight_actions:    InFlightAction[]    // EC-131: an uncertain outcome survives the checkpoint (and supersession, EC-131 item 3)
   token_ledger_snapshot: TokenLedgerSnapshot
   reversibility_records: ReversibilityRecord[]
   checkpoint_timestamp:  ISO8601 string
@@ -4045,6 +4073,8 @@ ReconciliationCheck {
 ```
 
 > **Invariant:** All six checks must pass before any optimization decision proceeds. If any check fails, the next pipeline step is blocked and the specific failure is surfaced to the caller.
+>
+> **Status rule (Stage 4 continuation 6, `INTF-EXEC-EC-REPRESENTATION`).** The status enum had no rule tying it to the six checks. From `EC-091` to `EC-093`: a failed `CONTEXT_VERSION`, `POLICY_VERSION` or `WORKFLOW_VERSION` check is `MUTATION_DETECTED`; a failed `COMPLETED_ACTIONS_CONSISTENCY`, `TOKEN_BUDGET` or `MODEL_AVAILABLE` check is `PRECONDITION_FAILED` (`EC-093`: an over-budget ledger); `STALE_DETECTED` means the state is old relative to its freshness limits with no recorded conflicting mutation (`EC-092`), established at resume from SRP's `validate_resume_items` result, not by a seventh check. Every failing check is listed in `blocking_checks`. When several statuses apply, the one returned follows the resolution order of `EC-093` (policy and context before workflow before budget and availability): `MUTATION_DETECTED`, then `STALE_DETECTED`, then `PRECONDITION_FAILED`. Permission is **not** one of the six checks: it is revalidated by PRV, and `EC-093` item 2 puts permission and policy first in the order in which a multi-dimension change is *resolved*. Stated: the three outcomes, the blocking, the order of resolution. Derived: the check-to-status mapping and the precedence among returned statuses.
 
 ---
 
@@ -4141,9 +4171,12 @@ SuspensionEvent {
 
 ```
 interface PermissionRevalidation {
-  revalidate(execution_id: string,
+  // TS-3: scope is the resolved scope; event.tenant_id and event.organization_id are claims that must equal it.
+  revalidate(scope: TenantIsolationContext,
+             execution_id: string,
              event: PermissionChangeEvent)    -> PermissionValidationResult
-  revalidate_for_resume(execution_id: string,
+  revalidate_for_resume(scope: TenantIsolationContext,
+                        execution_id: string,
                         checkpoint: CheckpointRecord) -> PermissionValidationResult
 }
 
@@ -4151,6 +4184,7 @@ PermissionChangeEvent {
   event_id:       string
   identity_id:    string
   tenant_id:      string
+  organization_id: string
   change_type:    enum { SCOPE_ADDED, SCOPE_REDUCED, TOKEN_REVOKED, ROLE_CHANGED }
   affected_scopes: string[]
   timestamp:      ISO8601 string
@@ -4159,12 +4193,14 @@ PermissionChangeEvent {
 PermissionValidationResult {
   status:              enum { VALID, SCOPE_REDUCED, BLOCKED }
   invalidated_cache_keys: string[]    // Cache entries invalidated on SCOPE_REDUCED
-  blocked_steps:       string[]       // step_ids blocked on BLOCKED
+  blocked_steps:       string[]       // step_ids blocked; non-empty whenever any step depends on now-inaccessible data (EC-107), whatever the status
   revalidation_timestamp: ISO8601 string
 }
 ```
 
 > **Fail-closed:** Any PRV failure that cannot be resolved blocks the affected steps. Blocked steps are never silently skipped.
+>
+> **Status rule and checks (Stage 4 continuation 6, `INTF-EXEC-EC-REPRESENTATION`).** `SCOPE_ADDED` and a `ROLE_CHANGED` that does not reduce effective scope return `VALID`. `SCOPE_REDUCED`, and a `ROLE_CHANGED` that reduces effective scope, return `SCOPE_REDUCED`: cache entries for the affected user or role are invalidated across all cache types (listed in `invalidated_cache_keys`, scoped precisely, `EC-133`) and every step that depends on now-inaccessible data is listed in `blocked_steps` (`EC-107`). `TOKEN_REVOKED`, and any revalidation that cannot be completed, return `BLOCKED`. Revalidation also runs at tool dispatch, independent of any earlier check (`EC-106`, `EC-128`), for a result arriving after dispatch before it is admitted (`EC-106`), and at every resume whether or not a change event was seen (`EC-107`). Cache reuse re-checks current permission regardless of the scope recorded at generation (`EC-108`); SRP records the outcome as `PERMISSION_REDUCED` (§42.11). Stated: the `SCOPE_REDUCED`, `BLOCKED` and `VALID` meanings, the invalidation, the blocking and the three revalidation points. Derived: the per-`change_type` mapping (`ROLE_CHANGED` depends on its effect) and the `organization_id` and `scope` inputs (TS-1, TS-3, TS-9).
 
 ---
 
@@ -4261,13 +4297,23 @@ AvailabilityRoutingDecision {
 
 ```
 interface StaleResultProtection {
-  validate_cache_hit(hit: CacheLookupResult,
-                     policy_version: string)    -> StaleCheckResult
+  validate_cache_hit(scope: TenantIsolationContext,
+                     hit: CacheLookupResult,
+                     policy_version: string,
+                     current: StaleCheckContext)  -> StaleCheckResult
   validate_resume_items(scope: TenantIsolationContext,
                         items: ContextItem[],
                         checkpoint: CheckpointRecord) -> StaleCheckResult
-  validate_subagent_result(result: SubAgentResultHandoff,
+  validate_subagent_result(scope: TenantIsolationContext,
+                            result: SubAgentResultHandoff,
                             invalidation_events: ChangeEvent[]) -> StaleCheckResult
+}
+
+StaleCheckContext {                      // supplied by the caller from ESM, CVM, WVM and PRV; SRP reads no execution state itself
+  context_version:     integer
+  workflow_version:    integer
+  execution_active:    boolean           // false when the owning execution is cancelled, superseded or terminal (EC-100)
+  permission_status:   enum { VALID, SCOPE_REDUCED, BLOCKED }   // PRV result for the requester at this moment (EC-108)
 }
 
 StaleCheckResult {
@@ -4280,13 +4326,17 @@ StaleCheckResult {
 
 StaleRejectionReason {
   item_id:     string
-  cache_type:  enum { EXACT, SEMANTIC, TOOL_RESULT, RESUME_ITEM, SUBAGENT_RESULT }
+  cache_type:  enum { EXACT, SEMANTIC, TOOL_RESULT, PROVIDER_NATIVE, RESUME_ITEM, SUBAGENT_RESULT }
   reason:      enum { FRESHNESS_FLAG_FALSE, TTL_EXPIRED, POLICY_VERSION_MISMATCH,
-                      DEPENDENCY_CHANGED, SOURCE_TIMESTAMP_NEWER }
+                      DEPENDENCY_CHANGED, SOURCE_TIMESTAMP_NEWER,
+                      CONTEXT_VERSION_MISMATCH, WORKFLOW_VERSION_MISMATCH,
+                      PERMISSION_REDUCED, EXECUTION_NOT_ACTIVE }
 }
 ```
 
 > **Action on STALE:** Re-fetch or re-execute. Never serve stale silently. Always emit `StaleResultEvent` to observability (§23.2).
+>
+> **Edge-case representation (Stage 4 continuation 6, `INTF-EXEC-EC-REPRESENTATION`).** The reasons and inputs could not express four outcomes the edge cases require. `EC-125`: a hit whose stamped `context_version` or `workflow_version` differs from current is a miss unless the cache type's semantics explicitly make that dimension irrelevant (documented, not assumed): `CONTEXT_VERSION_MISMATCH`, `WORKFLOW_VERSION_MISMATCH`, compared against `StaleCheckContext`. `EC-108`, `EC-133`: reuse re-checks current permission: `PERMISSION_REDUCED` from `permission_status`. `EC-100`: a result whose execution is no longer active is discarded from the active path and kept for audit and cost accounting only, and the event distinguishes "terminal execution" from "authorization or context invalidated": `EXECUTION_NOT_ACTIVE` versus the others. `EC-098` and `ES §41.9` name the prompt cache (`policy_version` on every hit), which is the `PROVIDER_NATIVE` type of `cache-strategy.md`. Every cache lookup and every tenant-scoped validation takes the resolved `scope` (TS-3); the check runs in addition to the tenant, authorization, policy and freshness checks (`EC-125` item 2). `StaleResultEvent` in `architecture.md` §46.2.11 and the edge cases is the logical name of the registered event `STALE_RESULT_REJECTED` (§42.14, payload `execution_id`, `cache_type`, `item_ids`, `reason`); it is emitted for `STALE_REJECTED` and `STALE_REFETCHED` alike (`EC-098` item 3). A stale hit is a miss, never a serve (`EC-098`). Stated: the reasons' causes and the miss rule. Derived: the enum member and `StaleCheckContext` names.
 
 ---
 
@@ -4296,7 +4346,8 @@ StaleRejectionReason {
 
 ```
 interface SupersessionManager {
-  supersede(old_execution_id: string,
+  supersede(scope: TenantIsolationContext,
+            old_execution_id: string,
             new_request: ControlPlaneRequest)  -> SupersessionRecord
 }
 
@@ -4313,6 +4364,8 @@ SupersessionRecord {
 ```
 
 > **Protocol:** (1) Mark old execution `SUPERSEDED`; (2) Finalize old token/cost accounting; (3) Issue new `execution_id`; (4) SRP-validate any shared context before re-use; (5) Transfer freshness-validated `completed_actions` to new execution's WVM.
+>
+> **Edge-case representation (Stage 4 continuation 6, `INTF-EXEC-EC-REPRESENTATION`).** The order above is the Engineering Specification's (§41.7 items 1 to 5); `architecture.md` §46.2.12 had steps 4 and 5 reversed and is corrected to match. Both executions and the new request must lie in the one resolved `scope` (TS-3, TS-6): a request or execution of another scope is refused and nothing is superseded. Supersession does not orphan non-idempotent work: every `InFlightAction` (§42.3) of the old execution stays tracked to completion, its result is recorded against the old execution's audit trail, and the new execution checks it before repeating the action (`EC-101`); an uncertain outcome is carried, never dropped (`EC-131` item 3). From the moment of step 1, any dispatch by the old execution (model call, tool call, memory write, checkpoint write) is blocked at the dispatch point and recorded as an `AuditRecord` with `action = EXECUTION_TRANSITION` and `details.reason = SUPERSEDED_ACTION_BLOCKED` (`EC-102`; no separate event type is registered). Two executions addressing one logical task (same idempotency key or clear duplicate intent) are resolved by superseding one, never by letting both complete (`EC-103`). Stated: the order, the in-flight tracking, the dispatch-point block, the single authoritative execution. Derived: the scope argument and the audit encoding of `SUPERSEDED_ACTION_BLOCKED`.
 
 ---
 

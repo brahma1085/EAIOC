@@ -3268,6 +3268,7 @@ terminal(execution_id, terminal_state, reason) → AuditRecord
 - `workflow_version` increments on every step mutation.
 - `completed_actions` is append-only — never modified after a step is recorded as complete.
 - `unresolved_questions` is the live driver of agent continuation.
+- Completed steps made inapplicable by a re-plan are marked, never deleted (`EC-086`); dispatched non-idempotent actions are tracked as in-flight, with an uncertain outcome recorded as such (`EC-087`, `EC-131`); see interfaces §42.3.
 
 ---
 
@@ -3303,7 +3304,7 @@ terminal(execution_id, terminal_state, reason) → AuditRecord
 5. `token_ledger` is within budget.
 6. Model still available (defers to CAR).
 
-If any check fails: block the next step; surface the specific failure to the caller.
+If any check fails: block the next step; surface the specific failure to the caller. The check-to-status mapping and the precedence among returned statuses are in interfaces §42.5.
 
 ---
 
@@ -3405,7 +3406,7 @@ If any check fails: block the next step; surface the specific failure to the cal
 - Resume items: freshness validation against external source timestamp.
 - Sub-agent results: context invalidation event from DA-024.
 
-**Action on STALE:** Re-fetch or re-execute; emit `StaleResultEvent` to observability; never serve stale silently.
+**Action on STALE:** Re-fetch or re-execute; emit `StaleResultEvent` (the registered `STALE_RESULT_REJECTED` event, interfaces §42.14) to observability; never serve stale silently. A hit stamped with a different `context_version` or `workflow_version`, a requester whose permission has since been reduced, and a result of an execution that is no longer active are also stale (`EC-125`, `EC-108`, `EC-100`; interfaces §42.11).
 
 ---
 
@@ -3420,8 +3421,10 @@ If any check fails: block the next step; surface the specific failure to the cal
 1. Mark old execution as `SUPERSEDED`.
 2. Finalize old token/cost accounting.
 3. Issue new `execution_id` for new execution.
-4. Pass `completed_actions` (after freshness validation) to new execution's WVM.
-5. Trigger SRP validation on any shared context items before re-use.
+4. Trigger SRP validation on any shared context items before re-use (Engineering Specification §41.7 item 4).
+5. Pass `completed_actions` (after freshness validation) to new execution's WVM (§41.7 item 5).
+
+Corrected in Stage 4 continuation 6: steps 4 and 5 were reversed against the Specification and interfaces §42.12. Non-idempotent actions in flight at supersession stay tracked to completion; a superseded execution's dispatch attempts are blocked at the dispatch point (`EC-101`, `EC-102`; interfaces §42.12).
 
 ---
 
@@ -3853,7 +3856,7 @@ Measurement pipelines (Section 27) attribute a saving or regression to exactly o
 
 ### 47.11 Execution State Portability (H16)
 
-Extends Section 46.2.4 (CPM) and 46.2.13 (RCO). The checkpoint schema (`execution_id`, `execution_version`, `context_version`, `workflow_version`, `completed_actions`, `unresolved_questions`, `token_ledger_snapshot`, `policy_version`, `model_selected`, `reversibility_records`) is provider/session-neutral: no field is, or requires, a specific provider's session object or proprietary state format. A checkpoint produced under one model/provider selection remains interpretable for RCO's reconciliation steps even if `model_selected` changes on resume (e.g., CAR-driven failover, Section 46.2.10). A provider's native resumability (e.g., a conversation/session ID) may be used as an optimization to avoid re-transmitting cached context, but resume correctness never depends on it being present. Failure behavior is identical to RCO's existing `PRECONDITION_FAILED` path (Section 46.2.13).
+Extends Section 46.2.4 (CPM) and 46.2.13 (RCO). The checkpoint schema (`execution_id`, `execution_version`, `context_version`, `workflow_version`, `completed_actions`, `unresolved_questions`, `in_flight_actions`, `token_ledger_snapshot`, `policy_version`, `model_selected`, `reversibility_records`) is provider/session-neutral: no field is, or requires, a specific provider's session object or proprietary state format. A checkpoint produced under one model/provider selection remains interpretable for RCO's reconciliation steps even if `model_selected` changes on resume (e.g., CAR-driven failover, Section 46.2.10). A provider's native resumability (e.g., a conversation/session ID) may be used as an optimization to avoid re-transmitting cached context, but resume correctness never depends on it being present. Failure behavior is identical to RCO's existing `PRECONDITION_FAILED` path (Section 46.2.13).
 
 **Traceability:** AC-053.
 
