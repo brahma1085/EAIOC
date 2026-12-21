@@ -74,6 +74,8 @@ Rather than force a catalog into existence to match the chain's stylistic patter
 
 ## 6. Scaling Dimensions
 
+> **Namespace note (added 2026-12-21):** `SC-NNN` in this document is the **Scaling Capacity** series (`SC-001`–`SC-008`). `security.md` §28 independently defines a different `SC-001`–`SC-018` **Security Control** catalog. The two share a prefix but have different meanings. Cross-document citations must name the document, for example "`SCALING.md` `SC-002`" or "`security.md` `SC-016`"; a bare `SC-nnn` is ambiguous. No identifier was renumbered. See the ID-namespace note in `requirements-traceability.md`.
+
 **`SOURCE-DERIVED`, from the request pipeline's own structure (`architecture.md` §8–§9, §18, §26):** requests/sec alone is not a sufficient capacity model for EAIOC, because a single incoming request can fan out into a highly variable amount of downstream work. Four dimension groups matter jointly:
 
 - **Request dimensions:** requests/sec, sustained vs. burst request rate, concurrent requests.

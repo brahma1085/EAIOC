@@ -477,6 +477,8 @@ Cited, not built: `interfaces.md` §19.5's `AuditRecord` and `architecture.md` �
 
 A document-local, non-authoritative catalog distinct from the canonical `SEC-NNN` requirements — each `SC-NNN` row operationalizes one or more `SEC-NNN`/`GSP-NNN` combinations into a named, checkable control. Distinguished explicitly as `SOURCE-DERIVED` (a direct restatement of an upstream requirement as a control) vs. `PROPOSED METHODOLOGY` (a new mechanism this document introduces).
 
+> **Namespace note (added 2026-12-21):** `SC-NNN` in this document is the **Security Control** catalog (`SC-001`–`SC-018`). `SCALING.md` independently defines a different `SC-001`–`SC-008` **Scaling Capacity** series (§46 of that document). The two share a prefix but have different meanings. Cross-document citations must name the document, for example "`security.md` `SC-016`" or "`SCALING.md` `SC-002`"; a bare `SC-nnn` is ambiguous. No identifier was renumbered, so existing qualified citations (including those in `docs/execution-plan.md` and `requirements-traceability.md`) remain valid. See the ID-namespace note in `requirements-traceability.md`.
+
 | ID | Control | Applicable `GSP` | Trigger | Failure Behavior | Status |
 |---|---|---|---|---|---|
 | `SC-001` | Budget-evaluation independence from authorization | `GSP-001` | Every cost-incurring action | Deny/degrade to safe default, never `WITHIN_BUDGET` by default | `SOURCE-DERIVED` |
