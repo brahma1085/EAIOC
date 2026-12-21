@@ -267,7 +267,7 @@ control_plane/
 - Cross-module communication happens through interface contracts only.
 - `execution/state/` (ESM) is the sole owner of execution truth. No other module — including agent-owned working memory, `intelligence/`, or any `developer_agent/` module — may treat its own local state as authoritative execution state (ARCH §46.2.1).
 - `intelligence/decision_engine/` (OI-001) must invoke `execution/reconciliation/` (RE) and receive a `CONSISTENT` result before issuing any optimization decision (ARCH §46.4).
-- `execution/permission_revalidation/` (PRV) and `execution/dynamic_policy/` (DPE) revalidate in-flight executions against existing `security/` (SEC-001–010) and `policy/` rules; they never redefine or relax them — authorization and policy are not subordinate to optimization.
+- `execution/permission_revalidation/` (PRV) and `execution/dynamic_policy/` (DPE) revalidate in-flight executions against existing `security/` and `governance/` (SEC-001–016) and `policy/` rules; they never redefine or relax them — authorization and policy are not subordinate to optimization.
 - Executions marked `SUPERSEDED` (`execution/supersession/`) or results marked `STALE_REJECTED` (`execution/stale_result/`) must not be permitted to continue producing side effects or be served as authoritative.
 - Resume and recovery of any execution (`execution/recovery/`, RCO) is exclusively a Control Plane responsibility; no external caller or agent may resume an execution directly.
 - `governance/spend/` (SGE) evaluates budget independently of `security/` and `policy/`; no module may treat a `governance/spend/` result as a substitute for an authorization or policy check, and vice versa (SEC-011; ARCH §47.2.1).

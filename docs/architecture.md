@@ -3363,7 +3363,7 @@ If any check fails: block the next step; surface the specific failure to the cal
 **Rules:**
 - Additive policy changes (more permissive): `NO_ACTION` — takes effect on next request.
 - Restrictive optimization policy changes: `NO_ACTION` — pinned policy applies to current execution.
-- Restrictive security policy changes (SEC-001–010): `SUSPEND_REQUIRED` → revalidate → resume or `CANCEL_REQUIRED`.
+- Restrictive security policy changes (the security requirements `SEC-001`–`SEC-016`, including the governance requirements `SEC-011`–`SEC-016` added by the 2026-09-15 hardening): `SUSPEND_REQUIRED` → revalidate → resume or `CANCEL_REQUIRED`. A restrictive change whose effect on the in-flight plan cannot be determined is treated as `SUSPEND_REQUIRED`, never `NO_ACTION`. *Basis (Stage 4 correction, 2026-12-21):* Problem Statement §51.5 requires suspension on any in-flight "security policy change that cannot be deferred" without a range, and §51.8's parenthetical "(SEC-001–010 domain)" was written before `SEC-011`–`SEC-016` joined the same SEC series; that parenthetical and the Engineering Specification §41.8 exception are not edited and are read as the then-current range. The change only adds suspensions (root rule 2).
 
 ---
 
