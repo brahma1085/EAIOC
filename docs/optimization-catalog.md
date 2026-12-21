@@ -336,7 +336,7 @@ Assigned in the exact order the 20 techniques appear in `architecture.md` §23. 
 | **Applicability** | Long-context workloads where position bias ("lost in the middle") is a known risk (ARCH §23) |
 | **Explicitly Not Applicable When** | Reordering would change instruction precedence (EC-021) or cross a source boundary in a way that confuses provenance — in either case the stage must not run, or must run with the affected items pinned |
 | **Prerequisites** | Context selected and ranked; model-specific ordering policy defined (ARCH §23) |
-| **Expected Benefit** | Mitigates position bias; positions most-relevant content at start/end; measurable quality improvement in long-context settings (ARCH §23) |
+| **Expected Benefit** | Mitigates position bias; positions most-relevant content at start/end; measurable quality improvement in long-context settings (ARCH §23) — Evidence classification (Stage 4): the position-bias effect is research evidence (the "lost in the middle" finding, recorded in the non-authoritative September study §B, which notes the Problem Statement never cites it); its size depends on the model and context length, no effect size is stated by any authoritative source, and it is unvalidated locally. A hypothesis to measure, not an expected gain |
 | **Optimization Overhead** | Sorting/reordering only; negligible compute cost (ARCH §23) |
 | **Quality Risks** | Risk of accidentally changing instruction precedence; source-boundary confusion (ARCH §23; EC-021) |
 | **Fallback** | Use original context order (ARCH §23) |
@@ -395,7 +395,7 @@ Assigned in the exact order the 20 techniques appear in `architecture.md` §23. 
 | **Applicability** | Workloads with semantically repetitive queries; FAQ-style questions; repeated analysis tasks (ARCH §23) |
 | **Explicitly Not Applicable When** | The query is time-sensitive/freshness-critical (EC-030); the similarity match is below the tenant-configured threshold or the global floor of 0.92 (`conventions.md` §9.2); or any of the four checks fails — treated as a miss, never a degraded-confidence hit |
 | **Prerequisites** | Semantic similarity model; freshness validation; authorization-check mechanism; configurable similarity threshold (ARCH §23) |
-| **Expected Benefit** | Avoids full inference for semantically equivalent requests; cost savings proportional to cache hit rate (ARCH §23) |
+| **Expected Benefit** | Avoids full inference for semantically equivalent requests; cost savings proportional to cache hit rate (ARCH §23) — Evidence classification (Stage 4): hit rates are workload-specific; the September study §B reports a wide range for one open-source semantic cache and records research on a calibration gap, where hits chosen by a similarity threshold alone served wrong or unauthorized answers. Neither the range nor the research is an authoritative target; savings are claimed only after local validation and the freshness and authorization checks above |
 | **Optimization Overhead** | Embedding computation per request for similarity matching; authorization and freshness checks (ARCH §23) |
 | **Quality Risks** | Returning stale or unauthorized results; treating similar-but-different queries as equivalent (EC-030, EC-031); adversarial similarity manipulation to force a hit (EC-078) |
 | **Fallback** | If the semantic match is uncertain: treat as a cache miss and proceed to the full pipeline (ARCH §23) |
@@ -485,7 +485,7 @@ Assigned in the exact order the 20 techniques appear in `architecture.md` §23. 
 | **Applicability** | Any request that can be satisfied by a lower-cost model without quality degradation (ARCH §23) |
 | **Explicitly Not Applicable When** | The task is safety-critical or complex and the candidate model is incapable — this is an **explicit architectural prohibition** (ARCH §23, `SCN-MODEL-002`), not merely a risk to weigh |
 | **Prerequisites** | Model tier registry; task-complexity assessment; historical quality data per model/intent (ARCH §23) |
-| **Expected Benefit** | Substantial cost reduction proportional to tier price differential; RouteLLM research demonstrates the concept (benchmark-specific, not a guarantee — PS §17.5) |
+| **Expected Benefit** | Cost reduction proportional to the tier price differential and the share of requests a cheaper tier can handle safely; no figure is stated by any authoritative source ("substantial" is unquantified). RouteLLM research demonstrates the concept (benchmark-specific, not a guarantee — PS §17.5); unvalidated locally |
 | **Optimization Overhead** | Routing-decision overhead; complexity scoring; quality monitoring required (ARCH §23) |
 | **Quality Risks** | Routing safety-critical or complex requests to incapable models — explicitly prohibited (ARCH §23) |
 | **Fallback** | Use `OptimizationPolicy.default_model_id` if routing fails (ARCH §23; `conventions.md` §10.1) |
@@ -574,7 +574,7 @@ Assigned in the exact order the 20 techniques appear in `architecture.md` §23. 
 | **Applicability** | Agentic workflows with multiple steps; loops where the objective can be verified before completion (ARCH §23) |
 | **Explicitly Not Applicable When** | The objective is not yet actually satisfied — premature termination before real completion is EC-044's documented failure, distinct from a legitimate stop |
 | **Prerequisites** | Objective definition; quality thresholds; completion-verification mechanism (ARCH §23) |
-| **Expected Benefit** | Avoids unnecessary model and tool calls after the objective is satisfied; token savings proportional to loop count avoided (ARCH §23) |
+| **Expected Benefit** | Avoids unnecessary model and tool calls after the objective is satisfied; token savings proportional to loop count avoided (ARCH §23) — Evidence classification (Stage 4): research reported in the September study §B indicates both exiting too early and too late are suboptimal, and that deliberate reflection (extra model calls to improve a result) looks identical to waste to a repetition detector, an open question recorded there; the savings are therefore not assumed, and an exit must stay gated on objective completion |
 | **Optimization Overhead** | Completion-evaluation overhead per step (ARCH §23) |
 | **Quality Risks** | Premature termination before the objective is truly complete (EC-044); mitigated by a quality gate on the exit decision (ARCH §23) |
 | **Fallback** | Continue according to safe workflow policy if the stop decision fails (ARCH §23) |
@@ -664,7 +664,7 @@ Assigned in the exact order the 20 techniques appear in `architecture.md` §23. 
 | **Applicability** | Asynchronous, non-interactive workloads; bulk extraction, classification, summarization (ARCH §23) |
 | **Explicitly Not Applicable When** | `latency_requirements.interactive = true` — batching is never used where freshness or interactive latency makes it inappropriate, regardless of potential cost savings (`SCN-NOPT-004`; PS §6.24) |
 | **Prerequisites** | Workload classified as async-eligible; freshness requirements permit batching; latency SLO is not interactive (ARCH §23) |
-| **Expected Benefit** | Reduced per-token cost via provider batch pricing; improved throughput (ARCH §23) |
+| **Expected Benefit** | Reduced per-token cost via provider batch pricing; improved throughput (ARCH §23) — Qualification (Stage 4): the discount belongs to a provider's asynchronous batch product (a pricing fact with its own evidence label, `provider-matrix.md` §15.4, §8 row 3), not to a Control-Plane effect on batching; the throughput gain applies only to work that can wait, and the Control Plane cannot influence server-side continuous batching (September study §B, `inference-optimization.md` `INFOPT-003`) |
 | **Optimization Overhead** | Batching coordination overhead; increased latency for individual requests (ARCH §23) |
 | **Quality Risks** | Inappropriate batching of interactive or time-sensitive requests (EC-056) |
 | **Fallback** | Process requests individually if batching fails (ARCH §23) |
