@@ -1420,7 +1420,7 @@ ToolInvocationRequest {
   retry_policy:         RetryPolicy
   idempotency_key:      string
   cache_policy:         ToolCachePolicy | null
-  filter_policy:        ToolResultFilterPolicy | null
+  filter_policy:        ToolResultFilterPolicy | null   // type not defined in this document; see the note after this block (Stage 4)
   request_id:           string
   span_id:              string
   tenant_id:            string
@@ -1450,6 +1450,13 @@ ToolInvocationEstimate {
   skip_reason:               string | null
 }
 ```
+
+> **Undefined referenced types — contract requirements established by existing sources (Stage 4, 2026-12-21; gap `ARCH38-TOOLFILTER-TYPE`).** `ToolCachePolicy` and `ToolResultFilterPolicy` are referenced by `ToolInvocationRequest` but have no definition anywhere in the corpus. This note records only what other sources already require of them; it defines no field, and the schemas stay undefined until a decision is taken.
+>
+> - `ToolResultFilterPolicy` must be able to express, per tool, the fields to retain: those required for task completion, relevant records and errors, evidence and provenance, and authorization/audit fields (`conventions.md` §11.3; `SEC-006`). The required-fields list is defined per tool **before** filtering runs (`conventions.md` §13, `SEC-006` row). Authorization, validation and audit fields can never be removed, and `ToolInvocationResult.audit_fields` is always preserved (§10.3 above).
+> - `ToolCachePolicy` must be able to express, per tool: a per-tool TTL (no universal default; `conventions.md` §9.2, `cache-strategy.md` `CACHE-003`); a write policy (`IF_ABSENT` or `ALWAYS`); that only `idempotent: true`, side-effect-free calls are cacheable; and that a tool returning regulated data may be marked non-cacheable by policy.
+>
+> Whether either type is a standalone schema or part of the per-tool registration record is not stated by any source. Decision (consolidated, not yet taken): see `requirements-traceability.md`, Configuration requirement to interface-home map.
 
 ---
 
@@ -2329,6 +2336,8 @@ OptimizationPolicy {
   change_reason: string
 }
 ```
+
+> **`PolicyOverride` (Stage 4, 2026-12-21; `SOURCE-GAP-EXECPLAN-33`).** `per_workflow_overrides` and `per_intent_overrides` reference a type that no source defines. What the sources establish is the requirement only: organizations must be able to tune policies per workflow (`NFR-012`) and set per-intent budgets (Problem Statement §38 list; `architecture.md` §38). No source states which `OptimizationPolicy` fields an override may change, whether an override may weaken a field, or how an override merges. Inferring "a sparse copy of `OptimizationPolicy`" would be a design choice, so no schema is added here. Security-relevant fields (`pii_handling`, `data_residency`, `cache_pii_prohibited`) must not become weakenable by an override without an explicit decision, per root rule 2 and `SEC-006`-style fail-closed conventions; that restriction is a recommendation, not a stated requirement.
 
 ### 20.2 Policy Enforcement Interface
 
