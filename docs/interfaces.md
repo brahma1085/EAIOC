@@ -2832,7 +2832,7 @@ The following operations are **unconditionally prohibited** at the interface lev
 
 ### 27.3 Tenant Scope Contract for Context Operations
 
-> **Status — PROPOSED CONTRACT, human-authorized documentation correction (2026-10-26; decisions G1–G9 recorded in `docs/execution-plan.md` v1.1.19 §19.2.9; `SOURCE-GAP-EXECPLAN-45`).** This section specifies what must hold. It implements nothing. The responsibilities it names have no runtime design or owner yet (`SOURCE-GAP-EXECPLAN-46` to `-53`), so nothing here is evidence that isolation is enforced anywhere.
+> **Status — PROPOSED CONTRACT, human-authorized documentation correction (2026-10-26; decisions G1–G7 and G9 (no G8 was issued), recorded in `docs/execution-plan.md` v1.1.19 §19.2.9; `SOURCE-GAP-EXECPLAN-45`).** This section specifies what must hold. It implements nothing. The responsibilities it names have no runtime design or owner yet (`SOURCE-GAP-EXECPLAN-46` to `-53`), so nothing here is evidence that isolation is enforced anywhere.
 
 **Terms.** *Claimed pair*: the `tenant_id` and `organization_id` carried by a request or an item; a claim, never evidence of identity. *Resolved scope*: the `TenantIsolationContext` (§21.3) produced by Trusted Identity and Tenant Scope Resolution (`architecture.md` §49.2) from an authenticated `AuthenticationContext` (§21.1). *Pair*: the two identifiers, treated as atomic. No organization hierarchy, mapping or delegation rule is defined or assumed.
 
