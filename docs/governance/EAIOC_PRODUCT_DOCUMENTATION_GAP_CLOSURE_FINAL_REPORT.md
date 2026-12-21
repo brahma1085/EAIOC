@@ -569,3 +569,104 @@ The prior S4-17 report contained only aggregate domain disposition counts, not a
 
 **Net gap movement:** zero closures, zero new gaps, zero reclassifications. The canonical denominator remains 102 and unresolved/partial remains 50. The improvement is that the current state is now represented once, row by row, in the canonical repository register and can be reconciled without reconstructing dispositions from narrative history.
 
+## S4-19. Source-resolvable backlog cycle — evidence closure and bounded alignment progress (2026-12-21)
+
+**Scope.** Worked directly from the canonical 15-row cohort in register §S (4 OPEN + 11 PARTIAL). Prior research and the AWO-06/continuation records were reused. No broad re-audit, new gap ID, new Product Owner decision, or implementation unit was created or executed.
+
+### 1. Two evidence/provenance rows closed by their registered limitation criteria
+
+| Canonical row | Source record updated | Basis for closure | Exact boundary |
+|---|---|---|---|
+| `AUD-05` | `docs/evidence/live-provider/C-04B-First-Live-Anthropic-Invocation.md`, new §O | The original row's closure test is “artifact or explicit limitation”. New §O explicitly records that no primary live-call artifact, raw log, complete ledger entry or per-field values were preserved. | Closed as a **documentation/provenance limitation only**. All live-call facts remain `REPORTED`, not `VERIFIED FROM ARTIFACT`. HTTP status, request ID, stop reason, formal provider latency, cache fields and full ledger values remain uncaptured. No live call was repeated; C-04C remains a separate follow-up requiring authorization. No cost, savings, optimization-effectiveness or production-readiness claim is made. |
+| `E1/C-02 raw evidence` | `control_plane/application/E1_LayerOverheadResults.md`, new §7 | The original row's closure test is “located or limitation recorded”. New §7 records that raw CSV/summary/environment files were described as residing under gitignored target paths, that the historical recomputation/hash claims are reported in the note but not independently repeatable from the version-controlled record alone, and that original external PowerShell readings are not reproducible from preserved artifacts. | Closed as an **evidence-availability documentation limitation only**. No assertion is made that ignored files currently exist in the operator's local tree. No new experiment, build, test, `mvn clean`, or measurement was run. Test-double overhead is not presented as provider or production latency. `REM-P0.6.C-02` was not re-executed or re-authorized. |
+
+These two rows meet the exact alternative limitation clauses in their original closure tests; they do not assert recovery of the missing primary artifacts.
+
+### 2. Composite `EXECPLAN-52 / R-a, R-e..R-j, N-1, N-2, N-4` advanced OPEN → PARTIAL
+
+The canonical grouped row remains one record. The following sub-findings are now corrected or dispositioned against existing source authority:
+
+| Sub-finding | Source-level result |
+|---|---|
+| R-e / R-j | `interfaces.md` §22.2 now includes mandatory pre-pipeline identity resolution and context-operation scope verification in its fallback table, and explicitly states TS-8 isolation precedence: an unverified/mixed-scope original is never restored; a mismatched cache entry is rejected and execution proceeds without that content. This aligns the interface fallback table with `conventions.md` §16.2 and TS-8. |
+| R-f | Architecture, Interfaces, Conventions and Edge Cases provenance notes now accurately identify the approved decision set as G1–G7 and G9; the execution-plan decision record explicitly says no G8 was issued. No decision content was altered. |
+| R-g | The current `edge-cases.md` v1.3.1 history already records the severity footer correction to CRITICAL 55 / HIGH 127 / MEDIUM 35 / LOW 5, with total 222; this was verified against the live source and carried as a resolved sub-finding. No individual severity classification changed. |
+| R-h | `architecture.md` now labels its 14/14, 10/10, 20/20, 8/8 and 6/6 checks as an **author self-check, not an independent assessment**. It explicitly states that this does not satisfy the independent bounded consistency check required by §49.10; that requirement remains pending under `SOURCE-GAP-EXECPLAN-45`. |
+| R-i | `interfaces.md` §2.3 now clarifies that “Isolation boundary” and “Policy scope” are field-role notes, not separate or substitutable isolation rules; the context-operation identity pair remains atomic under §27.3 TS-2. |
+| N-2 | The frozen finding's two in-scope §42.11 signatures, `validate_cache_hit` and `validate_subagent_result`, both explicitly accept `scope: TenantIsolationContext` in the current interface source. `validate_resume_items` already had the scope input and was excluded by the frozen scope. This closes only the two in-scope missing-parameter observations; it does not claim runtime isolation enforcement. |
+| N-4 | `conventions.md` §13.2 now mirrors all seven prohibitions in `interfaces.md` §27.2, adding the context-item resolved-scope prohibition and the prohibition on writing unresolved-identity/foreign-identifier events to tenant streams. |
+
+**Why the grouped row is PARTIAL, not CLOSED:** R-a's memory/policy/audit scope discrepancy in `interfaces.md` §27.1 remains a real source/contract gap; N-1's missing explicit scope input on `MemoryStore.retrieve` remains unresolved; and the residual pre-existing T0.x/example-ID drift recorded under R-e is not claimed closed by the bounded correction above. Broader downstream alignment and the human disposition required for `SOURCE-GAP-EXECPLAN-45` remain outstanding. No memory-store API, isolation schema, security policy or implementation behavior was invented. `SOURCE-GAP-EXECPLAN-52` itself remains OPEN in the execution plan; this grouped register row is PARTIAL only.
+
+### 3. Remaining members of the 15-row cohort
+
+The following remain partial/open because their closure requires evidence, measurement, a Product Owner/Architect choice, an authorized specification revision, or separate implementation/research work. No status was promoted merely because a document was inspected:
+
+- `SOURCE-GAP-SECURITY-02/-03/-04/-05` remains OPEN. The TMG interval, re-screen boundary, inherited ARCH-01 treatment and tenant-scope enforcement are not established by the current sources; no security mechanism or implementation was invented.
+- `EXECPLAN-51 / R-c` remains PARTIAL. The DP-3 pair-check basis is recorded, but request-schema consequences and the `cache_allowed` toggles across all seven cache types remain unadopted; no DP-3 owner choice was made.
+- `D6` remains PARTIAL because the D-07 approval basis is outstanding.
+- `XG-03` remains PARTIAL pending OpenAI cached-input/usage-inclusion/failure-billing evidence; broad provider research was not repeated.
+- `AUD-A12/CONV2` remains PARTIAL: `CONV2-13` requires latency measurement and `CONV2-14` canonicalization/hash procedure is a design choice; neither was invented or measured.
+- `Master Plan v0.5` and the consolidated D-07/D-37..D-40/D-44/D-35/MPD/Requests row remain PARTIAL with their outstanding adoption and owner decisions untouched.
+- `F6-1..3/F7-3/F7-4/AUDIT-NINE-SIX` remains PARTIAL; earlier direct-read results were retained, and missing independent confirmation was not represented as a verified closure.
+- `ARCH38-CONFIG-HOME` remains PARTIAL pending policy-level defaults; no configuration policy was selected.
+- `ARCH43-SCALE-LABEL` remains PARTIAL because the Engineering Specification §36.3 counterpart needs an authorized Specification revision; the frozen Spec was not edited.
+- `OBS-SUCCESSMETRIC-CARRIERS` remains PARTIAL because four shared metric definitions, a partial carrier and the `SOURCE-GAP-EVAL-01` dependency remain.
+- `EVAL-ALGO-CONTRACT` remains PARTIAL because `EvaluationComparison.evidence` remains PROPOSED and unadopted.
+
+The 24 Product Owner decisions were not changed. All 11 blocked rows were left blocked. No provider profile was upgraded, no ADR was ratified, and no EXE/REM unit, Capability Gate or production approval was executed.
+
+### 4. Reconciled canonical dashboard
+
+The register's 102-row Section S was updated in place. Remote row-level reconciliation gives:
+
+| Disposition | S4-18 | S4-19 | Change |
+|---|---:|---:|---:|
+| Fully resolved | 51 | **53** | +2 |
+| Partially resolved | 11 | **12** | +1 |
+| Open | 4 | **1** | −3 |
+| Blocked | 11 | **11** | 0 |
+| Product Owner decision required | 24 | **24** | 0 |
+| Not applicable | 1 | **1** | 0 |
+| **Total** | **102** | **102** | **0** |
+
+The one additional partial row is the former open `EXECPLAN-52 / R-a, R-e..R-j, N-1, N-2, N-4` composite. Two other OPEN rows meet their recorded limitation closure tests. Unresolved/partial = **12 + 1 + 11 + 24 = 48** (down from 50). Fully resolved = **53/102 = 51.96%**, rounded to **52.0%** (53/101 = 52.48% excluding N/A).
+
+**S4-19 disposition-by-domain matrix**, recomputed from the canonical row IDs in Section S:
+
+| Domain | Resolved | Partial | Open | Blocked | Product Owner decision | N/A | Total |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| A | 0 | 1 | 0 | 0 | 0 | 0 | 1 |
+| B | 10 | 2 | 0 | 0 | 0 | 0 | 12 |
+| C | 7 | 2 | 0 | 2 | 0 | 0 | 11 |
+| D | 8 | 2 | 0 | 0 | 4 | 0 | 14 |
+| E | 5 | 0 | 0 | 2 | 12 | 0 | 19 |
+| F | 3 | 0 | 0 | 0 | 1 | 0 | 4 |
+| G | 2 | 0 | 0 | 0 | 0 | 0 | 2 |
+| H | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
+| I | 3 | 2 | 0 | 5 | 1 | 0 | 11 |
+| J | 2 | 1 | 0 | 0 | 2 | 0 | 5 |
+| K | 4 | 1 | 1 | 2 | 3 | 0 | 11 |
+| L | 8 | 1 | 0 | 0 | 1 | 1 | 11 |
+| **Total** | **53** | **12** | **1** | **11** | **24** | **1** | **102** |
+
+The primary-domain row totals A–L remain unchanged from S4-18. The per-domain disposition split above is recalculated from the row-level crosswalk and is the authoritative S4-19 matrix.
+
+### 5. Commits and validation
+
+Each changed source/governance file was committed separately to remote `main`:
+
+- `9f1768c` — C-04B evidence limitation and AUD-05 closure scope.
+- `d968874` — E1 results evidence-availability limitation and E1/C-02 closure scope.
+- `53676a3` — Interfaces fallback/isolation alignment, R-i clarification and decision provenance.
+- `f8a11d7` — Conventions §13.2 prohibition alignment and decision provenance.
+- `a27ff4f` — Architecture self-check qualification and decision provenance.
+- `7e51693` — Edge-case decision provenance correction.
+- `f5e220b` — canonical register §S status and lineage update.
+
+Remote read-back verified 102 rows and 102 unique IDs; dispositions 53/12/1/11/24/1; primary-domain totals A–L 1/12/11/14/19/4/2/1/11/5/11/11; and the disposition-by-domain matrix above. The next report/register revision commits are recorded separately below when made.
+
+No Java, production source code, execution-plan authorization state, ADR or capability-gate state was changed. No Maven build, test suite, provider call, measurement, or gated EXE/REM unit was executed.
+
+**Net gap movement:** 2 canonical rows closed under their explicit evidence-limitation criteria; 1 composite alignment row advanced OPEN → PARTIAL; 0 new gaps; 0 Product Owner decisions made; 0 blocked rows unblocked. `SOURCE-GAP-EXECPLAN-45`, `SOURCE-GAP-EXECPLAN-52`, provider research dependencies and all production execution gates remain in their recorded states.
+
