@@ -284,6 +284,62 @@ The statement above was accurate for `interfaces.md` §23.2 at generation, but t
 
 **Result:** 10 of 47 event types are named anywhere in this document; **37 have no stated consumer** (no dashboard tile, alert, audit mapping or metric derivation), including every execution-truth and governance event (`EXECUTION_*`, `CONTEXT_*` beyond pruning, `BUDGET_*`, `DELETION_PROPAGATED`, `TOOL_TRUST_QUARANTINED`, `APPROVAL_*`, `CONTENT_SCREENING_*`, `CROSS_EXECUTION_CONFLICT`, `VERIFIER_DRIFT_DETECTED`) and the standard events `AGENT_EARLY_EXIT`, `SUB_AGENT_SPAWNED`, `QUALITY_VIOLATION`, `PROVIDER_UNAVAILABLE` and `CONTEXT_COMPRESSED`. Several have a metric in the governance documents instead (for example `tmg.schema_staleness_event.count` in `security.md`), which is consumed here at the metric level, so a missing event mapping is not a missing capability, but the event-to-metric derivation is stated nowhere. Only `POLICY_VIOLATION` and `AUDIT` events have a durability rule in §23.3; no source says whether the governance events (for example `BUDGET_HALTED`, `APPROVAL_RESOLVED`, `CONTENT_SCREENING_REJECTED`) must be durable, although several record security decisions. The four §23.4 events are unattributable or tenant-scope events whose destination is blocked by `SOURCE-GAP-EXECPLAN-49` (`OBS-TSC-EVENTS`) and are not mapped. Separately, the `AuditRecord.action` values cited in §27 (`CONTEXT_PRUNED`, `CONTEXT_ADMITTED`, `STAGE_SKIPPED`) are illustrative: `AuditRecord.action` and `event_type` are free strings with no registry, `CONTEXT_PRUNED` is an event type rather than an action, and `CONTEXT_ADMITTED` and `STAGE_SKIPPED` are defined nowhere. **Needs from the Architect:** which events each dashboard tier and alert consumes, which governance events are durable, and an action registry for `AuditRecord`; none is decided here.
 
+### 10.2 Common event contract and per-event payloads (Stage 4 continuation 4, 2026-12-21; completes the `OBS-EVENT-COVERAGE` mapping)
+
+**Common carrier and rules, which apply to all 47 events and are stated once.** Carrier: `ControlPlaneEvent` (`interfaces.md` §23.1: `event_id`, `event_type` as a free string, `event_source`, `timestamp`, `request_id`, `tenant_id`, `payload`, `schema_version`). *Tenant attribution:* every event carries `tenant_id`, and §23.3 forbids cross-tenant delivery; the four §23.4 events are unattributable or violation events with a destination blocked by `SOURCE-GAP-EXECPLAN-49`. *Correlation:* the carrier has `request_id` only; it has no `span_id`, `parent_span_id` or `correlation_id` (`interfaces.md` §1.10: every interface request and response carries them, so `ControlPlaneEvent` is nonconformant to §1.10; it also lacks `organization_id`, which §1.12 requires, and is covered only by the §27.3 catch-all, `SOURCE-GAP-EXECPLAN-51`), and `execution_id` appears only inside the payload of some events (column below), so an event cannot be joined to a trace span or an execution except through payload content. *Privacy:* §23.3 says payloads must not include raw PII; no source classifies any payload key, and the column "free text" flags keys whose names suggest free-form content that could carry sensitive text. *Retention and deletion:* §31.4's retention table has no row for events and `DataSurface` (§43.2) does not list events, so neither a retention period nor erasure behaviour is defined for them. *Durability, ordering, replay:* §23.3 states best-effort ordering within `request_id`, replay for audit events, and durability for `AUDIT` and `POLICY_VIOLATION` only; no other event type has a durability rule. *Delivery consumers:* fan-out to multiple subscribers (§23.3); which subscriber is a dashboard, alert or audit sink is not stated for any event, and §10.1 shows which events this document names.
+
+| Event type | Producer (as registered) | Defined in | Payload keys as registered | `execution_id` in payload | Possible free text in payload |
+|---|---|---|---|---|---|
+| `CACHE_HIT` | T2.x-CACHE | §23.2 (registered) | cache_type, similarity_score | no | no |
+| `CACHE_MISS` | T2.x-CACHE | §23.2 (registered) | miss_reason, cache_type | no | no |
+| `CACHE_INVALIDATED` | T2.x-CACHE | §23.2 (registered) | key, reason, cascade_count | no | yes: reason |
+| `CONTEXT_PRUNED` | T1.x-PRUNER | §23.2 (registered) | tokens_removed, quality_impact | no | no |
+| `CONTEXT_COMPRESSED` | T1.x-COMPRESSOR | §23.2 (registered) | tokens_before, tokens_after, ratio | no | no |
+| `MODEL_SELECTED` | T3.x-ROUTER | §23.2 (registered) | model_id, reason, confidence | no | yes: reason |
+| `MODEL_ESCALATED` | T3.x-CASCADE | §23.2 (registered) | from_model, to_model, trigger | no | yes: trigger |
+| `TOOL_INVOKED` | TE.x-EXECUTOR | §23.2 (registered) | tool_id, cached, filtered | no | no |
+| `TOOL_SKIPPED` | TE.x-EXECUTOR | §23.2 (registered) | tool_id, reason, expected_gain | no | yes: reason |
+| `AGENT_EARLY_EXIT` | AL.x-LOOP | §23.2 (registered) | reason, tokens_saved, iteration | no | yes: reason |
+| `SUB_AGENT_SPAWNED` | AL.x-SPAWN | §23.2 (registered) | spawn_id, objective, cost_estimate | no | yes: objective |
+| `QUALITY_VIOLATION` | QV.x-VALIDATOR | §23.2 (registered) | violation_type, fallback_action | no | yes: violation_type |
+| `POLICY_VIOLATION` | POLICY-ENFORCER | §23.2 (registered) | policy_id, rule_id, severity | no | no |
+| `PROVIDER_UNAVAILABLE` | T3.x-ROUTER | §23.2 (registered) | provider_id, fallback_triggered | no | no |
+| `EXECUTION_ADMITTED` | ESM | §42.14 (registered) | execution_id, request_id, tenant_id | yes | no |
+| `EXECUTION_SUPERSEDED` | SPM | §42.14 (registered) | old_execution_id, new_execution_id, reason | yes | yes: reason |
+| `EXECUTION_SUSPENDED` | ESM | §42.14 (registered) | execution_id, cause, suspension_substate | yes | yes: cause |
+| `EXECUTION_RESUMED` | RCO | §42.14 (registered) | execution_id, resume_from_step, steps_skipped | yes | no |
+| `EXECUTION_TERMINAL` | ESM | §42.14 (registered) | execution_id, terminal_state, reason | yes | yes: reason |
+| `CONTEXT_TIER_VIOLATION` | CIG | §42.14 (registered) | execution_id, item_id, tier, action_blocked | yes | yes: action_blocked |
+| `CONTEXT_EXPANDED` | CEC | §42.14 (registered) | execution_id, item_id, new_token_cost | yes | no |
+| `CONTEXT_EXPANSION_BLOCKED` | CEC | §42.14 (registered) | execution_id, tokens_needed, tokens_available | yes | no |
+| `PERMISSION_SCOPE_REDUCED` | PRV | §42.14 (registered) | execution_id, identity_id, invalidated_cache_count | yes | no |
+| `POLICY_REVALIDATION_REQUIRED` | DPE | §42.14 (registered) | execution_id, from_version, to_version, action | yes | no |
+| `MODEL_FAILOVER_ACTIVATED` | CAR | §42.14 (registered) | execution_id, from_model, to_model, reason | yes | yes: reason |
+| `STALE_RESULT_REJECTED` | SRP | §42.14 (registered) | execution_id, cache_type, item_ids, reason | yes | yes: reason |
+| `CHECKPOINT_WRITTEN` | CPM | §42.14 (registered) | execution_id, checkpoint_id, steps_completed | yes | no |
+| `RECONCILIATION_FAILED` | RE | §42.14 (registered) | execution_id, failed_checks, stage_blocked | yes | no |
+| `BUDGET_THROTTLED` | SGE | §43.11 (registered) | scope_type, scope_id, remaining_budget | no | no |
+| `BUDGET_HALTED` | SGE | §43.11 (registered) | scope_type, scope_id, circuit_breaker_id | no | no |
+| `RUNAWAY_COST_DETECTED` | SGE | §43.11 (registered) | scope_id, acceleration_factor | no | no |
+| `DATA_CLASSIFIED_SENSITIVE` | DGE | §43.11 (registered) | item_id, classification | no | no |
+| `DELETION_PROPAGATED` | DGE | §43.11 (registered) | deletion_id, surfaces_cleared | no | no |
+| `TOOL_TRUST_QUARANTINED` | TMG | §43.11 (registered) | tool_id, reason | no | yes: reason |
+| `APPROVAL_REQUESTED` | HAG | §43.11 (registered) | approval_id, action_id, risk_tier | no | no |
+| `APPROVAL_RESOLVED` | HAG | §43.11 (registered) | approval_id, status, approver_id | no | no |
+| `CONTENT_SCREENING_REJECTED` | CIS | §43.11 (registered) | item_id, source, severity | no | no |
+| `CONTENT_SCREENING_UNAVAILABLE` | CIS | §43.11 (registered) | item_id, source | no | no |
+| `FEASIBILITY_TIER_DECLARED` | FTR | §43.11 (registered) | platform_id, tier | no | no |
+| `FEASIBILITY_TIER_DOWNGRADED` | FTR | §43.11 (registered) | platform_id, from_tier, to_tier | no | no |
+| `CROSS_EXECUTION_CONFLICT` | XEC | §43.11 (registered) | resource_id, conflicting_execution_ids | yes | no |
+| `OPTIMIZATION_DEPTH_SHED` | SPC | §43.11 (registered) | tenant_id, from_tier, to_tier, cause | no | yes: cause |
+| `VERIFIER_DRIFT_DETECTED` | VCL | §43.11 (registered) | verifier_id, delta | no | no |
+| `IDENTITY_RESOLUTION_FAILED` | Trusted Identity and Tenant Scope Resolution | §23.4 (PROPOSED) | failure_class, well-formed request_id if available | no | no |
+| `TENANT_SCOPE_MISMATCH` | Trusted Identity and Tenant Scope Resolution | §23.4 (PROPOSED) | mismatched identifier kind (tenant, organization or both), request_id | no | no |
+| `CONTEXT_SCOPE_VIOLATION` | The verifying operation boundary | §23.4 (PROPOSED) | operation, violation_class (INPUT_ITEM, COLLECTION, OUTPUT_ITEM, HANDOFF, PERSISTED), coun | no | no |
+| `CACHE_ISOLATION_VIOLATION` | T2.x-CACHE | §23.4 (PROPOSED) | cache_type, opaque key reference | no | no |
+
+**Result:** all 47 events are carried by one schema and share one attribution rule; the per-event content is the payload keys above. 15 of 47 carry `execution_id` in the payload; 15 have a key whose name suggests free text. **What the sources establish:** carrier, attribution, durability for two types, no raw PII. **What no source establishes, and therefore stays a recorded gap rather than an invented rule:** a span or correlation identifier on events; payload-key privacy classification; a retention period and erasure behaviour for events; durability for the other 45 types; the destination of each event; and a controlled vocabulary for `event_type` and `AuditRecord.action`, which are free strings. `OBS-EVENT-COVERAGE` therefore moves from open to PARTIALLY CLOSED: the full inventory and common contract are mapped; the five missing contract decisions above are listed for the Architect, none invented here.
+
 ## 11. Audit / Explainability Pipeline
 
 See §27 (Decision Explainability, the dedicated major section) for the full six-category treatment. This section states the pipeline mechanics: every `AuditRecord` (§19.5) and `ExplanationRecord` (§29.1) write is synchronous with the decision it documents (not a best-effort side-channel, per `architecture.md` §47.16), is durably stored (never sampled away, §16), and is retrievable via the audit/debug query interface (§12 below) scoped by `request_id`/`tenant_id`. This document does not redefine either schema.
