@@ -1786,6 +1786,8 @@ All 213 edge cases (`edge-cases.md` EC-001–EC-213) were reviewed for optimizat
 |---|---|---|
 | §1–4 (Request Ingestion, Task Classification, Intent, Entity Extraction) | EC-001–010 | Another EAIOC Subsystem (admission/classification), except EC-009/EC-010 which are Optimization-Governance Relevant (they gate DA-002's symbol selection) |
 | §5–12 (Context Window, Pruning, Dedup, Compression, Reordering, Dependency, Retrieval, Ranking) | EC-011–026 | **Optimization-Specific** — directly maps to TECH-003/004/005/006/007/008/020 |
+> **Snapshot note (added 2026-12-21):** The "213 edge cases" review in this section covers `EC-001`–`EC-213`, the range that existed when the review was performed. `edge-cases.md` (v1.3.1) now defines `EC-001`–`EC-222`; `EC-214`–`EC-222` (added 2026-10-26) have **not** been classified in this document, and this note claims no optimization-catalog coverage of them. The source versions in the Status and Authoritative Sources lines at the top of this document (for example `architecture.md` Rev 1.3, `interfaces.md` v1.2.0) are likewise generation-time; see the canonical snapshot note in `requirements-traceability.md` (before §4) for the current versions. Corpus-wide alignment of the edge-case counts remains tracked under `SOURCE-GAP-EXECPLAN-52` in `docs/execution-plan.md`. No classification, count or requirement here is changed by this note.
+
 | §13–17 (Prompt Cache, Semantic Cache, Tool Output/Result, Tool ROI/Dynamic Loading) | EC-027–036 | **Optimization-Specific** — directly maps to TECH-009/010/011/012, DA-007 |
 | §18–21 (Model Routing, Cascade, Reasoning Budget, Agent Early Exit) | EC-037–045 | **Optimization-Specific** — directly maps to TECH-013/014/015/016 |
 | §22–24 (Agent Loop, Sub-Agent Spawning, Sub-Agent Handoff) | EC-046–049 | Optimization-Governance Relevant (DA-014, AL-003 composition) and Optimization-Specific (EC-049 → DA-009) |
@@ -1875,6 +1877,8 @@ No contradiction was found between the Problem Statement, Engineering Specificat
 **Compound-scenario considerations:** Domain AD's 93 compound scenarios were reviewed for composition/ordering/conflict signal; the entries most affected (TECH-003/007/014/020, DA-007/009/014/018/019/023/024/025) each carry a compound-scenario citation in their Validated By field.
 
 **Governing components exercised:** Of the 22 dynamic-execution/hardening components (ESM, CVM, WVM, CPM, RE, CIG, CEC, PRV, DPE, CAR, SRP, SPM, RCO, SGE, DGE, TMG, HAG, CIS, FTR, XEC, SPC, VCL), every one appears in at least one catalog entry's Governing Component(s) or Invalidation/Revalidation field except HAG (Human Approval Gate), which is correctly noted as a governance-plane component with no single owning `TECH-NNN`/`DA-NNN` entry (consequential-action gating is orthogonal to token/cost optimization by design, per SEC-015's "designated subset, never every action" framing).
+
+> **Snapshot note (added 2026-12-21):** the "All 213 edge cases" statement and the 177/35/0/1 coverage baseline here are historical, for `EC-001`–`EC-213`; see the snapshot note in the Authoritative Sources section of this document. `EC-214`–`EC-222` are not classified here.
 
 **Production-guarantee claims:** Zero. Every numeric Expected Benefit figure in this catalog is explicitly labeled as a source-reported benchmark/reference value or an architecture-estimate, never a production guarantee, consistent with root `CLAUDE.md` rule 7 and `conventions.md` §26.
 
