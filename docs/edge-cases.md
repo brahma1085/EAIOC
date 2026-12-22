@@ -3926,7 +3926,7 @@ The edge cases in this section arise from conditions the static pipeline model (
 | Likelihood | LOW |
 | Reversible | CONDITIONAL |
 
-**Scenario:** A restrictive change to SEC-001–010 policy (e.g., a new data-handling restriction) is deployed while an execution is actively running.
+**Scenario:** A restrictive change to security policy (SEC-001–016, architecture §46.2.9; e.g., a new data-handling restriction) is deployed while an execution is actively running.
 
 **Trigger:** A security policy hot-reload event with `PolicyChangeEvent` classified as restrictive and security-relevant.
 
