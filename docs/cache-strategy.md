@@ -515,6 +515,19 @@ A cache key must never be derived directly from unscreened model output or untru
 
 Every cache entry, of every type, must be checked by `PIIClassifier` before writing. If `is_safe_to_cache: false`, the entry is not cached — regardless of §9's economics result. Do not unnecessarily duplicate sensitive content into cache *metadata* (provenance fields, observability logs) even when the primary content is legitimately cacheable.
 
+### 13.5 Classification failure, reclassification and residency (SOURCE-STATED requirements; added Stage 4 continuation 18, S4-28)
+
+§13.4 covers `PIIClassifier` only. The Data Governance Engine adds three requirements that touch cached data; each is restated from its source, none is invented here.
+
+| Situation | Source-stated requirement | Source |
+|---|---|---|
+| `classify()` fails or is unavailable | The content defaults to `SENSITIVE` with `encryption_required = true` and `caching_eligible = false`, and is not admitted to caching (or compression or retrieval decisions) until it is validly classified; this is a fail-closed security failure, not an optimization fallback | `EC-166`, `SCN-SEC-005`; `interfaces.md` §43.2 |
+| An item cached as `NON_SENSITIVE` (or `UNKNOWN`) is reclassified `SENSITIVE` | All derived copies, including cache entries, are re-evaluated under `SENSITIVE`-tier handling: re-encrypted, retention-tightened, or evicted from caching-ineligible surfaces; when in doubt a surface is treated as still holding sensitive data until reconciliation is confirmed; the reclassification is logged (`DATA_CLASSIFIED_SENSITIVE`) | `EC-170` |
+| A residency constraint exists or changes | T0.1 routing and T1.6/T1.7 caching honor a declared residency constraint, and a residency-policy change triggers a sweep of cached entries whose `residency_constraint` no longer matches their storage location: non-compliant entries are invalidated from that location and, where the deployment supports it, re-cached in a compliant location, otherwise evicted; the sweep is reported like `EC-167`/`EC-170`; new decisions honor the constraint immediately | `architecture.md` §47.2.2; `EC-168`, `EC-212`, `SCN-CMP-090` |
+| A surface has no configured retention period | The organization default applies, never unbounded retention; a surface with no default is a configuration gap that blocks persistence to it | `EC-169` |
+
+**UNRESOLVED — not specified by any approved source:** `CacheEntry` (`interfaces.md` §6.3) carries `security_classification` but no residency field, so where an entry's `residency_constraint` or storage location is recorded for the sweep is undefined; how residency enters a cache key or namespace is the open owner question `interfaces.md` §38 Q9 (recommended default "region-tagged cache namespace", status not adopted), register row `AUD-A6`, decision D10-05 DP-7; which cache types the reclassification and residency sweeps cover beyond `EXACT` and `SEMANTIC` follows from the `DataSurface` mapping question in §15 (`XG-02`, D10-06). The traversal these sweeps reuse (`dependency_refs`, §10) is this document's derivation, not stated for reclassification or residency by any source.
+
 ---
 
 ## 14. Semantic Cache Poisoning — Cross-Reference Summary
@@ -774,14 +787,14 @@ A reproducible search of `edge-cases.md` (entry title mentions "cache", or at le
 | `EC-133` Revoked-permission result still present | Active invalidation on revocation, scoped precisely, on top of the reuse-time check | Consistent: §10, CACHE-003 invalidation triggers |
 | `EC-138` Revocation combined with a stale hit at resume | PRV and SRP findings are surfaced together at resume | Consistent: §23 |
 | `EC-150` Cache storm consumes the self-protection compute budget | SPC sheds optimization stages for the offending tenant | Related to §24; the shedding mechanism belongs to SPC, not this document |
-| `EC-166` `classify()` unavailable | Default `SENSITIVE`, `caching_eligible = false`, not admitted to caching | Not addressed: §13.4 covers `PIIClassifier` only, not the DGE default-sensitive rule |
-| `EC-170` Sensitivity classification changes mid-execution | Derived cache entries are re-evaluated under `SENSITIVE` handling | Not addressed: §15 covers deletion, not reclassification |
+| `EC-166` `classify()` unavailable | Default `SENSITIVE`, `caching_eligible = false`, not admitted to caching | Addressed since S4-28: §13.5 (requirement SOURCE-STATED) |
+| `EC-170` Sensitivity classification changes mid-execution | Derived cache entries are re-evaluated under `SENSITIVE` handling | Addressed since S4-28: §13.5 (requirement SOURCE-STATED; cache-type coverage tied to the `XG-02` mapping question) |
 | `EC-173` Tool schema changes without a version bump | Cached results or schemas keyed to the old schema are invalidated | Partly consistent: CACHE-003 lists schema-version change as a trigger; the no-version-bump case is not stated |
 | `EC-176` Cached tool result not invalidated on version change | Version mismatch is a miss; logged distinctly from freshness invalidation | Partly consistent: CACHE-003; the distinct logging is not stated |
 | `EC-184` Content cached before screening completes | No stage past admission processes content before `screen()` returns `PASS` | Consistent: §13.1 |
 | `EC-202` Permission revoked while a stale hit is concurrently served | Serve decision consults current authorization immediately before serving; an unavoidable race makes the response compromised, with provenance logged and consequence-bearing follow-on actions blocked | Addressed since S4-28: §5 serve-time paragraph (rule SOURCE-STATED; executor and window UNRESOLVED) |
 | `EC-204` Context mutation combined with a stale optimization result | A version mismatch detected anywhere before serving, including between lookup and serve, invalidates the hit | Consistent since S4-28: the §17 additions cover the mismatch and the §5 serve-time paragraph states the lookup-to-serve window |
-| `EC-212` Residency change combined with cached sensitive data | Non-compliant cached entries are invalidated or migrated by a sweep reported like EC-167/EC-170 | Not addressed: this document has no residency treatment (see register row `AUD-A6`, decision D10-05) |
+| `EC-212` Residency change combined with cached sensitive data | Non-compliant cached entries are invalidated or migrated by a sweep reported like EC-167/EC-170 | Addressed since S4-28: §13.5 states the sweep requirement (SOURCE-STATED); where residency is recorded and how it enters a key remain UNRESOLVED (`AUD-A6`, D10-05) |
 
 The cache-scoped scenario search finds 25 scenarios whose title mentions caching and 23 further scenarios with at least three body mentions; this document cites 12 of the 25 title matches. Those scenario bodies were not read in full in Stage 4 continuation 17.
 
