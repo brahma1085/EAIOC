@@ -667,6 +667,8 @@ Repository-consistency checks (e.g., a symbol rename invalidating multiple admit
 | Decisions, completed/pending actions | `TASK_SUCCESS_CHECK`, `BUSINESS_RULE` |
 | Unresolved failures | `BUSINESS_RULE` (must not be silently dropped) |
 
+**Enumeration note (SOURCE-STATED; added Stage 4 continuation 15).** `TASK_SUCCESS_CHECK` in the table above is a `VerifierDescriptor.verifier_type` (`interfaces.md` §43.9), not a `ValidatorSpec.validator_type`: the `ValidatorSpec` enum of `interfaces.md` §17 has no such member (its members are `SCHEMA`, `DETERMINISTIC_RULE`, `UNIT_TEST`, `INTEGRATION_TEST`, `TYPE_CHECK`, `STATIC_ANALYSIS`, `CITATION_CHECK`, `BUSINESS_RULE`, `SECURITY_CHECK`, `MODEL_BASED_EVAL`, `EMBEDDING_SIMILARITY`). The two enumerations are distinct and no source maps one to the other; the column header names the intended role, not an enum identity. The same distinction applies to `QG-002` and `QG-006`, which cite the §43.9 value explicitly.
+
 Semantic similarity is never treated as equivalent to preservation of agent execution truth — a paraphrased objective that changes scope must fail this check even at high embedding similarity, consistent with `QG-004`/`QG-006`'s general lesson.
 
 ---
