@@ -8537,7 +8537,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Priority:** P0
 **Automation Candidate:** chaos test
 
-**Source Requirements:** PS §51 Domain AD (canonical example 4)
+**Source Requirements:** PS §51.11 (abnormal scenarios); this document Process step 3 (Domain AD compound example 4)
 
 **Initial State:** Agent identifies a genuine need for additional context (SCN-AGENT-002 pattern).
 **Trigger:** The requested file is (a) unauthorized for this identity, (b) would exceed the current context budget even if authorized, and (c) has a stale cached copy from an earlier point in the session.
