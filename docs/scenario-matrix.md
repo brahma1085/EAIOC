@@ -10940,7 +10940,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Source Requirements:** CONV §1.3 ("Layer 3 must remain separate from prompt/context optimization... never conflate or merge measurements")
 
 **Initial State:** Compression depth (Layer 2) was set assuming a HIGH reasoning budget (Layer 3).
-**Trigger:** OI-003 subsequently reduces the reasoning budget to MEDIUM based on updated complexity signals, without re-evaluating whether the Layer-2 compression depth is still appropriate.
+**Trigger:** T0.3 (Reasoning Budget Controller, architecture §10.3; AR-002) subsequently reduces the reasoning budget to MEDIUM based on updated complexity signals, without re-evaluating whether the Layer-2 compression depth is still appropriate.
 **Relevant Context:** N/A.
 **Context Version:** N/A.
 **Workflow State/Version:** N/A.
