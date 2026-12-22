@@ -887,7 +887,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Priority:** P2
 **Automation Candidate:** evaluation
 
-**Source Requirements:** PS §6.2 (root problem includes "contradictory" not explicit, inferred from freshness/authority scoring)
+**Source Requirements:** PS §2 Problem Definition (lists stale and duplicated information; "contradictory" is not explicit) and PS §6.11 (recency and source-authority ranking signals)
 
 **Initial State:** Two retrieved documents about the same policy, one stating a limit of "$500" and another "$5,000" — different versions/freshness.
 **Trigger:** Both are candidates for admission into context for the same query.
