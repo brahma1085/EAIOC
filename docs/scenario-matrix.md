@@ -8810,7 +8810,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Traceability:**
 - Problem Statement: §51.11; §10 SEC-001
 - Engineering Specification: §41.10
-- Architecture: §46.10 (Fail-Safe Classification)
+- Architecture: §46.2.8 (PRV fail-closed pattern); Fail-Safe Classification is PS §51.10, Engineering Specification §41.10 and interfaces.md §42.15 (architecture.md has no §46.10)
 - Interfaces: INTF-022 §11.3
 - Conventions: §16.2
 - Edge Cases: EC-045
