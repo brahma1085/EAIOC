@@ -3137,6 +3137,8 @@ This architecture document has been cross-referenced against the authoritative p
 | Open items are design-time decisions | PASS |
 | Architectural axiom "no LLM call" traceable and consistent | PASS |
 
+> **Historical-count qualification (added Stage 4 continuation 13; no result changed).** The requirement counts in this table (14 OBJs, 38 ACs, 10 SECs, 13 NFRs) are those of the Rev 1.1 baseline against which the check was made; they are retained as that record. The requirement set has since grown to 35 OBJs, 16 SECs, 14 NFRs and 53 ACs (hardening amendments, §46–§48). Section 44 now lists every one of those identifiers (OBJ-001–035, SEC-001–016, NFR-001–014, AC-001–053; verified in this continuation by identifier match against the Problem Statement and Engineering Specification, which is an identifier-coverage check and not a content review). This note does not re-perform the check, and the table remains an author self-check, not an independent assessment (see the status note at the top of this document).
+
 **Every optimization technique has documented:**
 - Applicability
 - Prerequisites
