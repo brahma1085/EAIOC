@@ -377,6 +377,8 @@ Proceed to next optimization/stage     Record failure; do not admit Sᵢ'
 
 A rejected `Sᵢ'` is never passed to the next optimization stage under any circumstance — the "proceed" branch is reachable only through ACCEPT.
 
+**Vocabulary of the diagram (SOURCE-STATED within this document; added Stage 4 continuation 13).** The diagram's two branches are the admit and non-admit split of the §6.2 outcomes, not additional outcomes: ACCEPT is `ALLOW` or `ALLOW_WITH_MONITORING`, the only outcomes on which Algorithm E admits `Sᵢ'` downstream; REJECT/FAIL is every other outcome (`REQUIRE_REVALIDATION`, `ESCALATE`, `DO_NOT_OPTIMIZE`, and a Safety hard failure), on which `Sᵢ'` is not admitted. The shorthand values in the §26.1 matrix (for example `ALLOW/HARD-FAIL`, `ALLOW/DISABLE`) are per-gate summaries of the same set, not a second outcome vocabulary.
+
 ### 6.2 Outcomes
 
 `PROPOSED METHODOLOGY` (no single source enumerates this exact outcome set, though every individual outcome is source-grounded):
