@@ -570,7 +570,7 @@ Assigned in the exact order the 20 techniques appear in `architecture.md` §23. 
 | Field | Value |
 |---|---|
 | **Category** | Agent/Workflow Optimization (Layer 1) |
-| **Governing Component(s)** | T3.1-AGENT-STOP-CONTROLLER (ARCH §13.1; INTF-022), consulting **AL-006** Agent Task Value/Early Exit and the loop-awareness classifier (`conventions.md` §12.5, §47.7). Decision-Ownership: `ENFORCEMENT` (it stops continuation). |
+| **Governing Component(s)** | T3.1-AGENT-STOP-CONTROLLER (ARCH §13.1; INTF-022), consulting **AL-006** Agent Task Value/Early Exit and the loop-awareness classifier (`conventions.md` §12.5; `architecture.md` §47.7 — §47.7 does not exist in `conventions.md`; citation completed Stage 4 continuation 12, the 2026-12-21 correction note above missed this occurrence). Decision-Ownership: `ENFORCEMENT` (it stops continuation). |
 | **Applicability** | Agentic workflows with multiple steps; loops where the objective can be verified before completion (ARCH §23) |
 | **Explicitly Not Applicable When** | The objective is not yet actually satisfied — premature termination before real completion is EC-044's documented failure, distinct from a legitimate stop |
 | **Prerequisites** | Objective definition; quality thresholds; completion-verification mechanism (ARCH §23) |
