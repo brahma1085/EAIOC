@@ -3332,7 +3332,7 @@ The edge cases in this section arise from conditions the static pipeline model (
 
 **Why It Matters:** If the tool result is admitted into context without checking whether the step that requested it is still part of the current workflow, the Control Plane may act on the output of a step that has since been removed or superseded.
 
-**Detection:** Tool results carry the `workflow_version` at dispatch time; on return, compared against current `workflow_version` before admission (ARCH §46.4: "T3.1 Agent Stop Controller ... WVM `unresolved_questions` feeds continuation signal").
+**Detection:** Tool results carry the `workflow_version` at dispatch time; on return, compared against current `workflow_version` before admission (ARCH §46.2.3: "dispatched non-idempotent actions are tracked as in-flight, with an uncertain outcome recorded as such"; interfaces.md §42.3 `InFlightAction`).
 
 **Expected Behavior:**
 1. If `workflow_version` at result-arrival time still includes the requesting step: admit the result normally.
