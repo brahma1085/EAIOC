@@ -252,22 +252,24 @@ None of the 32 is produced as a verified figure today (§7.1). With these rules,
 
 The statement above was accurate for `interfaces.md` §23.2 at generation, but the interface set has since grown: 43 event types are registered (14 standard in §23.2, 14 execution-truth events in §42.14, 15 governance events in §43.11), and four more are proposed and unregistered in §23.4. This table lists each with its defining section and whether this document maps it to any dashboard, alert, audit or metric. It defines no event, payload or consumer; where the sources are silent the cell says so.
 
+The event-source labels in the two event tables of this section follow the corrected `interfaces.md` §23.2 (Stage 4 continuation 12; DERIVED by documented precedence from `architecture.md` §10–13; labels only, no event added or changed; the original legacy label is kept in parentheses).
+
 | Event type | Source component | Defined in | Status | In this document | Durability |
 |---|---|---|---|---|---|
-| `CACHE_HIT` | T2.x-CACHE | §23.2 | registered | named in this document | not stated |
-| `CACHE_MISS` | T2.x-CACHE | §23.2 | registered | named in this document | not stated |
-| `CACHE_INVALIDATED` | T2.x-CACHE | §23.2 | registered | named in this document | not stated |
-| `CONTEXT_PRUNED` | T1.x-PRUNER | §23.2 | registered | named in this document | not stated |
-| `CONTEXT_COMPRESSED` | T1.x-COMPRESSOR | §23.2 | registered | no mapping stated | not stated |
-| `MODEL_SELECTED` | T3.x-ROUTER | §23.2 | registered | named in this document | not stated |
-| `MODEL_ESCALATED` | T3.x-CASCADE | §23.2 | registered | named in this document | not stated |
+| `CACHE_HIT` | T1.6/T1.7 cache (was `T2.x-CACHE`) | §23.2 | registered | named in this document | not stated |
+| `CACHE_MISS` | T1.6/T1.7 cache (was `T2.x-CACHE`) | §23.2 | registered | named in this document | not stated |
+| `CACHE_INVALIDATED` | T1.6/T1.7 cache (was `T2.x-CACHE`) | §23.2 | registered | named in this document | not stated |
+| `CONTEXT_PRUNED` | T1.9 Context Pruner (was `T1.x-PRUNER`) | §23.2 | registered | named in this document | not stated |
+| `CONTEXT_COMPRESSED` | T1.8 Context Compressor (was `T1.x-COMPRESSOR`) | §23.2 | registered | no mapping stated | not stated |
+| `MODEL_SELECTED` | T0.1 Model Router (was `T3.x-ROUTER`) | §23.2 | registered | named in this document | not stated |
+| `MODEL_ESCALATED` | Model cascade, ARCH §13.4 (no T-identifier; was `T3.x-CASCADE`) | §23.2 | registered | named in this document | not stated |
 | `TOOL_INVOKED` | TE.x-EXECUTOR | §23.2 | registered | named in this document | not stated |
 | `TOOL_SKIPPED` | TE.x-EXECUTOR | §23.2 | registered | named in this document | not stated |
 | `AGENT_EARLY_EXIT` | AL.x-LOOP | §23.2 | registered | no mapping stated | not stated |
 | `SUB_AGENT_SPAWNED` | AL.x-SPAWN | §23.2 | registered | no mapping stated | not stated |
 | `QUALITY_VIOLATION` | QV.x-VALIDATOR | §23.2 | registered | no mapping stated | not stated |
 | `POLICY_VIOLATION` | POLICY-ENFORCER | §23.2 | registered | named in this document | durable (§23.3) |
-| `PROVIDER_UNAVAILABLE` | T3.x-ROUTER | §23.2 | registered | no mapping stated | not stated |
+| `PROVIDER_UNAVAILABLE` | T0.1 Model Router (was `T3.x-ROUTER`) | §23.2 | registered | no mapping stated | not stated |
 | `EXECUTION_ADMITTED` | ESM | §42.14 | registered | no mapping stated | not stated |
 | `EXECUTION_SUPERSEDED` | SPM | §42.14 | registered | no mapping stated | not stated |
 | `EXECUTION_SUSPENDED` | ESM | §42.14 | registered | no mapping stated | not stated |
@@ -300,7 +302,7 @@ The statement above was accurate for `interfaces.md` §23.2 at generation, but t
 | `IDENTITY_RESOLUTION_FAILED` | Trusted Identity and Tenant Scope Resolution | §23.4 | PROPOSED, not registered | no mapping stated | not stated |
 | `TENANT_SCOPE_MISMATCH` | Trusted Identity and Tenant Scope Resolution | §23.4 | PROPOSED, not registered | no mapping stated | not stated |
 | `CONTEXT_SCOPE_VIOLATION` | The verifying operation boundary | §23.4 | PROPOSED, not registered | no mapping stated | not stated |
-| `CACHE_ISOLATION_VIOLATION` | T2.x-CACHE | §23.4 | PROPOSED, not registered | named in this document | not stated |
+| `CACHE_ISOLATION_VIOLATION` | T1.6/T1.7 cache (was `T2.x-CACHE`) | §23.4 | PROPOSED, not registered | named in this document | not stated |
 
 **Result:** 10 of 47 event types are named anywhere in this document; **37 have no stated consumer** (no dashboard tile, alert, audit mapping or metric derivation), including every execution-truth and governance event (`EXECUTION_*`, `CONTEXT_*` beyond pruning, `BUDGET_*`, `DELETION_PROPAGATED`, `TOOL_TRUST_QUARANTINED`, `APPROVAL_*`, `CONTENT_SCREENING_*`, `CROSS_EXECUTION_CONFLICT`, `VERIFIER_DRIFT_DETECTED`) and the standard events `AGENT_EARLY_EXIT`, `SUB_AGENT_SPAWNED`, `QUALITY_VIOLATION`, `PROVIDER_UNAVAILABLE` and `CONTEXT_COMPRESSED`. Several have a metric in the governance documents instead (for example `tmg.schema_staleness_event.count` in `security.md`), which is consumed here at the metric level, so a missing event mapping is not a missing capability, but the event-to-metric derivation is stated nowhere. Only `POLICY_VIOLATION` and `AUDIT` events have a durability rule in §23.3; no source says whether the governance events (for example `BUDGET_HALTED`, `APPROVAL_RESOLVED`, `CONTENT_SCREENING_REJECTED`) must be durable, although several record security decisions. The four §23.4 events are unattributable or tenant-scope events whose destination is blocked by `SOURCE-GAP-EXECPLAN-49` (`OBS-TSC-EVENTS`) and are not mapped. Separately, the `AuditRecord.action` values cited in §27 (`CONTEXT_PRUNED`, `CONTEXT_ADMITTED`, `STAGE_SKIPPED`) are illustrative: `AuditRecord.action` and `event_type` are free strings with no registry, `CONTEXT_PRUNED` is an event type rather than an action, and `CONTEXT_ADMITTED` and `STAGE_SKIPPED` are defined nowhere. **Needs from the Architect:** which events each dashboard tier and alert consumes, which governance events are durable, and an action registry for `AuditRecord`; none is decided here.
 
@@ -310,20 +312,20 @@ The statement above was accurate for `interfaces.md` §23.2 at generation, but t
 
 | Event type | Producer (as registered) | Defined in | Payload keys as registered | `execution_id` in payload | Possible free text in payload |
 |---|---|---|---|---|---|
-| `CACHE_HIT` | T2.x-CACHE | §23.2 (registered) | cache_type, similarity_score | no | no |
-| `CACHE_MISS` | T2.x-CACHE | §23.2 (registered) | miss_reason, cache_type | no | no |
-| `CACHE_INVALIDATED` | T2.x-CACHE | §23.2 (registered) | key, reason, cascade_count | no | yes: reason |
-| `CONTEXT_PRUNED` | T1.x-PRUNER | §23.2 (registered) | tokens_removed, quality_impact | no | no |
-| `CONTEXT_COMPRESSED` | T1.x-COMPRESSOR | §23.2 (registered) | tokens_before, tokens_after, ratio | no | no |
-| `MODEL_SELECTED` | T3.x-ROUTER | §23.2 (registered) | model_id, reason, confidence | no | yes: reason |
-| `MODEL_ESCALATED` | T3.x-CASCADE | §23.2 (registered) | from_model, to_model, trigger | no | yes: trigger |
+| `CACHE_HIT` | T1.6/T1.7 cache (was `T2.x-CACHE`) | §23.2 (registered) | cache_type, similarity_score | no | no |
+| `CACHE_MISS` | T1.6/T1.7 cache (was `T2.x-CACHE`) | §23.2 (registered) | miss_reason, cache_type | no | no |
+| `CACHE_INVALIDATED` | T1.6/T1.7 cache (was `T2.x-CACHE`) | §23.2 (registered) | key, reason, cascade_count | no | yes: reason |
+| `CONTEXT_PRUNED` | T1.9 Context Pruner (was `T1.x-PRUNER`) | §23.2 (registered) | tokens_removed, quality_impact | no | no |
+| `CONTEXT_COMPRESSED` | T1.8 Context Compressor (was `T1.x-COMPRESSOR`) | §23.2 (registered) | tokens_before, tokens_after, ratio | no | no |
+| `MODEL_SELECTED` | T0.1 Model Router (was `T3.x-ROUTER`) | §23.2 (registered) | model_id, reason, confidence | no | yes: reason |
+| `MODEL_ESCALATED` | Model cascade, ARCH §13.4 (no T-identifier; was `T3.x-CASCADE`) | §23.2 (registered) | from_model, to_model, trigger | no | yes: trigger |
 | `TOOL_INVOKED` | TE.x-EXECUTOR | §23.2 (registered) | tool_id, cached, filtered | no | no |
 | `TOOL_SKIPPED` | TE.x-EXECUTOR | §23.2 (registered) | tool_id, reason, expected_gain | no | yes: reason |
 | `AGENT_EARLY_EXIT` | AL.x-LOOP | §23.2 (registered) | reason, tokens_saved, iteration | no | yes: reason |
 | `SUB_AGENT_SPAWNED` | AL.x-SPAWN | §23.2 (registered) | spawn_id, objective, cost_estimate | no | yes: objective |
 | `QUALITY_VIOLATION` | QV.x-VALIDATOR | §23.2 (registered) | violation_type, fallback_action | no | yes: violation_type |
 | `POLICY_VIOLATION` | POLICY-ENFORCER | §23.2 (registered) | policy_id, rule_id, severity | no | no |
-| `PROVIDER_UNAVAILABLE` | T3.x-ROUTER | §23.2 (registered) | provider_id, fallback_triggered | no | no |
+| `PROVIDER_UNAVAILABLE` | T0.1 Model Router (was `T3.x-ROUTER`) | §23.2 (registered) | provider_id, fallback_triggered | no | no |
 | `EXECUTION_ADMITTED` | ESM | §42.14 (registered) | execution_id, request_id, tenant_id | yes | no |
 | `EXECUTION_SUPERSEDED` | SPM | §42.14 (registered) | old_execution_id, new_execution_id, reason | yes | yes: reason |
 | `EXECUTION_SUSPENDED` | ESM | §42.14 (registered) | execution_id, cause, suspension_substate | yes | yes: cause |
@@ -356,7 +358,7 @@ The statement above was accurate for `interfaces.md` §23.2 at generation, but t
 | `IDENTITY_RESOLUTION_FAILED` | Trusted Identity and Tenant Scope Resolution | §23.4 (PROPOSED) | failure_class, well-formed request_id if available | no | no |
 | `TENANT_SCOPE_MISMATCH` | Trusted Identity and Tenant Scope Resolution | §23.4 (PROPOSED) | mismatched identifier kind (tenant, organization or both), request_id | no | no |
 | `CONTEXT_SCOPE_VIOLATION` | The verifying operation boundary | §23.4 (PROPOSED) | operation, violation_class (INPUT_ITEM, COLLECTION, OUTPUT_ITEM, HANDOFF, PERSISTED), coun | no | no |
-| `CACHE_ISOLATION_VIOLATION` | T2.x-CACHE | §23.4 (PROPOSED) | cache_type, opaque key reference | no | no |
+| `CACHE_ISOLATION_VIOLATION` | T1.6/T1.7 cache (was `T2.x-CACHE`) | §23.4 (PROPOSED) | cache_type, opaque key reference | no | no |
 
 **Result:** all 47 events are carried by one schema and share one attribution rule; the per-event content is the payload keys above. 15 of 47 carry `execution_id` in the payload; 15 have a key whose name suggests free text. **What the sources establish:** carrier, attribution, durability for two types, no raw PII. **What no source establishes, and therefore stays a recorded gap rather than an invented rule:** a span or correlation identifier on events; payload-key privacy classification; a retention period and erasure behaviour for events; durability for the other 45 types; the destination of each event; and a controlled vocabulary for `event_type` and `AuditRecord.action`, which are free strings. `OBS-EVENT-COVERAGE` therefore moves from open to PARTIALLY CLOSED: the full inventory and common contract are mapped; the five missing contract decisions above are listed for the Architect, none invented here.
 
