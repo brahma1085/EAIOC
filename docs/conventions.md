@@ -315,7 +315,7 @@ Every component has a canonical ID that appears in logs, spans, metrics, and err
 
 | Field | Type | Rule |
 |---|---|---|
-| `request_id` | UUID v4 | Generated at T0 gateway; propagated unchanged through all stages and responses |
+| `request_id` | UUID v4 | Generated at the request gateway (pre-pipeline; formerly worded "T0 gateway"); propagated unchanged through all stages and responses |
 | `correlation_id` | UUID v4 | External caller-supplied; if absent, set equal to `request_id` |
 | `span_id` | UUID v4 | Generated per stage invocation |
 | `parent_span_id` | UUID v4 or null | Points to the invoking stage's `span_id` |

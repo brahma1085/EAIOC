@@ -2529,7 +2529,7 @@ FallbackAction {
 |---|---|---|
 | Pre-pipeline request validation and Trusted Identity and Tenant Scope Resolution | REJECT before content processing | No — always required; fail-closed |
 | Tenant-scope verification at context-operation boundaries | REJECT on missing, unresolved or mismatched identity; mismatched cache entry is rejected and execution continues without cached content (TS-8) | No — fail-closed; never `RESTORE_ORIGINAL` |
-| T0.x — Request normalization | REJECT (always required) | No |
+| Request schema validation (pre-pipeline; formerly labelled `T0.x — Request normalization`, relabelled by documented precedence: ARCH §10 defines T0.1–T0.3 as the Model Router, Task/Complexity Analyzer and Reasoning Budget Controller; `conventions.md` §16.2) | REJECT (always required) | No |
 | T1.x — Context pruning | RESTORE_ORIGINAL | Yes (fail-open) |
 | T1.x — Context compression | RESTORE_ORIGINAL | Yes (fail-open) |
 | T1.x — Context deduplication | RESTORE_ORIGINAL | Yes (fail-open) |
@@ -3308,7 +3308,7 @@ Every consumer of an interface (e.g., adapter, optimizer module, agent framework
 
 | Stage Class | Max Overhead Latency | Max Overhead Tokens | Notes |
 |---|---|---|---|
-| T0.x — Normalization | < 10 ms | 0 | Pure parsing; no LLM |
+| Request schema validation and identity/scope resolution (pre-pipeline; budget carried over unchanged from the former `T0.x — Normalization` label, not re-derived; `conventions.md` §16.2 latency table) | < 10 ms | 0 | Pure parsing; no LLM |
 | T1.x — Context Ops | < 50 ms | < 500 | LLM-free by default |
 | T2.x — Cache Lookup | < 20 ms | 0 | Must not slow hot path |
 | T2.x — Semantic Cache | < 100 ms | 0 | Embedding lookup |
@@ -3626,7 +3626,7 @@ These concerns belong in downstream documents — primarily `conventions.md` (na
 
 | Component (ARCH ID) | Consumes | Produces |
 |---|---|---|
-| T0.x — Request Gateway | — | INTF-001 |
+| Request Gateway (pre-pipeline; formerly labelled `T0.x — Request Gateway`, not an architecture T0.x stage: ARCH §10) | — | INTF-001 |
 | T1.1 — Sanitizer (`T1.1-SANITIZER`) | INTF-001 (`user_input`, §2.1) | INTF-072 (§44) |
 | OI.x — Optimization Intelligence | INTF-001, INTF-014, INTF-035 | INTF-002, INTF-045 |
 | T1.x — Context Pruner | INTF-001, INTF-004 | INTF-006 result |
