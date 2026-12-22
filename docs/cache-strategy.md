@@ -802,6 +802,8 @@ No gap above is artificially manufactured to appear thorough, and none is silent
 
 No new source contradictions were identified between the Problem Statement, Engineering Specification, `architecture.md`, `interfaces.md`, `conventions.md`, `edge-cases.md`, `scenario-matrix.md`, `optimization-catalog.md`, or `provider-matrix.md` regarding cache mechanics, key construction, TTL policy, economics, or invalidation. The one apparent tension investigated — `interfaces.md` §6.2 vs. §6.4's differing `cache_type` enum membership (§3, `SOURCE-GAP-CACHESTRAT-03`) — is recorded as a source gap, not a contradiction, since the two enums are not making conflicting claims about the same fact; §6.4 simply enumerates a narrower set for write purposes, and no source document asserts they must be identical.
 
+> **Addition (Stage 4 continuation 17; generation-time text above retained).** The statement above is the generation-time finding. Two later findings are recorded as unresolved ambiguities, not source contradictions: the §17 `PROVIDER_NATIVE` row against CACHE-005 and the identity of architecture T1.6 "Prompt Cache" (see the note in §17), and the `EC-031` semantic key (embedding, tenant, authorization scope, data classification) against this document's semantic key, which omits authorization scope and data classification (register row `XG-05`, decision D10-05).
+
 Previously-resolved contradictions from upstream documents (`CONTRA-001`, `CONTRA-OPTCAT-01/02/03`) are not reintroduced here; none concerned cache mechanics specifically.
 
 ---
@@ -875,7 +877,7 @@ No requirement above is force-mapped where the actual relevance is only incident
 
 **Source gaps:** 5 (`SOURCE-GAP-CACHESTRAT-01`–`05`), all non-blocking. **Contradictions:** 0 new (one apparent tension resolved as a gap, not a contradiction, §30).
 
-**Unresolved limitations:** (1) three of the seven cache types (`EMBEDDING`, `APPLICATION`, `PROVIDER_NATIVE`) lack a dedicated validating scenario and are honestly marked thin rather than force-mapped to an existing one; (2) `APPLICATION`'s absence from `CacheWriteRequest`'s enum is flagged but not resolved, since resolving it would require modifying `interfaces.md`, which this document does not do; (3) storage-cost estimation is deployment-specific and left as a gap rather than given an invented universal model.
+**Unresolved limitations:** (1) three of the seven cache types (`EMBEDDING`, `APPLICATION`, `PROVIDER_NATIVE`) lack a dedicated validating scenario and are honestly marked thin rather than force-mapped to an existing one; (2) `APPLICATION`'s absence from `CacheWriteRequest`'s enum is flagged but not resolved, since resolving it would require modifying `interfaces.md`, which this document does not do; (3) storage-cost estimation is deployment-specific and left as a gap rather than given an invented universal model. **[Stage 4 continuation 17: limitation (2) is superseded — `APPLICATION` was added to the write enumeration in `interfaces.md` §6.4 in Stage 4 continuation 8 (`SOURCE-GAP-CACHESTRAT-03` resolved); the other limitations stand. The statement "Contradictions: 0 new" above is the generation-time result; see §32.]**
 
 ---
 
