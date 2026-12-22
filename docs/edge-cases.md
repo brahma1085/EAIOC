@@ -6962,7 +6962,7 @@ Every case below traces to `architecture.md` §47, `interfaces.md` §43 (INTF-06
 
 **Trigger:** A compression stage summarizing/rewriting screened content without re-screening the transformed output.
 
-**Why It Matters:** This is one of the Problem Statement's explicitly required compound cases ("prompt injection + compression"). Screening the original is necessary but not obviously sufficient if the transformation itself could alter the content's effective instruction-following surface.
+**Why It Matters:** This is the compound form of the Problem Statement's mandatory abnormal scenario "Adversarial injection through compressed context" (PS §51.11; see also EC-057). Screening the original is necessary but not obviously sufficient if the transformation itself could alter the content's effective instruction-following surface.
 
 **Detection:** Policy determines whether compressed/transformed derivatives of already-screened content require re-screening; at minimum, a transformation that meaningfully rewrites content (rather than merely truncating it) is treated as new content for screening purposes.
 
