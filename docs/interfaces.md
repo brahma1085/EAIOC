@@ -1979,7 +1979,7 @@ FreshnessViolation {
 ```
 interface MemoryStore {
   store(entry: MemoryEntry)                                      -> MemoryStoreResult
-  retrieve(request: MemoryRetrievalRequest)                      -> MemoryRetrievalResult
+  retrieve(scope: TenantIsolationContext, request: MemoryRetrievalRequest) -> MemoryRetrievalResult  // scope added Stage 4 continuation 10 (DERIVED alignment, N-1); see the note after MemoryRetrievalRequest
   update(entry_id: string, updates: MemoryUpdate)                -> MemoryUpdateResult
   invalidate(request: MemoryInvalidationRequest)                 -> MemoryInvalidationResult
   compress(layer: MemoryLayer, policy: MemoryCompressionPolicy)  -> MemoryCompressionResult
@@ -2026,6 +2026,8 @@ MemoryRetrievalRequest {
   security_context:      SecurityContext
 }
 ```
+
+**`retrieve` scope input (added Stage 4 continuation 10; DERIVED alignment of an internal inconsistency, finding N-1 of `docs/execution-plan.md` §19.2.9).** The human-authorized tenant-scope correction already states that `MemoryRetrievalRequest.organization_id` "must equal the explicit `scope` input" (above) and that `MemoryEntry`/`MemoryRetrievalRequest` carry the pair under §27.3 TS-7, but `retrieve` had no `scope` parameter for that sentence to refer to. `retrieve` now takes the resolved scope as its first parameter, in the same form as the other context-operation reads (§5, §15: `scope: TenantIsolationContext`, then the request). The claimed pair in the request is compared by exact equality with `scope` (§27.3 TS-2) and a mismatch follows §27.3 TS-8; a stored entry's own pair is verified against `scope` before any item is created from it (TS-7, memory-derived items). **What this does not decide:** whether the other `MemoryStore` operations (`store`, `update`, `invalidate`, `compress`, `summarize`, `expire`, `restore`) take an explicit `scope` input is not stated by any approved source and is not changed here; §27.3 TS-3's operation list names §5.2–5.8, §15 and the §42 operations and does not name §16, and that omission is left as recorded (it is the residual of N-1 and part of `SOURCE-GAP-EXECPLAN-48`/`-51`). No memory store is implemented and nothing here is evidence that isolation is enforced.
 
 ---
 
