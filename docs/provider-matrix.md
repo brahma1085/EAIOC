@@ -831,7 +831,7 @@ No new source contradiction was discovered while writing this document. The FTR 
 
 ## Scenario Coverage Summary
 
-All 263 scenarios were reviewed for relevance. Primary coverage: `SCN-MODEL-001`–`005` (Domain K), `SCN-PROV-001`–`004` (Domain L), `SCN-CODE-011`/`012` and `SCN-CMP-074` (H08/FTR). Secondary relevance reviewed and found non-blocking for this document's scope: checkpoint/recovery scenarios (consistent with §19's EC-200 treatment), context-budgeting scenarios (consistent with §13's EC-124 treatment). Not every reviewed scenario required a dedicated matrix entry — most govern mechanisms this document explicitly defers to (routing logic itself, checkpoint reconciliation logic itself).
+All 263 baseline scenarios present when this document was generated were reviewed for relevance; the ten supplemental scenarios `SCN-TSC-001` to `SCN-TSC-010` (combined total 273, `scenario-matrix.md` §52) were not reviewed for this matrix and no coverage is claimed for them (S4-30 note, parallel to the edge-case note above). Primary coverage: `SCN-MODEL-001`–`005` (Domain K), `SCN-PROV-001`–`004` (Domain L), `SCN-CODE-011`/`012` and `SCN-CMP-074` (H08/FTR). Secondary relevance reviewed and found non-blocking for this document's scope: checkpoint/recovery scenarios (consistent with §19's EC-200 treatment), context-budgeting scenarios (consistent with §13's EC-124 treatment). Not every reviewed scenario required a dedicated matrix entry — most govern mechanisms this document explicitly defers to (routing logic itself, checkpoint reconciliation logic itself).
 
 ---
 
