@@ -12469,7 +12469,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 
 **Traceability:**
 - Problem Statement: §52.12; §51.2
-- Engineering Specification: §42.12; §41.2.12
+- Engineering Specification: §42.12; §41.7
 - Architecture: §47.3.2 (XEC); §46.2.12 (SPM)
 - Interfaces: INTF-069 (XEC); INTF-061 (SPM)
 - Conventions: §16.3
