@@ -4220,7 +4220,7 @@ The edge cases in this section arise from conditions the static pipeline model (
 
 **Expected Behavior:**
 1. For a non-idempotent step with uncertain outcome, RCO first attempts to verify the actual outcome out-of-band (e.g., query the target system for the expected side effect) before deciding to retry.
-2. If the outcome cannot be verified, the step is not automatically retried — it is surfaced for explicit resolution (compensating action, manual confirmation, or safe abort), consistent with "Never blindly replay a non-idempotent operation" (EC-034/EC-036 tradition, generalized here to recovery).
+2. If the outcome cannot be verified, the step is not automatically retried — it is surfaced for explicit resolution (compensating action, manual confirmation, or safe abort), consistent with P-EC-012 ("Non-idempotent operations must never be blindly replayed") and conventions.md §11.5, generalized here to recovery.
 3. Idempotent steps may be retried normally; the distinction must be made per-step, not per-execution.
 
 **Fallback/Recovery:** Surface for explicit resolution rather than auto-retry; if a compensating action exists, apply it before any retry.
