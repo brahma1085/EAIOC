@@ -4285,7 +4285,7 @@ The edge cases in this section arise from conditions the static pipeline model (
 
 **Trigger:** Any optimization-stage internal failure (tokenizer, classifier, ranking, compression, deduplication, cache optimization, routing optimization, evaluator) occurring after security/authorization/policy has already been established for the request.
 
-**Why It Matters:** This is precisely the case the refined fail-open/fail-closed invariant (ARCH §38 #14, and scenario-matrix.md's SCN-CTX-009/SCN-OPT-003 line of reasoning) exists to protect: an innocent compressor failure on an authorized, PII-scrubbed request must never become a complete request rejection.
+**Why It Matters:** This is precisely the case the refined fail-open/fail-closed invariant (scenario-matrix.md §40 Control Plane Invariants #14, SCN-CTX-009/SCN-OPT-003; architecture §30 and §47.14) exists to protect: an innocent compressor failure on an authorized, PII-scrubbed request must never become a complete request rejection.
 
 **Detection:** The failing stage is classified as `OPTIMIZATION_OPTIONAL` (not `SECURITY_MANDATORY`) per the plan's stage classification (EC-003).
 
