@@ -8825,7 +8825,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Priority:** P0
 **Automation Candidate:** chaos test
 
-PS §51.11 (abnormal scenarios: "Policy violation detected at resume")
+**Source Requirements:** PS §51.11 (abnormal scenarios: "Policy violation detected at resume")
 
 **Initial State:** Checkpoint exists but references context items that have since changed externally (stale).
 **Trigger:** Resume attempted; DPE also detects the pinned policy is now in violation of a newly-restrictive rule.
@@ -8856,7 +8856,7 @@ PS §51.11 (abnormal scenarios: "Policy violation detected at resume")
 **Acceptance Criteria:** Given both a policy violation and stale checkpoint context detected at resume, then both are surfaced together, and the policy violation alone is sufficient to block resume regardless of the freshness outcome.
 
 **Traceability:**
-- §51.11, §51.6, §51.8, §51.9
+- Problem Statement: §51.11, §51.6, §51.8, §51.9
 - Engineering Specification: §41.8, §41.9
 - Architecture: §46.2.13 (RCO)
 - Interfaces: INTF-062 §42.13
