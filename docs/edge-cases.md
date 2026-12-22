@@ -6140,7 +6140,7 @@ Every case below traces to `architecture.md` §47, `interfaces.md` §43 (INTF-06
 **Expected Behavior:**
 1. The caller applies the configured `FallbackStrategy` rather than accepting the below-threshold result.
 2. The specific fallback chosen (restore/escalate/disable) is logged alongside the verifier's confidence value.
-3. This is distinguished from a verifier *failure* (EC-166-adjacent unavailability) — it is a low-confidence *result*, not an unavailable verifier.
+3. This is distinguished from a verifier *failure* (unavailability, for which section 44.5 has no dedicated entry) — it is a low-confidence *result*, not an unavailable verifier.
 
 **Fallback/Recovery:** Apply `FallbackStrategy` — restore, escalate, or disable, per policy.
 
