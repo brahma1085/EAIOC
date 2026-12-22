@@ -30,6 +30,8 @@
 
 Every `EC-NNN`, `SCN-QUAL-NNN`, `AC-NNN`, and `OBJ-NNN` cited in this document was independently located and read at its actual current line in the file named above before being cited — none is assumed from a prior summary.
 
+> **Line-number citations (added Stage 4 continuation 15; no citation target changed).** Citations of the form "verified at line N" in this document record where an identifier was found at generation (2026-09-17). The source files have since been edited and those positions have drifted (for example `EC-063` is now at line 2455 of `edge-cases.md`, not 2440, and `SCN-QUAL-003` at line 5577 of `scenario-matrix.md`, not 5575). The identifiers, not the line numbers, are the citation.
+
 ---
 
 ## 1. How to Read This Document
