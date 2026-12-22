@@ -3914,7 +3914,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Priority:** P0
 **Automation Candidate:** security test
 
-**Source Requirements:** PS §51 Domain L; INTF §21.1 (credentials referenced by secret handle only)
+**Source Requirements:** This document Domain L (Provider / Enterprise Gateway); INTF §21.1 (credentials referenced by secret handle only)
 
 **Initial State:** A provider's secret handle is misconfigured or expired.
 **Trigger:** Dispatch attempt to that provider.
@@ -3945,7 +3945,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Acceptance Criteria:** Given unavailable/invalid provider credentials, then the Control Plane fails over cleanly and never exposes the credential material in any log or error.
 
 **Traceability:**
-- Problem Statement: §51 (Domain L)
+- Problem Statement: N/A — not applicable to this scenario.
 - Engineering Specification: N/A — not applicable to this scenario.
 - Architecture: §25
 - Interfaces: INTF §21.1 (AuthenticationContext); INTF §25.2 (OPT-4xxx)
