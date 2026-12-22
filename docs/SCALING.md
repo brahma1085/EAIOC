@@ -187,7 +187,7 @@ Cite `inference-optimization.md` for all P5/inference-serving mechanics — not 
 
 ## 24. Spend Governance Boundary
 
-`security.md`'s SGE mechanism (budget calculation, throttle, halt) is cited, not redefined. Capacity logic in this document must never imply authorization: `WITHIN_BUDGET` does not mean "authorized to execute" (`SOURCE-DEFINED`, `interfaces.md`'s own `SpendStatus` semantics, cited), and available Control-Plane capacity never overrides a governance/security control (Invariant 2, §4). A tenant that is `WITHIN_BUDGET` can still be capacity-throttled by this document's own per-tenant quotas (§16), and a tenant at its capacity quota can still be `WITHIN_BUDGET` — the two systems are independent and their outputs must not be merged into a single status.
+`security.md`'s SGE mechanism (budget calculation, throttle, halt) is cited, not redefined. Capacity logic in this document must never imply authorization: `WITHIN_BUDGET` does not mean "authorized to execute" (`SOURCE-DEFINED`: the SEC-011 invariant stated with `BudgetEvaluationResult` (`status`: `WITHIN_BUDGET | THROTTLED | HALTED`) in `interfaces.md` §43.1 and `architecture.md` §47.2.1; an earlier draft cited a `SpendStatus` type that no source defines, corrected Stage 4 continuation 12), and available Control-Plane capacity never overrides a governance/security control (Invariant 2, §4). A tenant that is `WITHIN_BUDGET` can still be capacity-throttled by this document's own per-tenant quotas (§16), and a tenant at its capacity quota can still be `WITHIN_BUDGET` — the two systems are independent and their outputs must not be merged into a single status.
 
 ## 25. Per-Deployment-Mode Scaling Profiles
 
