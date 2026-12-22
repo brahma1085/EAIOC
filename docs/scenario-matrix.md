@@ -12731,7 +12731,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Automation Candidate:** integration / security test
 
 **Source Requirements:**
-- ARCH §46.3 (Execution State Machine), §47.2 (Governance/Safety Plane); PS §51.9 (six interruption causes)
+- ARCH §46.3 (Execution State Machine), §47.2 (Governance/Safety Plane); PS §51.5 (six interruption causes)
 
 **Initial State:** A multi-step agent execution has completed several steps and holds an active checkpoint.
 **Trigger:** A CIS rejection or TMG quarantine (a security event) fires mid-execution.
@@ -12752,7 +12752,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Expected Quality Behavior:** N/A — not applicable to this scenario.
 **Expected Cost Behavior:** N/A — not applicable to this scenario.
 **Expected Latency Behavior:** N/A — not applicable to this scenario.
-**Expected State Transition:** RUNNING → `SUSPENDED_SECURITY_EVENT`.
+**Expected State Transition:** EXECUTING → `SUSPENDED_SECURITY_EVENT`.
 **Expected Recovery:** A checkpoint is created; resume requires the security event to be resolved and full RCO reconciliation before any further step executes — resume never bypasses this regardless of how much of the workflow had already completed.
 **Side-Effect Requirements:** No further side effect occurs until the security event is resolved.
 **Idempotency Requirement:** N/A — not applicable to this scenario.
@@ -12763,7 +12763,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 
 **Traceability:**
 - Problem Statement: §51.9 (six interruption causes); §52.11, §52.14
-- Engineering Specification: §41.9; §42.11, §42.14
+- Engineering Specification: §41.5; §42.11, §42.14
 - Architecture: §46.3; §47.2
 - Interfaces: INTF-067 (CIS); INTF-065 (TMG); INTF-062 (RCO)
 - Conventions: §16.2
