@@ -339,7 +339,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 - Engineering Specification: §41.5
 - Architecture: §46.3 (Execution State Machine, SUSPENDED substates)
 - Interfaces: INTF §26.3; INTF-053 §42.4 (CheckpointManager)
-- Conventions: N/A — not applicable to this scenario (cancellation protocol not restated in conventions.md; see SOURCE-GAP).
+- Conventions: §4.6 (Cancellation).
 - Edge Cases: N/A — not applicable to this scenario.
 
 ---
