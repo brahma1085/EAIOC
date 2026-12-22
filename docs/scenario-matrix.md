@@ -4111,7 +4111,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Priority:** P1
 **Automation Candidate:** integration test
 
-**Source Requirements:** PS §51 Domain M condition list
+**Source Requirements:** This document Domain M (Tools / MCP); PS §34 CL-002
 
 **Initial State:** Admitted context states "the deployment is on version 2.3"; a tool call returns "current version: 2.4."
 **Trigger:** Tool result is being merged into context.
@@ -4142,7 +4142,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Acceptance Criteria:** Given a tool result conflicting with existing context, then the fresher tool result is preferred and the conflict is explicitly recorded, never silently overwritten without a trace.
 
 **Traceability:**
-- Problem Statement: §51 (Domain M); §34 CL-002
+- Problem Statement: §34 CL-002
 - Engineering Specification: §9.2
 - Architecture: §15.2
 - Interfaces: INTF-004 §5.1 (ContextItem)
