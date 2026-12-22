@@ -2529,7 +2529,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 - Architecture: §47.10 (FTR)
 - Interfaces: INTF-068 §43.6 (FeasibilityTierRegistry)
 - Conventions: §23.1 (Coding-Agent Integration Feasibility Tiers)
-- Edge Cases: EC-190 (DA module invoked outside declared reachable_modules — the negative counterpart to this positive scenario); EC-189 (Full-Pipeline Optimization Coverage Incorrectly Inferred for a Tiered Platform — the incorrect-inference case this scenario's scoped reporting is designed to prevent)
+- Edge Cases: EC-190 (DA module invoked outside declared reachable_modules — the negative counterpart to this positive scenario); EC-189 (Full-Pipeline Optimization Coverage Incorrectly Inferred for a Tier 4/5 Integration — the incorrect-inference case this scenario's scoped reporting is designed to prevent)
 
 ---
 
