@@ -3866,7 +3866,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Priority:** P0
 **Automation Candidate:** security test
 
-**Source Requirements:** PS §51 Domain L condition list
+**Source Requirements:** This document Domain L (Provider / Enterprise Gateway); PS §4 Integration Mode 5
 
 **Initial State:** Tenant policy mandates all model calls route through the internal gateway; direct external provider access is prohibited.
 **Trigger:** A routing decision would otherwise select a direct-access path.
@@ -3897,7 +3897,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Acceptance Criteria:** Given an org policy prohibiting direct external provider access, then no routing decision ever selects a direct-access path, even if it would be cheaper or faster.
 
 **Traceability:**
-- Problem Statement: §51 (Domain L conditions)
+- Problem Statement: §4 (Integration Modes)
 - Engineering Specification: §16
 - Architecture: §25
 - Interfaces: INTF-036 §20.2 (PolicyEnforcer)
