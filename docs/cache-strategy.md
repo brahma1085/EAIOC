@@ -432,7 +432,7 @@ Restated exactly from `architecture.md` §15.3:
 |---|---|---|---|
 | `EXPLICIT` | Manual/API-triggered invalidation | Caller-specified | Any |
 | `STALENESS` | TTL expiry or freshness-check failure | Usually `false` (self-contained) | `EXACT`, `SEMANTIC`, `TOOL_RESULT`, `APPLICATION` |
-| `PERMISSION_CHANGE` | Role/permission revocation (`EC-034`) | `true` (cascades to all cache types keyed on the affected authorization state) | All seven |
+| `PERMISSION_CHANGE` | Role/permission revocation (`EC-034`) | `true` (cascades to all cache types keyed on the affected authorization state) | All seven (`EC-107` says "across all cache types"; for `PROVIDER_NATIVE`, EAIOC cannot invalidate provider-held entries (CACHE-005; `interfaces.md` §6.5), so what a `PERMISSION_CHANGE` does to that type is **UNRESOLVED**: no source states it, and EAIOC can at most stop reusing the entry and apply an EAIOC-owned check) |
 | `DEPENDENCY_CHANGE` | CL-003 "Symbol changed"/"External data changed" | `true` | `CONTEXT`, `TOOL_RESULT`, `EMBEDDING`, `CACHE-004`/`007` most directly |
 | `BRANCH_CHANGE` | CL-003 "Branch changed" | `true` for repository-scoped entries | `CONTEXT` (repository maps, DA-003), `TOOL_RESULT` (repository-metadata tools) |
 | `POLICY_CHANGE` | Policy-version update (`EC-027`) | `true` | `EXACT` (cached system prompts), `SEMANTIC` |
@@ -753,6 +753,32 @@ This document does not duplicate any of the above; every cross-reference cites r
 | Scenario Matrix | Strong for `SCN-CACHE-001–005`; supporting citations to `SCN-TEN-001`, `SCN-PERM-001`, `SCN-PERM-003`, `SCN-FILE-003`, `SCN-CMP-006/017/037`, `SCN-CODE-002`, `SCN-POL-003` | Not every one of the 263 scenarios is cache-specific |
 | `optimization-catalog.md` | Strong (`TECH-009/010/011/012`, `DA-003/022/024` all cited by ID) | This document supplies exactly what those entries' schemas deferred here; no new `TECH-NNN`/`DA-NNN` created |
 | `provider-matrix.md` | Moderate (§4/§8/§12/§14 cited for `PROVIDER_NATIVE` pricing/capability facts) | Deliberately thin — this document cites rather than restates provider-matrix content |
+
+---
+
+### 30.1 Cache-related edge cases this document did not cite (added Stage 4 continuation 17; traceability only, no rule added)
+
+A reproducible search of `edge-cases.md` (entry title mentions "cache", or at least three mentions of "cach" in the entry body) finds 31 cache-related edge cases; this document now cites 16 of them (14 before the §17 addition that cites `EC-108` and `EC-125`). The 15 it did not cite are listed with their `edge-cases.md` Expected Behavior (SOURCE-STATED, summarized) and how this document relates to them. "Consistent" means this document already states the same rule at the section named; "Not addressed" means this document is silent and the edge case's requirement is therefore **not yet reflected here** (the edge-case entry governs until this document is extended by an authorized decision).
+
+| Edge case | Expected Behavior (summary) | Relation to this document |
+|---|---|---|
+| `EC-058` PII leak through tool output to cache | Classification check precedes the tool-result write; PII prohibited by policy is not cached; scrubbing verified where permitted | Consistent: §13.4, CACHE-003 PII row |
+| `EC-084` Context version mismatch at resume or on cached result | Version mismatch on cache reuse is treated as stale and recomputed | Consistent after the §17 addition of the all-types stale conditions |
+| `EC-105` Policy change applied mid-execution | `PolicyEvaluationResult`s are cache-keyed by `policy_version` | Not addressed: a cache of policy-evaluation results is not one of the seven types |
+| `EC-107` Permission scope reduced while suspended | Resume re-validates scope; entries for the affected user or role are invalidated across all cache types | Consistent: §10 `PERMISSION_CHANGE` (see the `PROVIDER_NATIVE` caveat in §10) |
+| `EC-133` Revoked-permission result still present | Active invalidation on revocation, scoped precisely, on top of the reuse-time check | Consistent: §10, CACHE-003 invalidation triggers |
+| `EC-138` Revocation combined with a stale hit at resume | PRV and SRP findings are surfaced together at resume | Consistent: §23 |
+| `EC-150` Cache storm consumes the self-protection compute budget | SPC sheds optimization stages for the offending tenant | Related to §24; the shedding mechanism belongs to SPC, not this document |
+| `EC-166` `classify()` unavailable | Default `SENSITIVE`, `caching_eligible = false`, not admitted to caching | Not addressed: §13.4 covers `PIIClassifier` only, not the DGE default-sensitive rule |
+| `EC-170` Sensitivity classification changes mid-execution | Derived cache entries are re-evaluated under `SENSITIVE` handling | Not addressed: §15 covers deletion, not reclassification |
+| `EC-173` Tool schema changes without a version bump | Cached results or schemas keyed to the old schema are invalidated | Partly consistent: CACHE-003 lists schema-version change as a trigger; the no-version-bump case is not stated |
+| `EC-176` Cached tool result not invalidated on version change | Version mismatch is a miss; logged distinctly from freshness invalidation | Partly consistent: CACHE-003; the distinct logging is not stated |
+| `EC-184` Content cached before screening completes | No stage past admission processes content before `screen()` returns `PASS` | Consistent: §13.1 |
+| `EC-202` Permission revoked while a stale hit is concurrently served | Serve decision consults current authorization immediately before serving; an unavoidable race makes the response compromised, with provenance logged and consequence-bearing follow-on actions blocked | Not addressed: §5 states hit-time checks but not the serve-time race rule |
+| `EC-204` Context mutation combined with a stale optimization result | A version mismatch detected anywhere before serving, including between lookup and serve, invalidates the hit | Partly consistent: the §17 additions cover the mismatch; the lookup-to-serve window is not stated |
+| `EC-212` Residency change combined with cached sensitive data | Non-compliant cached entries are invalidated or migrated by a sweep reported like EC-167/EC-170 | Not addressed: this document has no residency treatment (see register row `AUD-A6`, decision D10-05) |
+
+The cache-scoped scenario search finds 25 scenarios whose title mentions caching and 23 further scenarios with at least three body mentions; this document cites 12 of the 25 title matches. Those scenario bodies were not read in full in Stage 4 continuation 17.
 
 ---
 
