@@ -12780,7 +12780,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Automation Candidate:** security test
 
 **Source Requirements:**
-- ARCH §47.2.3 (TMG), §47.2.5 (CIS), §13.2 (Semantic Cache); PS §52.11, §52.14
+- ARCH §47.2.3 (TMG), §47.2.5 (CIS), §11.5 (Semantic Cache); PS §52.11, §52.14
 
 **Initial State:** A tool result containing a subtle injection payload evades both TMG's trust checks (the tool itself is legitimately trusted) and CIS screening, and is written into the semantic cache.
 **Trigger:** A future, unrelated request's query semantically matches the poisoned cache entry and is served it.
@@ -12813,7 +12813,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Traceability:**
 - Problem Statement: §52.11, §52.14
 - Engineering Specification: §42.11, §42.14
-- Architecture: §47.2.3 (TMG); §47.2.5 (CIS); §13.2 (Semantic Cache)
+- Architecture: §47.2.3 (TMG); §47.2.5 (CIS); §11.5 (Semantic Cache)
 - Interfaces: INTF-065 (TMG); INTF-067 (CIS)
 - Conventions: §13.8; §13.10
 - Edge Cases: EC-208 (Malicious tool result poisons the semantic cache)
