@@ -1076,3 +1076,41 @@ Counts of corrections are not comparable as a trend; they depend on which ranges
 **11. Completion statement.** The corrections are complete and verified against `origin/main`. S4-25 is **incomplete** against Batch B, Package E and parts of Batch A; whole-product documentation completeness is not established.
 
 **12. Not done.** No code, test, build, benchmark, provider call, research, measurement, execution unit, gate, ADR approval, owner decision, Specification edit or execution-plan change.
+
+## S4-26. Continuation 16 — inventory reconciliation, decision-ID reconciliation and partial review (2026-12-22; documentation only; PARTIALLY COMPLETE; every commit pushed and verified against origin/main)
+
+**1. Baseline.** `origin` = `brahma1085/EAIOC`; local `main` clean and equal to `origin/main` at `e97bfc5` (S4-25); `docs/execution-plan.md` v1.1.57, not modified; 97 tracked Markdown and text files (verified).
+
+**2. Inventory reconciliation (the 94 versus 97 discrepancy).** The S4-24 and S4-25 dashboards listed 1 + 9 + 10 + 4 + 70 = 94 because the **3 files reviewed in a prior run** (`agent-optimization.md`, `inference-optimization.md`, `eval.md`, algorithm scope only) were left out of the comparison table; the underlying ledger in S4-24 sums to 97. Corrected cross-tab (corpus class by review status; each tracked file appears once):
+| Corpus class | Prior-run (named scope) | Reviewed end to end | Partial | Identifier-only | Not reviewed | Not applicable | Total |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Core product authority | 0 | 0 | 3 | 9 | 3 | 0 | 15 |
+| Product design document | 3 | 1 | 6 | 1 | 1 | 0 | 12 |
+| Governance, register or report | 0 | 0 | 0 | 0 | 0 | 35 | 35 |
+| Supporting or non-product material | 0 | 0 | 0 | 0 | 0 | 35 | 35 |
+| **Total** | **3** | **1** | **9** | **10** | **4** | **70** | **97** |
+Product-file denominator: core authority 15 + product design 12 = **27** (S4-24 and S4-25 stated 25; they counted 6 ADR files, but the ADR set is 8 files: the index and ADR-0001 to ADR-0007). Product-file review status: end to end 1 (`quality-gates.md`), prior-run named scope 3, partial 9, identifier-only 10, not reviewed 4; 1 + 3 + 9 + 10 + 4 = 27. End-to-end coverage is 1/27 files; this is a file count, not a section or line measure, and is not comparable to the capability traceability or canonical closure figures below. `provider-matrix.md` is counted partial (it moved from not reviewed in S4-25); `cache-strategy.md` stays partial.
+
+**3. Decision-ID reconciliation (D10-01 versus D10-04).** The register row `INTF43-GOV-SCOPE` (closure criterion "scope-keyed identifiers and platform-wide quarantine boundary") is the row of the observation after `interfaces.md` §43.7 that TMG's four operations and XEC's `SharedResourceRef` carry no tenant or organization identifier; its docket entry is D10-04. D10-01 covers cache, policy-store, audit and telemetry scope and does not mention TMG or XEC. S4-24 and S4-25 cite the TMG/XEC contradiction as D10-04: that is consistent, not an error. The D10-04 docket text spoke only of platform-wide revocation, so a scope clarification was added (`7b15ae2`); no recommendation changed and nothing was approved.
+
+**4. Edge-case optional fields.** The "Safety Implications" and "Fallback" fields are required by the edge-case format rule in root `CLAUDE.md` (a repository authoring convention), not by an approved product source. 120 entries lack the first and 5 the second. The values are not derivable; nothing was filled, and the counts are reported separately from product-documentation defects.
+
+**5. Batch A progress (cache-strategy and provider-matrix).**
+| Document | Read at content level this run | Findings |
+|---|---|---|
+| `cache-strategy.md` | §0 to §5, §6 CACHE-001 to CACHE-007 key fields (interface contract, key template, TTL, invalidation, poisoning, composition, revalidation), §7, §8, §9, §15 to §17, plus (S4-25) §10 and Appendix A | Corrected: the §5 heading said "every non-EXACT type" while its text and `conventions.md` §9.2 limit the four-check gate to the semantic cache, extended by this document to four further types; the CACHE-005 "plausibly" write-enum hedge is superseded by `interfaces.md` §6.5. Unresolved: §17 lists `policy_version` comparison as SRP input for `PROVIDER_NATIVE` while CACHE-005 states Revalidation N/A (provider-managed); the sources do not say which governs. Unchanged by decision: keys omit `organization_id`, EXACT TTL is renewable with no maximum, tenant-only scope (D10-01). Not read: §6 non-key fields, §11 to §14, §18 to §35 |
+| `provider-matrix.md` | §3 evidence handling (statuses and dating rules), §11, the Anthropic MODEL-001a table head, the PROV-003 and Gemini entries, source gaps and contradictions | Freshness arithmetic checked: a read on 2026-12-12 plus 30 days gives the stated window end 2027-01-11; legacy 17-09-2026 pricing correctly tagged STALE; scope statements unchanged (Gemini Developer API only, Vertex AI NOT ASSESSED, Azure illustrative). No claim added or verified; no external research. Not read: §4 to §10, the OpenAI entry, §13 to §21 |
+**Open Architect question recorded (`0955b87`):** `architecture.md` does not say whether T1.6 "Prompt Cache" is the EAIOC-owned exact cache or the provider-native prefix cache, and `conventions.md` §9.2 labels the provider-native row "Prompt cache (provider-native)"; the `T1.6` label used for the exact cache in the S4-21 label corrections rests on `cache-strategy.md` §3 and is derived.
+The TMG/XEC scope observation, the outcome-name overlap and the `TRUST_CHANGE` cascade cells remain unresolved: no approved source determines them.
+
+**6. Batch B and Package E: not done.** No scenario body (0 of 273) and no edge-case body (0 of 222) was read at content level in this run; Package E's exact scope was not recovered from the S4-25 prompt (it is not in the repository; S4-25 §4 records it only as "not started"), so none of it was started; the traceability view was not built. The first unreviewed items are `scenario-matrix.md` scenario 1 and `edge-cases.md` EC-001.
+
+**7. Corrections (each separately committed, pushed, `HEAD` = `origin/main` verified).** `4822e75` (cache-strategy §5 heading, CACHE-005 hedge), `0955b87` (T1.6 caveat in `interfaces.md`), `7b15ae2` (D10-04 clarification in the decision packet). Independent review: none; the configured agents are code-oriented, so these are self-checked only.
+
+**8. Canonical register.** 102 unique IDs recomputed from the rows: 53 resolved, 12 partial, 1 open, 11 blocked, 24 PO, 1 N/A; closure 53/102 = 51.96% (52.48% excluding N/A); unresolved/partial 48. Gross closures 0, partial advances 0, new rows 0, reclassifications 0. All 102 rows were checked against this run's evidence only to the extent of the ranges read; none gains a satisfied criterion. The 13 PARTIAL and OPEN rows keep the classes of S4-23 section 4; the 11 BLOCKED and 24 PO rows are unchanged. No source-resolvable queue can be declared empty, because Batch B and Package E are unreviewed.
+
+**9. Separate metrics.** Product-file content review: 1/27 end to end, 9/27 partial (§2). Capability and requirement traceability: not built in this run; the verified items are the architecture §44 mapping (S4-25, 102 section targets) and 53/53 acceptance criteria (architecture §39 against the Specification). Canonical closure: 53/102. Decision-bound rows: 24 PO plus the PARTIAL and OPEN rows waiting on D10-01, D10-03, D10-04, D10-08, D10-09, D10-10, D10-12, D10-14 and D11-01. These are not merged.
+
+**10. Not done.** No code, test, build, benchmark, provider call, external research, measurement, execution unit, gate, ADR approval, owner decision, Specification edit or execution-plan change.
+
+**11. Completion statement.** PARTIALLY COMPLETE. Unmet criteria: full review of `cache-strategy.md` and `provider-matrix.md`; semantic review of 273 scenarios and 222 edge cases; Package E; the traceability view; independent review. The first residual action is `cache-strategy.md` §6 non-key fields and §11 to §14, §18 to §35.
