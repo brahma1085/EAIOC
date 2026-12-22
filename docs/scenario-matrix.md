@@ -11352,7 +11352,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Acceptance Criteria:** Given a data-residency compliance requirement, then non-compliant providers are excluded from routing consideration entirely, never selected for their cost advantage.
 
 **Traceability:**
-- Problem Statement: §41 (Provider/Model Profiles); §1.4 (compliance)
+- Problem Statement: §41 (Provider/Model Profiles); §52.7 (DATA RESIDENCY)
 - Engineering Specification: §16
 - Architecture: §25
 - Interfaces: INTF-014 §8.1; INTF-001 §2.1 (compliance_requirements)
