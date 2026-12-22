@@ -1215,8 +1215,8 @@ Candidate verifiers: unit tests, schema validation, type checking, static analys
 | Request schema validation and Trusted Identity and Tenant Scope Resolution (pre-pipeline, ARCH §49.2; always required) | Fail-closed: REJECT before content processing; never sheddable |
 | Tenant scope verification (any context operation, INTF §27.3) | Fail-closed: REJECT. `RESTORE_ORIGINAL` never applies to an isolation violation (§13.11) |
 | T1.x — Context ops | Fail-open: RESTORE_ORIGINAL — for an ordinary optimization failure only, and only on a context that has already passed tenant-scope verification (§13.11) |
-| T2.x — Cache lookup | Fail-open: MISS, proceed, for an ordinary failed check (cache unavailable, freshness, authorization, policy). **Not for an isolation violation:** a cache entry or contained item whose tenant and organization pair differs from the resolved scope is rejected, the critical security event is raised and the request re-executes without the cached content (`EC-028`; INTF §27.3 TS-8; §13.11) — fail-closed on the entry, not a quiet miss |
-| T3.x — Model routing | Fail-open: use default model |
+| T1.6/T1.7 cache lookup (formerly labelled `T2.x`; ARCH §11.4–11.5) | Fail-open: MISS, proceed, for an ordinary failed check (cache unavailable, freshness, authorization, policy). **Not for an isolation violation:** a cache entry or contained item whose tenant and organization pair differs from the resolved scope is rejected, the critical security event is raised and the request re-executes without the cached content (`EC-028`; INTF §27.3 TS-8; §13.11) — fail-closed on the entry, not a quiet miss |
+| T0.1 Model Router — model routing (formerly labelled `T3.x`; ARCH §10.1) | Fail-open: use default model |
 | OI.x — Decision | Fail-open: PROCEED_WITHOUT_OPTIMIZATION |
 | TE.x — Tool executor | Fail-open: SKIP_TOOL |
 | AL.x — Agent loop | Fail-open: EXIT_LOOP |
@@ -1681,11 +1681,11 @@ Every implementation artifact must be traceable to at least one authoritative re
 |---|---|---|
 | Request schema validation and identity/scope resolution (pre-pipeline; budget carried over unchanged from the former `T0.x — Normalization` label, not re-derived) | < 10 ms | 0 |
 | T1.x — Context Ops | < 50 ms | < 500 |
-| T2.x — Cache Lookup (exact) | < 20 ms | 0 |
-| T2.x — Semantic Cache | < 100 ms | 0 |
+| T1.6 exact cache lookup (formerly `T2.x`; budget carried over unchanged) | < 20 ms | 0 |
+| T1.7 Semantic Cache (formerly `T2.x`; budget carried over unchanged) | < 100 ms | 0 |
 | OI.x — Decision | < 30 ms | < 200 |
 | CE.x — Reordering | < 30 ms | 0 |
-| T3.x — Routing | < 20 ms | 0 |
+| T0.1 Model Router (formerly `T3.x`; budget carried over unchanged) | < 20 ms | 0 |
 | TE.x — Tool Selection | < 50 ms | 0 |
 | QV.x — Validation | < 200 ms | < 1000 |
 | AL.x — Loop Control | < 10 ms | 0 |
@@ -1708,7 +1708,7 @@ Every implementation artifact must be traceable to at least one authoritative re
 | Tier | Component | SLA |
 |---|---|---|
 | Critical | Core request path (T0.x → T3.x) | 99.9% |
-| High | Cache (T2.x), Memory (CL-006) | 99.5% |
+| High | Cache (T1.6/T1.7; formerly `T2.x`), Memory (CL-006) | 99.5% |
 | Standard | Evaluation (EL.x), Reporting (AC.x) | 99.0% |
 | Best-effort | Policy Learning (EL-004) | 95.0% |
 
