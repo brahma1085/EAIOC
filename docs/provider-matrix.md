@@ -752,7 +752,7 @@ Per `conventions.md` §24.1–24.3, this matrix's existence is what makes the fo
 6. Treating recommendation as eligibility — guarded by §1.
 7. Treating provider capability as production guarantee — guarded by §3's evidence classification.
 8. Assuming provider interchangeability — guarded by §12/§15's per-provider distinctions.
-9. Assuming provider access exists — guarded by §11/§20 (PROV-003's explicit caveat).
+9. Assuming provider access exists — guarded by §11 and by §20 of the generation prompt (PROV-003's explicit caveat; this document's own §20 is Versioning / Deprecation / Freshness).
 10. Assuming provider-side optimization is controllable — guarded by §8's Yes/Conditional/Unknown/Not-exposed distinctions.
 
 ## 18. Data Governance, Tenant Isolation, Security Carry-Over
