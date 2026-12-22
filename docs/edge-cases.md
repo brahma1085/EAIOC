@@ -7683,7 +7683,7 @@ The Problem Statement explicitly requires meaningful compound conditions that te
 
 **Trigger:** A provider outage window overlapping a resume attempt.
 
-**Why It Matters:** This compound case, explicitly required by the Problem Statement, verifies that Execution State Portability (H16/EC-200) and CAR's failover logic (EC-109/EC-110) compose correctly under simultaneous stress, rather than only being tested independently.
+**Why It Matters:** This compound case, which combines two PS §51.11 mandatory abnormal scenarios ("Provider outage at model routing, cascade, and retry" and "Partial execution resume (checkpoint/resume)"), verifies that Execution State Portability (H16/EC-200) and CAR's failover logic (EC-109/EC-110) compose correctly under simultaneous stress, rather than only being tested independently.
 
 **Detection:** RCO's reconciliation protocol detects the target provider/model is unavailable during resume and invokes CAR for a fallback selection as part of the same resume attempt, not as a separate subsequent step that could itself race against further outage changes.
 
