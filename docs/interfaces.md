@@ -5175,6 +5175,8 @@ No interface is defined for this requirement — it is a scope boundary, not a r
 | All of H01–H20 have an identifiable §43 representation (interface, extension, or explicit no-interface boundary statement) | PASS |
 | OBJ-023–035 each traceable to a §43 subsection (§34.2 table plus §43.13/43.14) | PASS |
 
+> **Qualification of this check (added Stage 4 continuation 14; no result re-derived).** This table is the author's generation-time self-check, not an independent assessment. Two statements no longer stand as written: the headline below says 20/20 while the table lists 22 rows, and the row "All new interfaces carry `tenant_id` or `execution_id` sufficient for tenant scoping" is contradicted for TMG and XEC by the observation after §43.7 (new gap `INTF43-GOV-SCOPE`, Product Owner decision D10-04): TMG's four operations take `tool_id` and `mcp_server_id` only, and XEC's `SharedResourceRef` carries no tenant or organization. The PASS values are retained as the historical record. Separately, `OptimizationDecisionOutcome` in §43.14 and the quality outcomes of `quality-gates.md` §6.2 are distinct enumerations that share two member names (`DO_NOT_OPTIMIZE`, `REQUIRE_REVALIDATION`); no source maps one to the other.
+
 > [!IMPORTANT]
 > **SECTION 43 CONSISTENCY CHECK: PASSED (20/20)**
 >
