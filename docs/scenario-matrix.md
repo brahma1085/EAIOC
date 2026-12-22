@@ -11883,7 +11883,7 @@ PS §51.11 (abnormal scenarios: "Policy violation detected at resume")
 
 **Traceability:**
 - Problem Statement: §51.2
-- Engineering Specification: §41.2.9
+- Engineering Specification: §41.8
 - Architecture: §46.2.9 (DPE)
 - Interfaces: INTF-058 (DynamicPolicyEvaluation)
 - Conventions: §16.2
