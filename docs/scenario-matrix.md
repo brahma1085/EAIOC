@@ -8489,7 +8489,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Priority:** P0
 **Automation Candidate:** chaos test
 
-**Source Requirements:** PS §51 Domain AD (canonical example 3)
+**Source Requirements:** PS §51.11 (abnormal scenarios); this document Process step 3 (Domain AD compound example 3)
 
 **Initial State:** Execution suspended for an extended wait (`SUSPENDED_WAITING_USER`).
 **Trigger:** During the wait: policy version advances (non-restrictive), a source document referenced in context is updated externally, and the originally-selected provider is deprecated.
