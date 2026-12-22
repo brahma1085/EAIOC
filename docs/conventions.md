@@ -181,10 +181,10 @@ control_plane/
 │   │   ├── compressor/
 │   │   ├── reorderer/
 │   │   └── budgeter/
-│   ├── t2_cache/            # T2.x: Caching
+│   ├── t2_cache/            # directory name retained as a documentary label only: ARCH §11.4–11.5 place the exact/semantic caches at T1.6/T1.7; ARCH §12.1 defines T2.1 as the Query Compressor (see §3.1 note)
 │   │   ├── exact_cache/
 │   │   └── semantic_cache/
-│   └── t3_inference/        # T3.x: Model Routing & Inference
+│   └── t3_inference/        # directory name retained as a documentary label only: ARCH §10.1/§10.3 place model routing and reasoning budget at T0.1/T0.3; ARCH §13 defines T3.x as agent-loop/tool stages (see §3.1 note)
 │       ├── router/
 │       ├── cascade/
 │       └── reasoning_budget/
@@ -295,9 +295,9 @@ Every component has a canonical ID that appears in logs, spans, metrics, and err
 | Component | ID Pattern | Example |
 |---|---|---|
 | T0 — Pre-context request-level stages (ARCH §10.1–10.3) | `T0.{N}-{NAME}` | `T0.2-TASK-ANALYZER` |
-| T1 — Context Ops | `T1.{N}-{NAME}` | `T1.3-CONTEXT-PRUNER` |
-| T2 — Cache | `T2.{N}-{NAME}` | `T2.1-EXACT-CACHE` |
-| T3 — Inference | `T3.{N}-{NAME}` | `T3.1-MODEL-ROUTER` |
+| T1 — Context and cache series (ARCH §11: Sanitizer, Intent Classifier, caches, pruner, deduplicator, compressor, reorderer, budgeter) | `T1.{N}-{NAME}` | `T1.9-CONTEXT-PRUNER` |
+| T2 — Query-side series (ARCH §12.1: Query Compressor) | `T2.{N}-{NAME}` | `T2.1-QUERY-COMPRESSOR` |
+| T3 — Agent-loop and tool-stage series (ARCH §13: Agent Stop Controller, Tool Output Filter, Tool Result Cache) | `T3.{N}-{NAME}` | `T3.1-AGENT-STOP-CONTROLLER` |
 | OI — Optimization Intelligence | `OI.{N}-{NAME}` | `OI.1-DECISION-ENGINE` |
 | CE — Context Engine | `CE.{N}-{NAME}` | `CE.1-DEPENDENCY-GRAPH` |
 | TE — Tool Execution | `TE.{N}-{NAME}` | `TE.1-ROI-PREDICTOR` |
@@ -308,6 +308,8 @@ Every component has a canonical ID that appears in logs, spans, metrics, and err
 | AR — Adaptive Model/Reasoning | `AR.{N}-{NAME}` | `AR.1-MARGINAL-ROUTING` |
 | Dynamic Execution | Bare acronym, no `<LAYER>.{N}-` prefix (ARCH §46.1) | `ESM`, `CVM`, `WVM`, `CPM`, `RE`, `CIG`, `CEC`, `PRV`, `DPE`, `CAR`, `SRP`, `SPM`, `RCO` |
 | Hardening (2026-09-15) | Bare acronym, no `<LAYER>.{N}-` prefix, same convention as Dynamic Execution (ARCH §47.1) | `SGE`, `DGE`, `TMG`, `HAG`, `CIS`, `FTR`, `XEC`, `SPC`, `VCL` |
+
+> **Layer labels and examples aligned to the architecture (Stage 4 continuation 10; `SOURCE-GAP-EXECPLAN-52` finding R-e residual; DERIVED by documented precedence).** This table's `T1`/`T2`/`T3` descriptors and examples (formerly "Context Ops", "Cache", "Inference" with `T1.3-CONTEXT-PRUNER`, `T2.1-EXACT-CACHE`, `T3.1-MODEL-ROUTER`) conflicted with `architecture.md` §10–13, where the Context Pruner is T1.9 (§11.6), the exact and semantic caches are T1.6 and T1.7 (§11.4, §11.5), the Model Router is T0.1 (§10.1), T2.1 is the Query Compressor (§12.1) and T3.1 is the Agent Stop Controller (§13.1). Architecture ranks above this document (header), so the architecture definitions are retained and only these labels and examples were corrected, as was done for `T0.x` under decision G1 (`CONTRA-EXECPLAN-03`). No component, ID, directory name or implementation path is renamed or changed. The `t2_cache/` and `t3_inference/` directory names in §2.1 are retained as documentary labels only and are annotated there. Other example identifiers in this document that may differ from the architecture are not claimed corrected by this edit.
 
 ### 3.2 Request and Correlation IDs
 
