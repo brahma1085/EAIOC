@@ -120,7 +120,7 @@ Where `artifact_identity` is type-specific (§6 gives the concrete construction 
 
 ---
 
-## 5. The Four-Check Gate (mandatory for every non-`EXACT` cache type)
+## 5. The Four-Check Gate (stated by `conventions.md` §9.1 for the semantic cache; extended by this document to `TOOL_RESULT`, `EMBEDDING`, `APPLICATION` and `CONTEXT`; `EXACT` and `PROVIDER_NATIVE` have narrower sets)
 
 Restated exactly from `conventions.md` §9.1 — a semantic-cache match must pass **all four** before serving:
 
@@ -259,7 +259,7 @@ Each entry uses the following schema. `N/A — not applicable to this entry.` is
 |---|---|
 | **Cache Type (INTF §6.2 enum value)** | `PROVIDER_NATIVE` |
 | **Owning Architecture Section(s)** | ARCH §25 (Provider/Model Optimization Profiles); `provider-matrix.md` §4/§8/§12 (owns all pricing/capability facts for this type) |
-| **Interface Contract** | `CacheStore.lookup` with `cache_type: PROVIDER_NATIVE`; **absent from `CacheWriteRequest`'s enum** (INTF §6.4) — see `SOURCE-GAP-CACHESTRAT-03` (§31): writes for this type are plausibly provider-adapter-internal, never issued by core EAIOC write-path code, consistent with the boundary this entry states below |
+| **Interface Contract** | `CacheStore.lookup` with `cache_type: PROVIDER_NATIVE`; **absent from `CacheWriteRequest`'s enum** (INTF §6.4) — see `SOURCE-GAP-CACHESTRAT-03` (§31): writes for this type are plausibly provider-adapter-internal, never issued by core EAIOC write-path code, consistent with the boundary this entry states below. **[Resolved Stage 4 continuation 8; noted Stage 4 continuation 16: `PROVIDER_NATIVE` is absent from the write enumeration by design (`interfaces.md` §6.5, "Provider adapter manages; core treats as opaque"); the word "plausibly" above is the generation-time hedge and is superseded.]** |
 | **Key Construction Template** | N/A — not applicable to this entry in the sense of an EAIOC-constructed key: `interfaces.md` §6.5's Cache Safety Requirements table states explicitly "Provider adapter manages; core treats as opaque." EAIOC's own responsibility is limited to *detecting* whether the provider exposes this capability (via `provider-matrix.md`'s per-model facts) and *negotiating* its use through the adapter — never constructing or managing the underlying key itself |
 | **Namespace** | Provider-adapter-internal; not an EAIOC namespace |
 | **TTL Policy** | **Provider-controlled, not an EAIOC policy default** (CONV §9.2: "Provider TTL"). `EC-029` is the canonical failure this boundary must respect: a provider's own cache TTL may differ from EAIOC's organizational policy TTL for the *logical* content, and the provider's cache is opaque to the Control Plane during that window — EAIOC's mitigation is at the *application-cache* layer (do not rely on provider-native TTL alone for security-sensitive content; apply an EAIOC-owned freshness check on top, per SEC-010) |
