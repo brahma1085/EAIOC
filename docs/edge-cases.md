@@ -6736,7 +6736,7 @@ Every case below traces to `architecture.md` §47, `interfaces.md` §43 (INTF-06
 
 **Trigger:** A long approval-resolution delay racing against an independent cancellation/supersession event.
 
-**Why It Matters:** This directly instantiates the compound case the Problem Statement calls out explicitly ("human approval + superseded action"): an approval, once granted, must not resurrect an action whose owning execution no longer exists to perform it.
+**Why It Matters:** This is a compound of ARCH 47.2.4 (a pending approval follows Section 46.3 suspension handling) and ARCH 46.2.12 (a superseded execution produces no further side effects, P-EC-013): an approval, once granted, must not resurrect an action whose owning execution no longer exists to perform it.
 
 **Detection:** Before dispatching the now-approved action, the execution's current state (ESM) is checked; a terminal `SUPERSEDED`/`CANCELLED` state blocks dispatch regardless of the approval outcome.
 
