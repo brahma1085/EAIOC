@@ -11834,7 +11834,7 @@ PS §51.11 (abnormal scenarios: "Policy violation detected at resume")
 
 **Traceability:**
 - Problem Statement: §51.2; §52 (governance independence pattern)
-- Engineering Specification: §41.2.8
+- Engineering Specification: §41.8
 - Architecture: §46.2.8 (PRV); §46.2.11 (SRP)
 - Interfaces: INTF-057 (PermissionRevalidation), INTF-060 (StaleResultProtection)
 - Conventions: §16.2 (fail-open/closed table)
