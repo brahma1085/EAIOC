@@ -4442,7 +4442,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 - Engineering Specification: §41.2; §4.4
 - Architecture: §46.2.1 (ESM state ownership); §22 (DA-010)
 - Interfaces: INTF-028 §16
-- Conventions: §12.1 (DA-010, conceptually related) — N/A for an explicit memory-vs-truth precedence rule; conventions.md does not state one
+- Conventions: §12.6 (Agent Memory Authority, H09: memory is never authoritative over ESM/authorization/policy/CVM/WVM); §23 (DA-010 row). The external-system (repository/API spec) case is not stated in conventions; it rests on PS §51.2
 - Edge Cases: EC-119 (Agent Memory Believes a Tool Call Succeeded While Authoritative Tool State Recorded a Failure), EC-120 (Agent Memory Attempts to Resume Superseded Work or Conflicts With External Authoritative State) -- cross-referenced against **SOURCE-GAP-002** (see Source Gaps): none of the six documents state this invariant as explicitly for the Memory Interface (INTF §16) as PS §51.2 states it for Domain ownership generally — it is inferable but not spelled out at the interface level.
 
 ---
