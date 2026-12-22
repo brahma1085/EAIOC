@@ -799,3 +799,24 @@ No further source-resolvable correction was found in the sweep; none was forced.
 **7. Commits (pushed, `HEAD` = `origin/main` verified after each):** `58386da`, `a6ada91`, `947481b`, `35956eb`; this report entry is committed separately.
 
 **8. Non-actions.** No owner decision applied; no code, Java, test, build, provider call, research, measurement, benchmark, execution unit, gate, ADR, Specification edit or execution-plan change.
+
+## S4-22. Continuation 12 — downstream-document consistency audit (2026-12-22; documentation only; every commit pushed and verified against origin/main)
+
+**Baseline.** `origin` = `brahma1485/EAIOC`; local `main` clean, equal to `origin/main` at `691156b` (S4-21); `docs/execution-plan.md` v1.1.57, not modified.
+
+**Audit coverage.** Review provenance from `git log`: `agent-optimization.md`, `inference-optimization.md` and `eval.md` algorithms were content-reviewed in continuations 5 to 7 and not repeated; `observability.md` §7 and §10 and `SCALING.md` §46.1 were edited in continuations 2 to 4; `quality-gates.md` has had only targeted edits (freshness) and was not read end to end. This continuation therefore ran **mechanical-substantive checks across all ten downstream documents** (`quality-gates`, `eval`, `agent-optimization`, `inference-optimization`, `observability`, `SCALING`, `security`, `cache-strategy`, `optimization-catalog`, `provider-matrix`): every cited `SCN-`, `EC-`, `INTF-` and `OBJ/SEC/NFR/AC` identifier resolves (273 scenarios, 222 edge cases, 72 interfaces); every cited CamelCase interface type exists in `interfaces.md` except two code class names in `observability.md` (legitimate) and `SpendStatus`; every `architecture.md`/`interfaces.md`/`conventions.md` section reference resolves except one; `quality-gates.md` QG-001 to QG-010 match the ten `architecture.md` §28 dimensions. **Not done:** a full prose read of `quality-gates.md`, `eval.md`, `agent-optimization.md` and `inference-optimization.md` beyond the earlier reviews, and the architecture §39 to §45 and interfaces §43.3 to §44 passes; these remain unreviewed at content level in this continuation.
+
+**Corrections.**
+| Gap | Defect | Source and label | File | Commit |
+|---|---|---|---|---|
+| `EXECPLAN-52` residual | 18 event-source cells in the `observability.md` §10.1 tables still used the legacy `T2.x-CACHE`, `T3.x-ROUTER`, `T3.x-CASCADE`, `T1.x-PRUNER`, `T1.x-COMPRESSOR` labels corrected in `interfaces.md` §23.2 by S4-21 | `architecture.md` §10 to §13; DERIVED; labels only, legacy label kept in parentheses | `observability.md` | `a1c7d12` |
+| none (citation defect, no canonical row) | `SCALING.md` cited "`interfaces.md`'s own `SpendStatus` semantics"; no such type exists | `interfaces.md` §43.1 `BudgetEvaluationResult` and the SEC-011 invariant; `architecture.md` §47.2.1; SOURCE-STATED | `SCALING.md` | `6ed955d` |
+| none (citation defect) | `optimization-catalog.md` TECH-016 Governing Component still cited `conventions.md` §47.7 (no such section); the 2026-12-21 correction note had covered other occurrences | `architecture.md` §47.7; SOURCE-STATED | `optimization-catalog.md` | `816f581` |
+
+**Findings left untouched.** None required an owner choice beyond the existing docket. The `MemoryStore` operations and TS-3 §16 stay under D11-01 (the undefined `MemoryUpdate`, `MemoryInvalidationRequest`, `MemoryCompressionPolicy` and `SummarizationPolicy` types remain the technical prerequisite); nothing was added to any `MemoryStore` signature.
+
+**Gap movement.** No disposition changed: 53 resolved, 12 partial, 1 open, 11 blocked, 24 PO, 1 N/A = 102 (recomputed from the rows: 102 unique IDs); closure 53/102 = 51.96% (52.48% excluding N/A); unresolved/partial 48. Gross closures 0, partial advances 0, new rows 0, reclassifications 0. The A–L domain matrix is unchanged from S4-20 section 4. `EXECPLAN-52` stays PARTIAL: remaining residual is D10-01 (policy, audit and telemetry organization dimension), D11-01, the unmapped LLM invocation, cascade and adapter identifiers (Architect mapping; no identifier exists in `architecture.md`, §13.4 is unnumbered) and any T-labels in documents outside the ten checked. `SOURCE-GAP-EXECPLAN-52` and `-45` stay OPEN. All 24 PO rows, 11 blocked rows, D10-01 to D10-14 and D11-01 are unchanged and NOT APPROVED; C-05, D-38, D-40 and EAF-026 states were not touched.
+
+**Commits (pushed, `HEAD` = `origin/main` verified after each):** `a1c7d12`, `6ed955d`, `816f581`, register section V; this report entry is committed separately.
+
+**Non-actions.** No owner decision applied; no code, test, build, benchmark, provider call, research, measurement, execution unit, gate, ADR, Specification edit or execution-plan change.
