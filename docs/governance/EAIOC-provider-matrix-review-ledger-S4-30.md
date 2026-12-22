@@ -54,7 +54,7 @@
 | 42 | Final Report | 838-856 | FULL_CONTENT_REVIEWED | Counts (4 providers, 4 Anthropic and 23 OpenAI models, 5 gaps) agree with the body. The generation-time statement "No source document was modified" was unqualified against the later revision notes (found in the S4-30 independent review); qualified. | b6e52d8 |
 | 43 | Provider Matrix Readiness | 860-864 | FULL_CONTENT_REVIEWED | NO_DEFECT_FOUND. Readiness line is a generation-time verdict, not an S4-30 claim. | — |
 
-Rows: 43 = 1 preamble + 30 top-level sections + 12 subsections (9.1, 9.2, 15.1 to 15.6) plus the four provider entries. Status counts: {'FULL_CONTENT_REVIEWED': 43}.
+Rows: 43 = 1 preamble + 30 top-level sections + 12 subsections (9.1, 9.2, 15.1 to 15.6 and the four provider entries, which are part of the 12). Status counts: {'FULL_CONTENT_REVIEWED': 43}.
 
 ## 3. Provider and API-surface entries (all within section 12)
 
