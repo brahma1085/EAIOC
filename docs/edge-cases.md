@@ -6253,7 +6253,7 @@ Every case below traces to `architecture.md` §47, `interfaces.md` §43 (INTF-06
 **Detection:** `get_deletion_propagation_status(deletion_id)` (INTF-064) is polled until `verified = true` or `surfaces_pending`/`surfaces_holding_data` is empty.
 
 **Expected Behavior:**
-1. Deletion propagates to all six documented `DataSurface` types: `CACHE_EXACT`, `CACHE_SEMANTIC`, `MEMORY`, `LEDGER`, `LOG`, `TRACE`, `CHECKPOINT`.
+1. Deletion propagates to all seven documented `DataSurface` types: `CACHE_EXACT`, `CACHE_SEMANTIC`, `MEMORY`, `LEDGER`, `LOG`, `TRACE`, `CHECKPOINT`.
 2. `DeletionPropagationReport.surfaces_holding_data` explicitly lists any surface still holding derived data and why (`SurfaceHoldRecord.reason`) — e.g., a checkpoint within its retention window that legitimately still needs the data for an in-progress resume.
 3. Propagation status is verifiable, not merely asserted — a caller can confirm actual completion via `get_deletion_propagation_status()`.
 
@@ -6268,7 +6268,7 @@ Every case below traces to `architecture.md` §47, `interfaces.md` §43 (INTF-06
 - `dge.deletion_surfaces_pending.count` (deletion_id)
 
 **Testing Requirements:**
-- Integration test: Seed data across all six `DataSurface` types for one subject, issue `request_deletion()`, and assert `DeletionPropagationReport` accurately reflects cleared vs. pending vs. holding surfaces.
+- Integration test: Seed data across all seven `DataSurface` types for one subject, issue `request_deletion()`, and assert `DeletionPropagationReport` accurately reflects cleared vs. pending vs. holding surfaces.
 
 ---
 
