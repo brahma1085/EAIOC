@@ -1014,3 +1014,65 @@ Independent review: no Reviewer or Verifier pass was run (the configured agents 
 | 95 | `docs/scratch/EAIOC_Tech_Stack_Brainstorming_Conversation.txt` | Supporting or non-product material | NOT-APPLICABLE | Non-authoritative brainstorming or critique |
 | 96 | `docs/security.md` | Product design document | PARTIALLY-CONTENT-REVIEWED | §12.5, §13.3, §35 and counts (S4-16, S4-20, S4-21); remaining sections not content-reviewed |
 | 97 | `docs/strategy/control-plane-stress-test.md` | Supporting or non-product material | NOT-APPLICABLE | Non-authoritative brainstorming or critique |
+
+## S4-25. Continuation 15 — Batch A review, partial Batch B, dashboard (2026-12-22; documentation only; every commit pushed and verified against origin/main)
+
+**1. Baseline.** Local `main` clean and equal to `origin/main` at `dcefdc8` (S4-24); `docs/execution-plan.md` v1.1.57, not modified; 97 tracked Markdown and text files.
+
+**2. Outcome.** Partially completed. Batch A: A1 and A2 completed; A3 and A4 completed only for the ranges listed. Batch B and Package E: not completed (structural and aggregate checks only). The two-batch plan was not finished within this run, and no whole-product claim is made.
+
+**3. Batch A results.**
+| Package | Reviewed at content level | Result |
+|---|---|---|
+| A1 `architecture.md` §44 | All of §44.1 to §44.12: every section number in the tables resolved to a heading and a semantic match of the named component (102 targets checked; the only mismatches were series labels such as "CE series"); the 53 AC criteria of §39 already matched the Specification; §44.12 objective titles are abbreviations of the Specification's 35 | No defect |
+| A2 `quality-gates.md` | The whole document: §1 to §3, QG-001 to QG-010 (all fields), Algorithms A to J, §6.4, §6.5, §7 to §29, matrices 1 to 6; enum members of `ValidatorSpec` and `VerifierDescriptor` checked against `interfaces.md` §17 and §43.9; every EC-to-scenario coverage claim in §26.6 compared with `scenario-matrix.md`'s reconciliation rows (all match, including the four PARTIALLY COVERED ones); fallback actions match `FallbackAction` (§22.1); numeric-threshold scan found no unlabelled value | Two corrections (below). The "(not yet generated)" lines of §25 are covered by the canonical snapshot note that closed F7-2 and are not re-edited |
+| A3 `provider-matrix.md` | §11 (coverage scope), PROV-003 (Azure) entry, Gemini Developer API entry header, Source Gaps and Contradictions (rows `PROVMTX-01` to `-04`) | Scope statements consistent with the approved scope (Gemini Developer API only; Vertex AI NOT ASSESSED; Azure illustrative); no vendor claim added; no external research. §3, §4 to §10, §12 Anthropic and OpenAI entries, §13 to §21 were not read at content level |
+| A4 `cache-strategy.md` | §10 invalidation table, Appendix A (compared line by line with `interfaces.md` §6.1 to §6.4), the numeric-duration scan | One correction (below). §1 to §9, §11 to §35 were not read at content level; the tenant-only versus organization scope question stays with D10-01 and was not normalized |
+
+**4. Batch B and Package E (partial).** `edge-cases.md`: 222 unique IDs; every entry's header table carries Severity; severity recounted from the entry headers: CRITICAL 55, HIGH 127, MEDIUM 35, LOW 5, equal to the stated footer. `scenario-matrix.md`: 273 unique scenario IDs, every cited edge case resolves. The S4-24 finding that 120 edge cases lack a "Safety Implications" field and 5 lack a "Fallback" field was re-examined: the required fields are listed in root `CLAUDE.md`'s edge-case format rule, which makes them a document convention rather than a requirement from an approved product source, and the values cannot be derived; it stays an authoring decision (not invented). No scenario or edge-case body was reviewed at content level in this run, no new file was reviewed in Package E, and the whole-product traceability view was not built.
+
+**5. Corrections (each separately committed, pushed, `HEAD` = `origin/main` verified).**
+| Finding | Source | File | Commit |
+|---|---|---|---|
+| "verified at line N" citations drifted (`EC-063` now line 2455, not 2440; `SCN-QUAL-003` line 5577, not 5575) | `edge-cases.md`, `scenario-matrix.md` | `quality-gates.md` | `c99a195` |
+| §9.3 lists `TASK_SUCCESS_CHECK` under "Suggested `ValidatorSpec`" though it is a `VerifierDescriptor.verifier_type` (INTF §43.9), absent from the `ValidatorSpec` enum (INTF §17) | `interfaces.md` §17, §43.9 | `quality-gates.md` | `6cf3557` |
+| Appendix A, stated to reproduce `interfaces.md` §6.1 to §6.4 verbatim, lacked `APPLICATION` in `CacheWriteRequest.cache_type` and `TRUST_CHANGE` in `CacheInvalidationRequest.reason`; synchronized; the `TRUST_CHANGE` cascade and affected-types cells recorded UNRESOLVED because no source states them | `interfaces.md` §6.4 | `cache-strategy.md` | `d8ff292` |
+Independent review: not performed. The configured Architect, Reviewer and Verifier agents are code-oriented (their instructions target `control_plane/` implementation); no suitable independent documentation reviewer was available, so these corrections are bounded self-checked (each compared line by line with its source) and are not labelled independently verified.
+
+**6. Findings left open.** TMG/XEC tenant-scope contradiction (`INTF43-GOV-SCOPE`, D10-04) and the `OptimizationDecisionOutcome` versus quality-outcome name overlap: unchanged and unresolved, as recorded in S4-24. `TRUST_CHANGE` cascade and affected cache types: UNRESOLVED, source silent (Architect-owned contract question; relates to D10-01).
+
+**7. Gap movement and dashboard.**
+| Canonical register | S4-24 | S4-25 |
+|---|---:|---:|
+| Resolved | 53 | 53 |
+| Partial | 12 | 12 |
+| Open | 1 | 1 |
+| Blocked | 11 | 11 |
+| Product Owner decision | 24 | 24 |
+| Not applicable | 1 | 1 |
+| Total (102 unique IDs, recomputed) | 102 | 102 |
+Closure 53/102 = 51.96% (52.48% excluding N/A); unresolved/partial 48; gross closures 0, partial advances 0, new rows 0, reclassifications 0. Domain matrix unchanged from S4-20 section 4. All 13 PARTIAL and OPEN rows were re-checked against this run's evidence (including §43.3/§43.5 and the cache appendix); none gains a satisfied criterion, and their classes in S4-23 section 4 stand. The 11 BLOCKED and 24 PO rows are unchanged.
+
+| Product-document progress (separate from canonical closure) | S4-24 | S4-25 |
+|---|---:|---:|
+| Tracked Markdown and text files | 97 | 97 |
+| Product-relevant files (core authority and product design/behaviour documents, ADR files) | 25 | 25 |
+| Product-relevant files content-reviewed end to end in this programme | 0 | 1 (`quality-gates.md`) |
+| Partially content-reviewed | 9 | 9 (`quality-gates.md` leaves, `provider-matrix.md` joins) |
+| Content-reviewed in a prior run, named scope only | 3 | 3 |
+| Identifier-only | 10 | 10 |
+| Not content-reviewed | 5 | 4 |
+| Source-determined defects found and corrected this continuation | 5 | 3 |
+| Verified-no-defect ranges recorded | several | architecture §44, quality-gates whole, edge-case severity totals, provider-matrix §11 |
+| Cross-document contradictions resolved | 0 | 0 (one drift removed: cache Appendix A) |
+Counts of corrections are not comparable as a trend; they depend on which ranges were read.
+
+**8. Decision docket.** D10-01 to D10-14 and D11-01 unchanged and NOT APPROVED. No ADR, gate, execution unit, Specification or plan change.
+
+**9. Commits (pushed, `HEAD` = `origin/main` verified after each).** `c99a195`, `6cf3557`, `d8ff292`, register section Y `5079fd0`; this report entry is committed separately.
+
+**10. Remaining work (separated).** *Source-resolvable, no decision needed:* content review of `cache-strategy.md` §1 to §9 and §11 to §35, `provider-matrix.md` §3 to §10 and §12 to §21, the bodies of `scenario-matrix.md` and `edge-cases.md`, and the remaining Package E documents; the whole-product traceability view. *Needs a decision:* D10-01, D10-03, D10-04, D10-12, D11-01, the edge-case optional-field convention. *Needs research, measurement or implementation evidence:* the blocked rows as in S4-20 section 6.
+
+**11. Completion statement.** The corrections are complete and verified against `origin/main`. S4-25 is **incomplete** against Batch B, Package E and parts of Batch A; whole-product documentation completeness is not established.
+
+**12. Not done.** No code, test, build, benchmark, provider call, research, measurement, execution unit, gate, ADR approval, owner decision, Specification edit or execution-plan change.
