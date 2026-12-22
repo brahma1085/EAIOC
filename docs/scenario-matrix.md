@@ -12225,7 +12225,7 @@ PS §51.11 (abnormal scenarios: "Policy violation detected at resume")
 
 **Traceability:**
 - Problem Statement: §51.2
-- Engineering Specification: §41.2.2, §41.2.11
+- Engineering Specification: §41.2.2, §41.9
 - Architecture: §46.2.2 (CVM); §46.2.11 (SRP)
 - Interfaces: INTF-051 (CVM); INTF-060 (SRP)
 - Conventions: §16.2
