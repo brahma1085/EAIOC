@@ -12127,7 +12127,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 
 **Traceability:**
 - Problem Statement: §51.2
-- Engineering Specification: §41.2.3, §41.2.8
+- Engineering Specification: §41.2.3, §41.8
 - Architecture: §46.2.3 (WVM); §46.2.8 (PRV)
 - Interfaces: INTF-052 (WVM); INTF-057 (PRV)
 - Conventions: §16.2
