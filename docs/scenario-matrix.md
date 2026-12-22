@@ -8177,7 +8177,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 - Problem Statement: §52.13 (H13)
 - Engineering Specification: §42.13
 - Architecture: §47.2.4; §46.2.12 (SPM)
-- Interfaces: INTF-066 §43.4; INTF-061 §42.5 (Supersession Manager)
+- Interfaces: INTF-066 §43.4; INTF-061 §42.12 (Supersession Manager)
 - Conventions: §13.9
 - Edge Cases: EC-180 (Approval resolves after the execution it gates was already superseded or cancelled)
 
