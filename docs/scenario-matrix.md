@@ -6469,7 +6469,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Priority:** P1
 **Automation Candidate:** integration test
 
-**Source Requirements:** ARCH §46.3 (5 SUSPENDED substates)
+**Source Requirements:** ARCH §46.3 (SUSPENDED substates; this scenario covers the five original interruption causes, the section now lists eight substates)
 
 **Initial State:** Execution `EXECUTING`.
 **Trigger:** Five parallel test cases, one per interruption cause: user cancellation, provider outage, budget exceeded, security policy change, permission scope reduction.
