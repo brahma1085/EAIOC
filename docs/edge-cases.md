@@ -3468,7 +3468,7 @@ The edge cases in this section arise from conditions the static pipeline model (
 | Likelihood | MEDIUM |
 | Reversible | YES |
 
-**Scenario:** `reconcile(execution_id)` is called before a step proceeds. One or more of the six checks in ARCH §46.2.5 (context version, policy version, workflow version, `completed_actions` consistency, token ledger budget, model availability) fails, returning `MUTATION_DETECTED`.
+**Scenario:** `reconcile(execution_id)` is called before a step proceeds. One or more of the six checks in ARCH §46.2.5 (context version, policy version, workflow version, `completed_actions` consistency, token ledger budget, model availability) fails (returning `MUTATION_DETECTED` for the three version dimensions, per interfaces §42.5).
 
 **Trigger:** Any of the six reconciliation dimensions changing since the last successful reconciliation.
 
@@ -3487,7 +3487,7 @@ The edge cases in this section arise from conditions the static pipeline model (
 - `reconciliation.mutation_detected.count` +1, tagged by dimension
 
 **Testing Requirements:**
-- Test: For each of the six reconciliation dimensions, mutate it and call `reconcile()` → assert `MUTATION_DETECTED` and that the caller blocks.
+- Test: For each of the six reconciliation dimensions, mutate it and call `reconcile()` → assert the status of interfaces §42.5 (`MUTATION_DETECTED` for `CONTEXT_VERSION`/`POLICY_VERSION`/`WORKFLOW_VERSION`; `PRECONDITION_FAILED` for `COMPLETED_ACTIONS_CONSISTENCY`/`TOKEN_BUDGET`/`MODEL_AVAILABLE`), the failing check in `blocking_checks`, and that the caller blocks.
 
 ---
 
