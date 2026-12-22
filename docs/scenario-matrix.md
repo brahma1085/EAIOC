@@ -2475,7 +2475,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Traceability:**
 - Problem Statement: §4 DA-014 (Agent Loop Cost/Token Controller); §37 AL-002
 - Engineering Specification: §12.2 (AL-002 — Loop Waste Detector)
-- Architecture: §22 (Developer-Agent pipeline); §46 (AL-002)
+- Architecture: §22 (Developer-Agent pipeline); §18.2 (AL-002)
 - Interfaces: INTF-025 §13.3 (CodingAgentLoopController)
 - Conventions: §23 (DA-014 row)
 - Edge Cases: EC-045 (Agent Loop Detected But No Loop-Breaking Mechanism) — same failure family, generalized here to the coding-agent-specific loop controller.
