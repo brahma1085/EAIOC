@@ -4250,7 +4250,7 @@ The edge cases in this section arise from conditions the static pipeline model (
 
 **Why It Matters:** Without this check, a naive resume would re-run the remaining "steps" in the original plan even though they are no longer necessary, wasting cost and risking duplicate side effects for steps that were only placeholders for confirmation.
 
-**Detection:** RCO's resume protocol step 9 (ARCH §46.2.13): "If objective already satisfied: `RESULT_ALREADY_AVAILABLE`."
+**Detection:** RCO's resume protocol step 8 (ARCH §46.2.13): "If objective already satisfied: `RESULT_ALREADY_AVAILABLE`."
 
 **Expected Behavior:**
 1. RCO evaluates whether `completed_actions` already satisfies the task objective before resuming execution of remaining steps.
