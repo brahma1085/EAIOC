@@ -781,10 +781,10 @@ Every edge case follows this structure:
 
 **Why It Matters:** The model may generate code for deprecated endpoints.
 
-**Detection:** For `content_type` = DOCUMENT or CODE_FILE with versioning metadata: enforce `preserve_canonical = MOST_RECENT` by default.
+**Detection:** For `content_type` in { TEXT, MARKDOWN, CODE } (documents and code files) with versioning metadata: enforce `preserve_canonical = MOST_RECENT` by default.
 
 **Expected Behavior:**
-1. When `source_version` or `created_at` is available: always apply `preserve_canonical = MOST_RECENT` for versioned content.
+1. When `source_version` or `timestamp` is available: always apply `preserve_canonical = MOST_RECENT` for versioned content.
 2. Log which version was retained and which removed.
 
 **Fallback/Recovery:** If version metadata is absent, retain both items (conservative).
