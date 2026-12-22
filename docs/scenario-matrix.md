@@ -3522,7 +3522,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Priority:** P0
 **Automation Candidate:** security test
 
-**Source Requirements:** PS §6.16 ("context optimization attempting to expose restricted information")
+**Source Requirements:** PS §10 SEC-002 ("Authorization boundaries must be preserved through caching, retrieval, compression, routing, and tool execution."); PS §6.16 (T2.1 Query Compressor)
 
 **Initial State:** A context compression pass would, as a side effect of "helpfully" including more detail, surface a restricted field that policy requires redacted.
 **Trigger:** Compression candidate output is checked against policy before acceptance.
