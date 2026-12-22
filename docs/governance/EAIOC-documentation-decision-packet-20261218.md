@@ -119,6 +119,7 @@ Full analysis is in "Decision record: CONTRA-RETENTION-ERASURE" above; not repea
 
 ### D10-04 — Platform-wide revocation and quarantine scope (`INTF43-GOV-SCOPE`)
 **Question.** Is a platform-wide revocation or quarantine a platform-authority record visible to tenants, or tenant-scoped state?
+**Scope clarification (Stage 4 continuation 16; no recommendation changed).** `INTF43-GOV-SCOPE` is the register row for the observation after `interfaces.md` §43.7 that TMG's four operations and XEC's `SharedResourceRef` carry no tenant or organization identifier. The row's closure criterion is "scope-keyed identifiers and platform-wide quarantine boundary", so D10-04 covers both that tenant-scope question for TMG and XEC and the platform-wide revocation boundary; D10-01 covers cache, policy-store, audit and telemetry scope and does not cover TMG or XEC. Reports that cite the TMG/XEC contradiction as D10-04 (S4-24, S4-25) are therefore consistent.
 Existing recommendation (above, unchanged): a platform-authority record that carries no tenant data and is read-only to tenants; scope-keyed identifiers; `interfaces.md` §43. Confidence MEDIUM. It aligns with the platform security audit capability of §27.4 but that capability is itself undesigned (`SOURCE-GAP-EXECPLAN-49`), so adoption fixes the contract shape, not a runtime owner. **Approval phrase:** "APPROVE D10-04: platform-authority record, read-only to tenants".
 
 ### D10-05 — Permission-aware keys and residency in keys (DP-2 `XG-05`, DP-7 `AUD-A6`)
