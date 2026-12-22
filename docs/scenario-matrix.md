@@ -6949,7 +6949,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 - Problem Statement: §51.10
 - Engineering Specification: §41.10
 - Architecture: N/A — not applicable to this scenario.
-- Interfaces: INTF-044 §26.2 (RetryPolicy); INTF §26.1 (Cancellation)
+- Interfaces: INTF-044 §26.2 (RetryPolicy); INTF §26.1 (Idempotency Requirements: ToolInvocationRequest tool_call_id, idempotent: false flag)
 - Conventions: §11.5, §4.5
 - Edge Cases: EC-112 (Retry After a Transient Failure Would Repeat a Non-Idempotent Action), EC-131 (Non-Idempotent Side Effect May Have Completed Before Interruption Was Recorded)
 
