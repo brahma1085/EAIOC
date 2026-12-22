@@ -186,7 +186,7 @@ This section adds evidence gathered in Stage 4 continuations 18 and 19 (S4-28, S
 **Options (unchanged, from the docket).** A EXACT-only minimum; B organization in every namespace; C tenant-only keys with the entry pair; D defer. No new option is introduced.
 **Impact.** As the docket: request-schema additions (or a `scope` input), key length, versioned additive change; isolation stronger under B. S4-29 adds no new cost evidence.
 **Unresolved assumptions.** Whether the supplemental `SCN-TSC` scenarios, which are unreviewed drafts, may be cited as support; whether "user/workspace" dimensions are required (the docket recommends not).
-**Readiness.** Ready for the Product Owner. It is the first in the docket's own order; no Architect input is required for it.
+**Readiness.** Ready for the Product Owner. It is the first in the docket's own order; the docket's decision owner is "Product Owner + Architect" (DP-1), and S4-29 raised no new Architect question that must be answered before it, but the Architect's part of DP-1 is not shown as done anywhere.
 
 ### Brief for D10-05 — Permission-aware keys and residency in keys
 **Existing status.** AWAITING PRODUCT OWNER REVIEW — NOT APPROVED (DP-2 Option A, DP-7 Option A, MEDIUM; depends on D10-01 for the namespace form).
