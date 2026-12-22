@@ -6773,7 +6773,7 @@ Every case below traces to `architecture.md` §47, `interfaces.md` §43 (INTF-06
 
 **Trigger:** A significant delay between approval grant and dispatch, during which a policy update or context mutation occurs.
 
-**Why It Matters:** The Problem Statement's edge-case taxonomy explicitly calls out "approval applies to one version but action uses another" as a required case. An approval granted for one version of an action must not be silently treated as covering a materially different version.
+**Why It Matters:** ARCH 47.2.4 records a policy/version snapshot with each approval request (INTF 43.4 ApprovalRequest.policy_version), so an approval is bound to the version it was granted against. An approval granted for one version of an action must not be silently treated as covering a materially different version.
 
 **Detection:** At dispatch time, the current policy/context version is compared against the version recorded in the `ApprovalRequest`; a mismatch beyond a configured tolerance invalidates the approval for that dispatch.
 
