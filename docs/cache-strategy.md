@@ -436,8 +436,7 @@ Restated exactly from `architecture.md` §15.3:
 | `DEPENDENCY_CHANGE` | CL-003 "Symbol changed"/"External data changed" | `true` | `CONTEXT`, `TOOL_RESULT`, `EMBEDDING`, `CACHE-004`/`007` most directly |
 | `BRANCH_CHANGE` | CL-003 "Branch changed" | `true` for repository-scoped entries | `CONTEXT` (repository maps, DA-003), `TOOL_RESULT` (repository-metadata tools) |
 | `POLICY_CHANGE` | Policy-version update (`EC-027`) | `true` | `EXACT` (cached system prompts), `SEMANTIC` |
-
-`TRUST_CHANGE` (added to `interfaces.md` §6.4 in Stage 4 continuation 8) has no row above: the interface states only that entries derived from a quarantined or flagged source are invalidated by provenance, and no source states its `cascade` value or the cache types it affects. Those two cells are **UNRESOLVED**, not derived here (Stage 4 continuation 15).
+| `TRUST_CHANGE` (added to `interfaces.md` §6.4 in Stage 4 continuation 8; SCN-CMP-092) | A source tool or content is quarantined (EC-172) or flagged by post-hoc detection (EC-185) | `true` — **DERIVED**: the interface comment says entries derived from the source "are invalidated by provenance", and invalidating dependents is what `cascade` denotes; no source states the flag value | `SEMANTIC` — **SOURCE-STATED** (`edge-cases.md` EC-208 Expected Behavior 2: "all semantic-cache entries derived from it are invalidated"). `APPLICATION`, `CONTEXT` — **DERIVED** by this document's own extension (§13.3 item 1); EC-208 does not name them. `TOOL_RESULT`, `EMBEDDING` entries derived from the quarantined source — **UNRESOLVED**: no source states them |
 
 This document supplies the concrete cascade policy DA-024 (Context Invalidation Engine, `optimization-catalog.md`) executes — it does not redefine DA-024's own algorithm. `DA-024`'s stated fallback ("on invalidation-propagation failure, the conservative choice is to over-invalidate... never to under-invalidate") is the correctness principle this cascade must honor: a missed invalidation (`EC-023`) is a correctness bug, never an acceptable trade-off.
 
@@ -563,6 +562,8 @@ SRP's own algorithm (`architecture.md` §46.2.11) is not redefined here. Per typ
 | `TOOL_RESULT` | Dependency-change event subscription (via DA-024) |
 | `EMBEDDING`/`CONTEXT` | Dependency/source-version comparison |
 | `APPLICATION` | Whichever of the above applies per the artifact's own dependency structure |
+
+> **Source basis for the `PROVIDER_NATIVE` row and its link to the T1.6 question (Stage 4 continuation 17; resolves nothing, records the evidence).** `architecture.md` §46.2.11 gives SRP's inputs as cache hit events from **T1.6, T1.7 and T3.3**, and its detection methods list "Prompt cache: `policy_version` comparison on every hit"; it lists no provider-native hit event. The `EXACT`/`PROVIDER_NATIVE` pairing in the first row is therefore this document's own grouping: it is source-supported for `EXACT` only if T1.6 is the EAIOC-owned exact cache, and for `PROVIDER_NATIVE` only if T1.6 "Prompt Cache" is read as covering the provider's prefix cache. CACHE-005 states Revalidation N/A (provider-managed), which is consistent with the architecture's SRP inputs. The two statements are not reconciled by any approved source. **UNRESOLVED — narrow Architect question (not a Product Owner decision):** is architecture T1.6 "Prompt Cache" (a) the EAIOC-owned exact cache, (b) the provider-native prefix cache, or (c) both; and does SRP's `policy_version` comparison apply to provider-native hits? The answer also decides which cache type `interfaces.md` §22.2, the event inventory and the latency table (relabelled in Stage 4 continuation 12/15) attach to T1.6.
 
 **Never serve a stale result silently.** On a stale detection, SRP's possible actions — `REVALIDATE`, `REFETCH`, `RECOMPUTE`, `BYPASS`, `INVALIDATE` — are SRP's to choose; this document's obligation is only to ensure the cache layer emits the `StaleResultEvent` SRP needs to make that choice, and to never suppress a stale signal to preserve an apparent hit rate.
 
@@ -697,7 +698,7 @@ function invalidate(trigger):
     emit(InvalidationEvent, trigger, affected.count)
 ```
 
-This pseudocode is illustrative of the ordering this document specifies; it introduces no field or method not already present in `interfaces.md` §6.
+This pseudocode is illustrative of the ordering this document specifies. It introduces no member of the §6 `CacheStore` contract (`interfaces.md` §6.1–6.4). Its helper names (`index.find_candidates`, `select_best`, `passes_four_check_gate`, `eligibility_pipeline_passes`, `expected_cache_benefit`, `cache_cost`, `dependency_graph.resolve`) are not interface members of any document, and its calls to `pii_classifier` and `cis` stand for `PIIClassifier` (INTF-040) and `ContentIntegrityScreen` (`interfaces.md` §43.5, `screen()`), whose exact member names it does not claim to match (corrected Stage 4 continuation 17; the earlier sentence said no method outside §6 was introduced).
 
 ---
 
