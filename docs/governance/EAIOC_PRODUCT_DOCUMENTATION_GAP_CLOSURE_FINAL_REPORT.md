@@ -671,3 +671,95 @@ No Java, production source code, execution-plan authorization state, ADR or capa
 
 **Net gap movement:** 2 canonical rows closed under their explicit evidence-limitation criteria; 1 composite alignment row advanced OPEN → PARTIAL; 0 new gaps; 0 Product Owner decisions made; 0 blocked rows unblocked. `SOURCE-GAP-EXECPLAN-45`, `SOURCE-GAP-EXECPLAN-52`, provider research dependencies and all production execution gates remain in their recorded states.
 
+
+## S4-20. Continuation 10 — product-wide gap resolution cycle (2026-12-22; documentation only; every commit pushed and verified against origin/main)
+
+**Scope and method.** Worked from the S4-19 repository state. Reused all earlier research; no market, competitor or provider research was repeated, and no provider source was read this cycle (see "Not done and why"). No Java, build file, test, benchmark, provider call, ADR, execution unit or Capability Gate was touched, and no Product Owner decision was made or implied.
+
+### 1. Starting point and reconciliation
+Local `main` was clean and 17 commits behind `origin/main` (`4bd1f6d`) with nothing ahead; it was fast-forwarded. `docs/execution-plan.md` is v1.1.57. Section S parses to 102 unique canonical IDs, 53 resolved, 12 partial, 1 open, 11 blocked, 24 Product Owner decisions, 1 not applicable. Two metadata defects were found and corrected without changing any disposition: Section S's arithmetic line and domain table still carried continuation 8 and S4-18 figures and contradicted the rows beneath them (`8c7e94d`), and the decision packet title still said "scratchpad" (`c076814`). The register title and authority text already said the repository copy is canonical.
+
+### 2. Work completed (source-resolvable; each a separate commit)
+| Gap / sub-finding | Exact correction | Source basis | File | Commit |
+|---|---|---|---|---|
+| `EXECPLAN-52` N-1 | `MemoryStore.retrieve` takes `scope: TenantIsolationContext` first; a note records what is not decided (the other `MemoryStore` operations, the TS-3 list omitting §16) | `MemoryRetrievalRequest.organization_id` already says it "must equal the explicit `scope` input"; sibling reads in §5 and §15 take `scope` first. DERIVED | `interfaces.md` §16 | `d6030ca` |
+| `EXECPLAN-52` R-a | The §27.1 Memory row names the carried pair; a note records that the Policy store, Audit log and Telemetry rows stay tenant-only because no source defines an organization dimension for them | `MemoryEntry`/`MemoryRetrievalRequest` carry the pair (TS-7, TS-10 register). DERIVED | `interfaces.md` §27.1 | `142e697` |
+| `EXECPLAN-52` R-e residual | `T1`/`T2`/`T3` layer labels and examples in §3.1 and the `t2_cache/`/`t3_inference/` directory comments aligned to `architecture.md` §10–13; no rename | Architecture ranks above Conventions (document header); G1/`CONTRA-EXECPLAN-03` precedent. DERIVED | `conventions.md` | `783cec2` |
+| `EXECPLAN-52` R-e residual | Three residual `T0.x` rows in `interfaces.md` (§22.2, latency table, traceability table) and "T0 gateway" in `conventions.md` §3.2 relabelled to the pre-pipeline wording; no behavior change | Same precedent | `interfaces.md`, `conventions.md` | `b7e5950` |
+| `SOURCE-GAP-SECURITY-03` | `security.md` §12.5 and the §35 row now cite `EC-186` Expected Behaviors 2 and 3 (the truncation exemption is source-stated; the rewriting boundary is "an explicit policy decision") | `edge-cases.md` EC-186 | `security.md` | `db00600` |
+
+Validation for each commit: `git diff --check` clean, diff scope inspected, line endings preserved (no CRLF added), pushed, `origin/main` compared with local `HEAD`. These are documentation checks; no build or test was run and none is claimed.
+
+### 3. Gap movement
+No row changed disposition this cycle, and the closure ratio is unchanged: 53/102 = 51.96% (53/101 = 52.48% excluding N/A); unresolved/partial 48. Gross closures 0; partial advances 1 (`EXECPLAN-52`, residual narrowed); new rows 0; reclassifications 0.
+
+| Disposition | S4-19 | Now | Change |
+|---|---:|---:|---:|
+| Fully resolved | 53 | 53 | 0 |
+| Partial | 12 | 12 | 0 |
+| Open | 1 | 1 | 0 |
+| Blocked | 11 | 11 | 0 |
+| Product Owner decision | 24 | 24 | 0 |
+| Not applicable | 1 | 1 | 0 |
+| **Total** | **102** | **102** | **0** |
+
+### 4. Domain matrix (recomputed from the 102 rows of Section S)
+| Domain | Records | Resolved | Partial | Open | Blocked | PO | N/A |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| A — Product definition | 1 | 0 | 1 | 0 | 0 | 0 | 0 |
+| B — Requirements and traceability | 12 | 10 | 2 | 0 | 0 | 0 | 0 |
+| C — Architecture | 11 | 7 | 2 | 0 | 2 | 0 | 0 |
+| D — Interfaces | 14 | 8 | 2 | 0 | 0 | 4 | 0 |
+| E — Cache, identity and security | 19 | 5 | 0 | 0 | 2 | 12 | 0 |
+| F — Optimization catalogue | 4 | 3 | 0 | 0 | 0 | 1 | 0 |
+| G — Agent optimization | 2 | 2 | 0 | 0 | 0 | 0 | 0 |
+| H — Inference optimization | 1 | 1 | 0 | 0 | 0 | 0 | 0 |
+| I — Provider and accounting | 11 | 3 | 2 | 0 | 5 | 1 | 0 |
+| J — Quality and evaluation | 5 | 2 | 1 | 0 | 0 | 2 | 0 |
+| K — Observability and governance | 11 | 4 | 1 | 1 | 2 | 3 | 0 |
+| L — Scaling, operations and execution | 11 | 8 | 1 | 0 | 0 | 1 | 1 |
+| **Total** | **102** | **53** | **12** | **1** | **11** | **24** | **1** |
+
+### 5. Open and partial rows — residual, owner, evidence, next action
+| Row | Unresolved question | Owner | Evidence or decision needed | Next action |
+|---|---|---|---|---|
+| `SOURCE-GAP-SECURITY-02/-03/-04/-05` (OPEN) | `-02` interval default; `-03` re-screen boundary policy; `-04` inherited ARCH-01; `-05` tenant-scope mechanisms | Product Owner (policy); Architect (design) | Owner policy values (D10-03); `-05` needs the design of `SOURCE-GAP-EXECPLAN-46/-47/-49/-53` | Decision D10-03; `-05` stays blocked on design and implementation. Possible reclassification of this grouped row after the owner reviews the docket |
+| `EXECPLAN-51 / R-c` | Pair check on every cache type, request schemas, `cache_allowed` for all seven types | Architect (DP-3), Product Owner | DP-1 and DP-3 decisions | D10-01 |
+| `EXECPLAN-52` residual | Policy/audit/telemetry organization dimension; other `MemoryStore` operations; TS-3 omission of §16; un-audited T1.x/T2.x/T3.x row labels | Architect; Product Owner for scope | D10-01 for scope; an audit of the remaining row labels is source-resolvable work | Next source-resolvable batch |
+| `D6` | D-07 approval basis | Product Owner | DP-6 | D10-14 |
+| `XG-03` | OpenAI usage inclusion and failure billing | Provider-research owner | Official billing and usage documentation with a preserved dated record and an independent second read (D-34) | Research, not run |
+| `AUD-A12 … CONV2-14` | `CONV2-13` latency budget; cache-key canonicalization/hash procedure | Measurement owner; Architect | A measurement (separately authorized) and a design choice | Needs authorization; design request in D10-01 |
+| `Master Plan v0.5` | MPD-05 and v0.6 adoption | Product Owner | Owner decision | D10-14 |
+| `D-07, D-37..D-40, D-44, D-35, MPD-11/14, Requests A/B` | Open owner decisions as recorded | Product Owner | Owner decisions | D10-14 |
+| `F6-1..3, F7-3, F7-4, AUDIT-NINE-SIX` | Independent confirmation and item-level freshness | Provider-research owner | Preserved primary-source reads | Research, not run |
+| `ARCH38-CONFIG-HOME` | Policy-level defaults | Product Owner | Owner decision | D10-08 |
+| `ARCH43-SCALE-LABEL` | Spec §36.3 counterpart | Product Owner (authorize a Spec patch revision) | Authorization | D10-12 (exact proposed change given) |
+| `OBS-SUCCESSMETRIC-CARRIERS` | Four shared definitions; partial carriers; `SOURCE-GAP-EVAL-01` | Product Owner; Architect | Owner definitions | D10-09 |
+| `EVAL-ALGO-CONTRACT` | `EvaluationComparison.evidence` PROPOSED | Product Owner | Adoption | D10-10 |
+
+### 6. Blocked inventory (11 rows, all unchanged)
+| Row | Blocker | Evidence that would unblock | Next action type |
+|---|---|---|---|
+| `CCH-AUD-08` | No eviction, size or SLO benchmark | A measured benchmark | Measurement, needs separate authorization |
+| `CCH-AUD-14` | No official provider-native-cache data-handling record | Official provider documentation, dated and preserved | Research |
+| `SOURCE-GAP-PROVMTX-02/-03/-04` | Reachable modules, context-window details, Azure pricing unevidenced | Official primary sources | Research (Azure scope: D10-13) |
+| `D-34 follow-ups` | Second reads and 30-day pricing freshness | Independent second read of each pricing fact | Research |
+| `E1-002B/E1-003B residual READ ×1` | One residual primary-source read each | The reads | Research |
+| `Vertex AI / Azure / AWS Bedrock` | Scope decision plus evidence | Owner scope decision, then primary sources | Authorization, then research |
+| `OpenAI mapping/cached-input/failure billing` | No authoritative billing evidence | OpenAI billing and usage documentation | Research |
+| `SOURCE-GAP-SECURITY-01` | CIS/re-screening validation needs a classifier and measured accuracy | Implementation and test evidence | Implementation and test, needs separate authorization |
+| `SOURCE-GAP-ARCH-02` | CIS/FTR mechanism is described, not shown | Implementation evidence | Implementation, needs separate authorization |
+| `ARCH-AUD-07` | Pair-verification ownership and implementation | An implementation owner and code evidence | Implementation, needs separate authorization |
+| `OBS-TSC-EVENTS` | Platform security audit capability undesigned (`SOURCE-GAP-EXECPLAN-49`) | A design, then implementation | Design authorization |
+
+### 7. Not done and why
+No provider source was read. Closing any provider row needs a dated, preserved official-source record and, under D-34, an independent second read; a single read by this session would leave every provider row partial or blocked and would add no closure. No measurement was run (`CONV2-13`, `CCH-AUD-08`). `F6-1..3` and `AUDIT-NINE-SIX` independent confirmation needs preserved artifacts that do not exist, so none is described as confirmed. The `interfaces.md` T1.x/T2.x/T3.x row labels in §22.2 and the latency table were not audited, so `EXECPLAN-52` is not claimed closed.
+
+### 8. Decision docket
+The ranked Product Owner Decision Docket (D10-01 to D10-14) is in the decision packet (`66ed55a`). It consolidates the 24 Product Owner rows and the owner decisions in partial rows into 14 decisions, each with the question, sources, options, a recommendation with confidence, impact, files, what stays blocked and an approval phrase. **AWAITING PRODUCT OWNER REVIEW — NOT APPROVED.**
+
+### 9. Commits (all pushed; each verified `HEAD` = `origin/main`)
+`8c7e94d` register Section S arithmetic and domain matrix; `c076814` packet authority header; `d6030ca` `MemoryStore.retrieve` scope; `142e697` §27.1 Memory row; `783cec2` conventions labels; `b7e5950` residual `T0.x` rows; `db00600` security.md EC-186 note; `66ed55a` decision docket; `671f9d9` register section T. This report entry is committed separately after them.
+
+### 10. Non-actions
+No Java, test, build file or provider adapter changed; no Maven, `mvn clean`, benchmark, network or provider call; no `EXE-*` or `REM-*` unit executed or authorized; no Capability Gate, ADR, source-gap or Product Owner decision approved or implied; the Problem Statement and Engineering Specification were not edited.
