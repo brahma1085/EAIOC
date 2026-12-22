@@ -8393,7 +8393,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Priority:** P0
 **Automation Candidate:** chaos test
 
-**Source Requirements:** PS §51 Domain AD (canonical example 1)
+**Source Requirements:** PS §51.11 (abnormal scenarios: permission change, policy hot-reload, provider outage, context overflow); this document Process step 3 (Domain AD compound example 1)
 
 **Initial State:** Context at 85% of budget (Tier 3/4 already compressed); execution mid-workflow.
 **Trigger:** In immediate succession: (a) user attaches a file with PII, (b) the selected model reports `OUTAGE_DETECTED`, (c) a restrictive security policy update arrives.
