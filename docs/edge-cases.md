@@ -7556,7 +7556,7 @@ Every case below traces to `architecture.md` §47, `interfaces.md` §43 (INTF-06
 
 **44.15 Compound Hardening Interactions**
 
-The Problem Statement explicitly requires meaningful compound conditions that test interactions between independent safeguards, not merely combined labels. Each case below defines a genuine interaction and its expected resolution.
+Problem Statement §51.11 mandates abnormal-scenario coverage (the Problem Statement contains no separate compound-case requirement); the cases below combine independent safeguards and test interactions between them, not merely combined labels. Each case below defines a genuine interaction and its expected resolution.
 
 ---
 
