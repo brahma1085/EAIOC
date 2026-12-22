@@ -4267,7 +4267,7 @@ The edge cases in this section arise from conditions the static pipeline model (
 
 ---
 
-**43.13 Optimization Failure vs. Security/Authorization/Policy Failure** — SPEC §41.10 · conventions.md §16.2 · ARCH §38 (Control Plane Invariants)
+**43.13 Optimization Failure vs. Security/Authorization/Policy Failure** — SPEC §41.10 · conventions.md §16.2 · scenario-matrix.md §40 (Control Plane Invariants); ARCH §30, §47.14
 
 ---
 
