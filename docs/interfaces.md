@@ -4785,7 +4785,7 @@ ApprovalResolution {
 }
 ```
 
-> **Note:** `requires_approval()` is policy/risk-driven per action — not every action routes through HAG. A non-designated action proceeds under the ownership model of §3.4/§43.10 without an approval gate. A pending approval follows the same suspension handling as any other interruption cause (§43.11's `SuspensionMarker`, §42.3 WVM).
+> **Note:** `requires_approval()` is policy/risk-driven per action — not every action routes through HAG. A non-designated action proceeds under the ownership model of §3.4/§43.10 without an approval gate. A pending approval follows the same suspension handling as any other interruption cause (`SuspensionMarker`, defined in §42.3 WVM; the HAG events `APPROVAL_REQUESTED` and `APPROVAL_RESOLVED` are in §43.11; reference corrected Stage 4 continuation 14).
 >
 > **Failure Behavior:** if the approval mechanism itself is unavailable, the gated action is blocked (fail-closed). On `timeout_at` expiry, the policy-defined default (deny, or escalate to a different approver) applies — never silent `APPROVED`.
 
