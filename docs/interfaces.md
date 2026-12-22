@@ -2533,10 +2533,12 @@ FallbackAction {
 | T1.x — Context pruning | RESTORE_ORIGINAL | Yes (fail-open) |
 | T1.x — Context compression | RESTORE_ORIGINAL | Yes (fail-open) |
 | T1.x — Context deduplication | RESTORE_ORIGINAL | Yes (fail-open) |
-| T2.x — Exact cache lookup | MISS (proceed) | Yes |
-| T2.x — Semantic cache lookup | MISS (proceed) | Yes |
-| T3.x — Model routing | DEFAULT_MODEL | Yes |
-| T3.x — LLM invocation | Provider cascade | Yes |
+| T1.6 Prompt Cache (exact-reuse cache; ARCH §11.4) — exact cache lookup (formerly labelled `T2.x`) | MISS (proceed) | Yes |
+| T1.7 Semantic Cache (ARCH §11.5) — semantic cache lookup (formerly labelled `T2.x`) | MISS (proceed) | Yes |
+| T0.1 Model Router (ARCH §10.1) — model routing (formerly labelled `T3.x`) | DEFAULT_MODEL | Yes |
+| LLM invocation with model cascade (ARCH §13.4 defines the cascade and assigns it no T-identifier; formerly labelled `T3.x`, which ARCH §13 uses for the agent-loop and tool stages; mapping UNRESOLVED, label left generic) | Provider cascade | Yes |
+
+> **Layer labels in this table and in the event, latency, availability, traceability and dependency tables below (Stage 4 continuation 11; `SOURCE-GAP-EXECPLAN-52` residual; DERIVED by documented precedence).** The legacy labels `T2.x` (cache) and `T3.x` (routing, invocation) conflicted with `architecture.md` §10–13: the exact and semantic caches are T1.6 and T1.7, the Model Router is T0.1, and T2.x/T3.x are the query-side and agent-loop/tool series. Architecture ranks above this document, so only the labels were corrected, as for `T0.x` and in `conventions.md` §3.1. Family-level `T1.x` rows that name a concrete component (pruner, deduplicator, compressor, reorderer) are valid generic references and are retained. The exact-to-T1.6 correspondence is DERIVED from §11.4's purpose; no component, interface or behavior changed.
 | OI.x — Optimization decision | PROCEED_WITHOUT_OPTIMIZATION | Yes |
 | CE.x — Context Engine | PASSTHROUGH | Yes |
 | TE.x — Tool executor | SKIP_TOOL | Yes |
@@ -2588,20 +2590,20 @@ ControlPlaneEvent {
 
 | Event Type | Source Component | Payload (key fields) |
 |---|---|---|
-| `CACHE_HIT` | T2.x-CACHE | `cache_type`, `similarity_score` |
-| `CACHE_MISS` | T2.x-CACHE | `miss_reason`, `cache_type` |
-| `CACHE_INVALIDATED` | T2.x-CACHE | `key`, `reason`, `cascade_count` |
-| `CONTEXT_PRUNED` | T1.x-PRUNER | `tokens_removed`, `quality_impact` |
-| `CONTEXT_COMPRESSED` | T1.x-COMPRESSOR | `tokens_before`, `tokens_after`, `ratio` |
-| `MODEL_SELECTED` | T3.x-ROUTER | `model_id`, `reason`, `confidence` |
-| `MODEL_ESCALATED` | T3.x-CASCADE | `from_model`, `to_model`, `trigger` |
+| `CACHE_HIT` | T1.6/T1.7 cache (was `T2.x-CACHE`) | `cache_type`, `similarity_score` |
+| `CACHE_MISS` | T1.6/T1.7 cache (was `T2.x-CACHE`) | `miss_reason`, `cache_type` |
+| `CACHE_INVALIDATED` | T1.6/T1.7 cache (was `T2.x-CACHE`) | `key`, `reason`, `cascade_count` |
+| `CONTEXT_PRUNED` | T1.9 Context Pruner (was `T1.x-PRUNER`) | `tokens_removed`, `quality_impact` |
+| `CONTEXT_COMPRESSED` | T1.8 Context Compressor (was `T1.x-COMPRESSOR`) | `tokens_before`, `tokens_after`, `ratio` |
+| `MODEL_SELECTED` | T0.1 Model Router (was `T3.x-ROUTER`) | `model_id`, `reason`, `confidence` |
+| `MODEL_ESCALATED` | Model cascade, ARCH §13.4 (no T-identifier; was `T3.x-CASCADE`) | `from_model`, `to_model`, `trigger` |
 | `TOOL_INVOKED` | TE.x-EXECUTOR | `tool_id`, `cached`, `filtered` |
 | `TOOL_SKIPPED` | TE.x-EXECUTOR | `tool_id`, `reason`, `expected_gain` |
 | `AGENT_EARLY_EXIT` | AL.x-LOOP | `reason`, `tokens_saved`, `iteration` |
 | `SUB_AGENT_SPAWNED` | AL.x-SPAWN | `spawn_id`, `objective`, `cost_estimate` |
 | `QUALITY_VIOLATION` | QV.x-VALIDATOR | `violation_type`, `fallback_action` |
 | `POLICY_VIOLATION` | POLICY-ENFORCER | `policy_id`, `rule_id`, `severity` |
-| `PROVIDER_UNAVAILABLE` | T3.x-ROUTER | `provider_id`, `fallback_triggered` |
+| `PROVIDER_UNAVAILABLE` | T0.1 Model Router (was `T3.x-ROUTER`; CAR extends T0.1, ARCH §46.2.10) | `provider_id`, `fallback_triggered` |
 
 ### 23.3 Event Delivery Requirements
 
@@ -2623,7 +2625,7 @@ The 2026-10-26 tenant-scope correction proposes the following event types, follo
 | `IDENTITY_RESOLUTION_FAILED` | Trusted Identity and Tenant Scope Resolution | `failure_class`, well-formed `request_id` if available | Platform security audit capability only (§27.4); never a tenant event stream |
 | `TENANT_SCOPE_MISMATCH` | Trusted Identity and Tenant Scope Resolution | mismatched identifier kind (`tenant`, `organization` or both), `request_id` | The validated authenticated tenant's audit stream only; the claimed values are not carried |
 | `CONTEXT_SCOPE_VIOLATION` | The verifying operation boundary | `operation`, `violation_class` (`INPUT_ITEM`, `COLLECTION`, `OUTPUT_ITEM`, `HANDOFF`, `PERSISTED`), counts, opaque item references | The validated tenant's audit stream; foreign identifiers are never carried |
-| `CACHE_ISOLATION_VIOLATION` | T2.x-CACHE | `cache_type`, opaque key reference | The validated tenant's audit stream, CRITICAL severity (`EC-028`) |
+| `CACHE_ISOLATION_VIOLATION` | T1.6/T1.7 cache (was `T2.x-CACHE`) | `cache_type`, opaque key reference | The validated tenant's audit stream, CRITICAL severity (`EC-028`) |
 
 Error semantics: a rejection for any of these conditions uses `error_class = SECURITY` (series `OPT-3xxx`, §25.2). No numeric code is allocated here (the position of `SOURCE-GAP-EXECPLAN-18`). The error returned to the caller names the failure class only; it never contains a foreign identifier or content. Metric names appear only in the edge-case entries (`EC-214` to `EC-222`) as proposed names.
 
@@ -3310,11 +3312,11 @@ Every consumer of an interface (e.g., adapter, optimizer module, agent framework
 |---|---|---|---|
 | Request schema validation and identity/scope resolution (pre-pipeline; budget carried over unchanged from the former `T0.x — Normalization` label, not re-derived; `conventions.md` §16.2 latency table) | < 10 ms | 0 | Pure parsing; no LLM |
 | T1.x — Context Ops | < 50 ms | < 500 | LLM-free by default |
-| T2.x — Cache Lookup | < 20 ms | 0 | Must not slow hot path |
-| T2.x — Semantic Cache | < 100 ms | 0 | Embedding lookup |
+| T1.6 exact cache lookup (formerly `T2.x — Cache Lookup`; budget carried over unchanged) | < 20 ms | 0 | Must not slow hot path |
+| T1.7 Semantic Cache (formerly `T2.x — Semantic Cache`; budget carried over unchanged) | < 100 ms | 0 | Embedding lookup |
 | OI.x — Decision | < 30 ms | < 200 | Policy evaluation |
 | CE.x — Reordering | < 30 ms | 0 | Sort only |
-| T3.x — Routing | < 20 ms | 0 | Profile lookup |
+| T0.1 Model Router (formerly `T3.x — Routing`; budget carried over unchanged) | < 20 ms | 0 | Profile lookup |
 | TE.x — Tool Selection | < 50 ms | 0 | Registry lookup |
 | QV.x — Validation | < 200 ms | < 1000 | Configurable |
 | AL.x — Loop control | < 10 ms | 0 | Pure evaluation |
@@ -3325,7 +3327,7 @@ Every consumer of an interface (e.g., adapter, optimizer module, agent framework
 | Tier | Component | SLA |
 |---|---|---|
 | Critical | Core request path (T0.x → T3.x) | 99.9% |
-| High | Cache (T2.x), Memory (CL-006) | 99.5% |
+| High | Cache (T1.6/T1.7; formerly `T2.x`), Memory (CL-006) | 99.5% |
 | Standard | Evaluation (EL.x), Reporting (AC.x) | 99.0% |
 | Best-effort | Policy Learning (EL-004) | 95.0% |
 
@@ -3634,10 +3636,10 @@ These concerns belong in downstream documents — primarily `conventions.md` (na
 | T1.x — Context Compressor | INTF-004 | INTF-008 result |
 | T1.x — Context Reorderer | INTF-004 | INTF-009 result |
 | CE.x — Context Engine | INTF-001, INTF-005–011 | AssembledContext |
-| T2.x — Cache (Exact) | INTF-001 | INTF-012 result |
-| T2.x — Cache (Semantic) | INTF-001, embeddings | INTF-012 result |
-| T3.x — Model Router | INTF-002, INTF-014–015 | INTF-016 |
-| T3.x — LLM Adapter | INTF-016 | INTF-013 result |
+| T1.6 Prompt Cache (exact; formerly `T2.x`) | INTF-001 | INTF-012 result |
+| T1.7 Semantic Cache (formerly `T2.x`) | INTF-001, embeddings | INTF-012 result |
+| T0.1 Model Router (formerly `T3.x`) | INTF-002, INTF-014–015 | INTF-016 |
+| LLM Adapter (no architecture T-identifier; formerly `T3.x`; mapping UNRESOLVED) | INTF-016 | INTF-013 result |
 | TE.x — Tool Registry | INTF-001 | INTF-017–018 |
 | TE.x — Tool Executor | INTF-019 | INTF-019 result |
 | AL.x — Agent Loop | INTF-021, INTF-022 | INTF-021 report |
@@ -3752,8 +3754,8 @@ The following assumptions underlie this specification. If any assumption is inva
 
 ```
 OI.x requires: ModelProfileRegistry (INTF-015), PolicyStore (INTF-035)
-T2.x requires: VectorDB adapter (INTF-012), PIIClassifier (INTF-040)
-T3.x requires: ModelProfileRegistry (INTF-015), ProviderAvailability (INTF-013)
+T1.6/T1.7 cache stages (formerly labelled T2.x) require: VectorDB adapter (INTF-012), PIIClassifier (INTF-040)
+T0.1 Model Router (formerly labelled T3.x) requires: ModelProfileRegistry (INTF-015), ProviderAvailability (INTF-013)
 CE.x requires: ContextRetriever (INTF-005), DependencyGraph (INTF-011)
 TE.x requires: ToolRegistry (INTF-018), AuthorizationService (INTF-038)
 AL.x requires: AgentEarlyExitEvaluator (INTF-022), SubAgentAggregator (INTF-023)
