@@ -12507,7 +12507,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Expected Quality Behavior:** N/A — not applicable to this scenario.
 **Expected Cost Behavior:** N/A — not applicable to this scenario.
 **Expected Latency Behavior:** N/A — not applicable to this scenario.
-**Expected State Transition:** SUSPENDED → RUNNING only for the subset of remaining work still within the current (reduced) permission scope; the rest remains blocked.
+**Expected State Transition:** SUSPENDED_* → RESUMING → EXECUTING only for the subset of remaining work still within the current (reduced) permission scope; the rest remains blocked.
 **Expected Recovery:** Resume ≠ replay — full reconciliation (permission, policy, model availability, completed-actions) precedes any further action.
 **Side-Effect Requirements:** No further action executes outside the current, revalidated permission scope.
 **Idempotency Requirement:** Already-completed steps are not re-executed.
@@ -12518,7 +12518,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 
 **Traceability:**
 - Problem Statement: §51.2
-- Engineering Specification: §41.2.13, §41.2.8
+- Engineering Specification: §41.6, §41.8
 - Architecture: §46.2.13 (RCO); §46.2.8 (PRV)
 - Interfaces: INTF-062 (RCO); INTF-057 (PRV)
 - Conventions: §16.2; §22.4
