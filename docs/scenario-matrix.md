@@ -11784,7 +11784,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Acceptance Criteria:** Given a checkpoint that captures PII admitted under an authorized purpose, then the checkpoint's own retention window matches the PII's stricter retention policy rather than a longer, checkpoint-specific default, and the checkpoint is purged/redacted accordingly even if the execution would otherwise remain resumable.
 
 **Traceability:**
-- Problem Statement: §51 (hardening amendment); §26 (PII/data retention)
+- Problem Statement: §51 (hardening amendment); §10 SEC-009; §52.7 (DATA GOVERNANCE - RETENTION)
 - Engineering Specification: §41.6 (Checkpointing and Resumability)
 - Architecture: §46.2.4 (CPM)
 - Interfaces: INTF-053 §42.4
