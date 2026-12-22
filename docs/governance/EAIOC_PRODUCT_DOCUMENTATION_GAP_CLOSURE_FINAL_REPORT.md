@@ -820,3 +820,56 @@ No further source-resolvable correction was found in the sweep; none was forced.
 **Commits (pushed, `HEAD` = `origin/main` verified after each):** `a1c7d12`, `6ed955d`, `816f581`, register section V; this report entry is committed separately.
 
 **Non-actions.** No owner decision applied; no code, test, build, benchmark, provider call, research, measurement, execution unit, gate, ADR, Specification edit or execution-plan change.
+
+## S4-23. Continuation 13 — whole-product content review and row-by-row triage (2026-12-22; documentation only; every commit pushed and verified against origin/main)
+
+**1. Baseline.** `origin` = `brahma1085/EAIOC`; local `main` clean and equal to `origin/main` at `d6c70db` (S4-22); `docs/execution-plan.md` v1.1.57, not modified. Section S recomputed from rows: 102 unique IDs; 53 resolved, 12 partial, 1 open, 11 blocked, 24 PO, 1 N/A; closure 53/102 = 51.96% (52.48% excluding N/A); unresolved/partial 48. Unchanged at the end.
+
+**2. Coverage (content-level only counts as reviewed).**
+| Document or range | Content-reviewed this continuation | Basis |
+|---|---|---|
+| `quality-gates.md` §1–§3, §6.1–§6.3 (A–E), §12, §26.1, and `interfaces.md` §17 as its source | Yes | Read in full and compared with `QualityValidator` members |
+| `architecture.md` §39 | Yes | All 53 criteria compared with the Engineering Specification: identical |
+| `architecture.md` §44 | Identifier coverage plus spot read | Every OBJ/SEC/NFR/AC identifier present; not a content trace of every row |
+| `architecture.md` §45 | Yes | Stale baseline counts found and qualified |
+| `architecture.md` §40–§43 | No | Not read at content level |
+| `interfaces.md` §43.3 (TMG), §43.5 (CIS) | Yes | Compared with `architecture.md` §47.2, `security.md`, `edge-cases.md` |
+| `interfaces.md` §43.4, §43.6 to §43.16, §44 | No | Not read at content level in this continuation (§44 is human-decided P0 text) |
+| `quality-gates.md` §4, §5, §6.4 to §11, §13 to §25, §27 to §29 | No | Not read at content level; only identifier and dimension checks from S4-22 |
+| `agent-optimization.md`, `inference-optimization.md`, `eval.md` algorithms | Not repeated | Reviewed in continuations 5 to 7 |
+| `docs/adr` index | Status column vs ADR statuses | Consistent |
+Whole-product statement: the repository holds 97 tracked Markdown and text files; this continuation did **not** review the whole corpus at content level, and the table above is the honest extent. Remaining unreviewed material is listed there and carried forward.
+
+**3. Corrections.**
+| Finding | Source | File | Commit |
+|---|---|---|---|
+| `quality-gates.md` §6.1 diagram used ACCEPT and REJECT/FAIL while §6.2 defines five outcomes and §26.1 uses shorthand; the document did not say how they relate. Added: ACCEPT is ALLOW or ALLOW_WITH_MONITORING (Algorithm E admits only those); REJECT/FAIL is every other outcome. SOURCE-STATED within the document | `quality-gates.md` Algorithm E | `quality-gates.md` | `c3420b6` |
+| `architecture.md` §45 reported "All 14 OBJs, 38 ACs, 10 SEC, 13 NFRs" against a requirement set that is now 35, 53, 16, 14. Added a historical-count qualification; the table is retained as the Rev 1.1 record and still an author self-check. Section 44 identifier coverage verified by script | `architecture.md` §39, §44; Spec | `architecture.md` | `b98560a` |
+
+**4. Row-by-row triage of the 13 PARTIAL and OPEN rows (is the remaining criterion source-resolvable now?).**
+| Row | Satisfied | Outstanding | Source-resolvable now | Class |
+|---|---|---|---|---|
+| `SOURCE-GAP-SECURITY-02/-03/-04/-05` (OPEN) | Decomposed per ID; EC-186 cross-referenced | `-02` interval value, `-03` re-screening boundary, `-05` mechanisms | No: owner policy values; `-05` needs undesigned responsibilities | PO-DECISION (D10-03); `-05` DOC-DEPENDENCY on `EXECPLAN-46/-47/-49/-53` |
+| `EXECPLAN-51 / R-c` | DP-3 basis recorded | Pair check across seven types, request schemas, `cache_allowed` | No | PO-DECISION (D10-01) |
+| `EXECPLAN-52` | R-e, R-f, R-g, R-h, R-i, R-j, N-2, N-4; N-1 for `retrieve`; layer labels in `interfaces.md`, `conventions.md`, `observability.md` | Policy/audit/telemetry organization dimension; other `MemoryStore` operations and TS-3 §16; unmapped invocation/cascade/adapter identifiers | No | PO-DECISION (D10-01, D11-01); Architect mapping for identifiers |
+| `D6` | Precedence note | D-07 approval basis | No | PO-DECISION (D10-14) |
+| `XG-03` | Null-versus-zero cross-reference | OpenAI usage and failure-billing semantics | No | RESEARCH-DEPENDENT |
+| `AUD-A12 … CONV2-14` | `AUD-A12`, `AUD-A15`, `CONV2-09`, fragmentation list, alias assignments | `CONV2-13` latency budget; `CONV2-14` canonicalization | No | MEASUREMENT-DEPENDENT; design choice |
+| `Master Plan v0.5` | Recorded adopted items | MPD-05, v0.6 | No | PO-DECISION |
+| `D-07 … Requests A/B` | D-37, D-39 applied | Remaining owner decisions | No | PO-DECISION (D10-14) |
+| `F6-1..3, F7-3, F7-4, AUDIT-NINE-SIX` | Selected direct reads | Independent confirmation, item freshness | No | RESEARCH-DEPENDENT |
+| `ARCH38-CONFIG-HOME` | Interface homes | Policy-level defaults | No | PO-DECISION (D10-08) |
+| `ARCH43-SCALE-LABEL` | Architecture label corrected | Spec §36.3 | No (frozen source) | PO-DECISION (D10-12) |
+| `OBS-SUCCESSMETRIC-CARRIERS` | 32 carried metrics; carrier map | Four shared definitions; blocked carriers | No | PO-DECISION (D10-09) |
+| `EVAL-ALGO-CONTRACT` | Algorithms A, I, L text | `EvaluationComparison.evidence` PROPOSED | No | PO-DECISION (D10-10) |
+Result: none of the 13 can legitimately advance or close from existing approved sources. The 11 BLOCKED rows need research, measurement or implementation evidence, or the `EXECPLAN-49` design (S4-20 section 6, unchanged). The 24 PO rows need the owner decisions in D10-01 to D10-14 and D11-01. No source-resolvable queue remains among the unresolved rows; the progress available without an owner decision is defect-level correction of documents that support resolved rows, as in sections 3.
+
+**5. Gap movement.** No disposition changed (53/12/1/11/24/1 = 102). Gross closures 0, partial advances 0, new rows 0, reclassifications 0. The A–L domain matrix is unchanged from S4-20 section 4. A zero-movement result is supported by section 4, not by narrow scope: the unmet criterion of each of the 13 rows is stated there.
+
+**6. Independent review.** No independent Reviewer or Verifier pass was run on these two documentation edits; they are not labelled independently verified.
+
+**7. Commits (pushed, `HEAD` = `origin/main` verified after each):** `c3420b6`, `b98560a`, register section W `8ca9d09`; this report entry is committed separately.
+
+**8. Residual review queue (source-resolvable work that remains, not blocked by an owner decision):** content review of `architecture.md` §40 to §43, `interfaces.md` §43.4 and §43.6 to §43.16, `quality-gates.md` §4, §5, §6.4 to §25, and the corpus documents not listed above (provider-matrix, cache-strategy, scenario-matrix, edge-cases bodies). These are the next package.
+
+**9. Non-actions.** No owner decision applied; no code, test, build, benchmark, provider call, research, measurement, execution unit, gate, ADR, Specification edit or execution-plan change.
