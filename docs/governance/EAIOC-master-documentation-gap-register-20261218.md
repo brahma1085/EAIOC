@@ -161,9 +161,9 @@ Cumulative (102 rows): fully resolved 51, partially closed 11, open 4, blocked 1
 
 ## S. Canonical current-state inventory — 102 records (authoritative snapshot)
 
-**Snapshot basis:** repository `main` at the commit that adds this section, immediately following continuation 8 (reported HEAD `da7a79d`). This section supersedes the historical `State` cells in the intake tables A–E. Sections G–R remain the append-only change history. The counting unit is one canonical intake record; grouped IDs/bundles remain one record and aliases/sub-items are not split into extra rows. The 53 `SOURCE-GAP-EXECPLAN` identifiers remain a separate reference block and are not included in 102.
+**Snapshot basis:** repository `main` at the commit that adds this section, immediately following continuation 8 (reported HEAD `da7a79d`); the row dispositions were later updated by the S4-19 cycle (S4-19 in the cumulative report) and the arithmetic and domain matrix below were recomputed from the current rows in Stage 4 continuation 10 (repository HEAD `4bd1f6d` at that time). This section supersedes the historical `State` cells in the intake tables A–E. Sections G–R remain the append-only change history. The counting unit is one canonical intake record; grouped IDs/bundles remain one record and aliases/sub-items are not split into extra rows. The 53 `SOURCE-GAP-EXECPLAN` identifiers remain a separate reference block and are not included in 102.
 
-**Disposition arithmetic:** 51 resolved + 11 partial + 4 open + 11 blocked + 24 Product Owner decisions + 1 not applicable = **102**. Unresolved/partial = 11 + 4 + 11 + 24 = **50**. Closure = **51/102 = 50.00%** (51/101 = 50.50% excluding N/A).
+**Disposition arithmetic (current rows):** 53 resolved + 12 partial + 1 open + 11 blocked + 24 Product Owner decisions + 1 not applicable = **102**. Unresolved/partial = 12 + 1 + 11 + 24 = **48**. Closure = **53/102 = 51.96%** (53/101 = 52.48% excluding N/A; rounded to two decimals). The earlier line of this paragraph (51/11/4/11/24/1, 50 unresolved, 50.00%) was the continuation 8 position and is retained only as history in section R and S4-17.
 
 **Domain classification:** one primary A–L domain is assigned to every record by its principal affected artifact/contract. The original register did not store a domain field; these assignments are administrative classifications reconstructed from source scope, not requirements stated by the Problem Statement or Spec. The exact row-to-domain mapping below is the reproducible basis for the domain totals. Where an issue spans domains, one primary domain is selected to avoid double counting.
 
@@ -272,22 +272,22 @@ Cumulative (102 rows): fully resolved 51, partially closed 11, open 4, blocked 1
 | 101 | WVM-ORDER-AUTH | D — Interfaces | RESOLVED | Architect (derived decision; Product Owner may override) | EC-140; WVM interface; current authorization at dispatch; depends_on ordering rule | Derived rule for per-step authorization and reorder prerequisites is recorded and consistent with compound scenarios; sequence-bound approval remains a possible owner requirement. | Added OPEN in continuation Q → closed in continuation R as a derived Architect decision: per-step authorization at dispatch; order carries no authorization meaning; sequence-bound approval remains a possible owner requirement. |
 | 102 | ESM-TIMEOUT-LIFECYCLE | D — Interfaces | RESOLVED | Architect (derived decision; Product Owner may override) | PS §51.5; Engineering Spec §41.5; ESM lifecycle; CAR/HAG/XEC timeout handling | Five timeout classes and resulting lifecycle states are distinguished, with derived substates and EXPIRED interpretation explicit. | Added OPEN in continuation Q → closed in continuation R as a derived Architect decision separating five timeout classes and their lifecycle outcomes. |
 
-**Recomputed primary-domain counts from this row-level crosswalk:**
+**Recomputed primary-domain disposition matrix from this row-level crosswalk (recomputed in Stage 4 continuation 10 from the 102 rows above; replaces the pre-S4-19 count table, which listed B 14, C 10, D 15, F 5, I 12, J 3, K 9 and no dispositions):**
 
-| Domain | Records |
-|---|---:|
-| A — Product definition | 1 |
-| B — Requirements and traceability | 14 |
-| C — Architecture | 10 |
-| D — Interfaces | 15 |
-| E — Cache, identity and security | 19 |
-| F — Optimization catalogue | 5 |
-| G — Agent optimization | 2 |
-| H — Inference optimization | 1 |
-| I — Provider and accounting | 12 |
-| J — Quality and evaluation | 3 |
-| K — Observability and governance | 9 |
-| L — Scaling, operations and execution | 11 |
-| **Total** | **102** |
+| Domain | Records | Resolved | Partial | Open | Blocked | PO decision | N/A |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| A — Product definition | 1 | 0 | 1 | 0 | 0 | 0 | 0 |
+| B — Requirements and traceability | 12 | 10 | 2 | 0 | 0 | 0 | 0 |
+| C — Architecture | 11 | 7 | 2 | 0 | 2 | 0 | 0 |
+| D — Interfaces | 14 | 8 | 2 | 0 | 0 | 4 | 0 |
+| E — Cache, identity and security | 19 | 5 | 0 | 0 | 2 | 12 | 0 |
+| F — Optimization catalogue | 4 | 3 | 0 | 0 | 0 | 1 | 0 |
+| G — Agent optimization | 2 | 2 | 0 | 0 | 0 | 0 | 0 |
+| H — Inference optimization | 1 | 1 | 0 | 0 | 0 | 0 | 0 |
+| I — Provider and accounting | 11 | 3 | 2 | 0 | 5 | 1 | 0 |
+| J — Quality and evaluation | 5 | 2 | 1 | 0 | 0 | 2 | 0 |
+| K — Observability and governance | 11 | 4 | 1 | 1 | 2 | 3 | 0 |
+| L — Scaling, operations and execution | 11 | 8 | 1 | 0 | 0 | 1 | 1 |
+| **Total** | **102** | **53** | **12** | **1** | **11** | **24** | **1** |
 
 **Interpretation and limits:** status is reconstructed from the Stage 1 baseline disposition summary plus every status transition/new-row event in sections H–R. The state-lineage cell identifies later transitions for material rows; where no later transition is recorded, the intake state is carried forward. Evidence anchors and closure criteria are carried from the original issue rows and continuation notes; this inventory does not claim that every source passage or line citation was independently re-read during this structural repair. "Resolved" is scoped to the registered issue and limitations stated in the lineage/closure fields; it does not mean implemented, tested, integrated or production-ready. A partial row is not closed. Product Owner decisions and blocked dependencies remain open.
