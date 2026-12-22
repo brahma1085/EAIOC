@@ -168,7 +168,7 @@ Every model entry below (§10) states all of these, cross-referenced against `in
 | Cache read price | — | §3; a model-dependent multiplier of the base input rate where the provider publishes one (§12); record the multiplier and the base-price source |
 | Cache TTL | — | Provider-specific; not an EAIOC cache-policy default (that's `cache-strategy.md`'s scope). A provider may offer several selectable lifetimes with different write rates and different model or API availability (§12) |
 | Published context limit | `ModelProfile` (INTF §8.1) | Raw vendor-stated figure |
-| Effective context budget | Computed by T1.5 Context Budgeter (ARCH §46.2.6) from published limit minus overhead | This matrix supplies the published figure and known overhead components; §12 |
+| Effective context budget | Computed by T1.5 Context Budgeter (ARCH §11.12; `EC-124` cites ARCH §46.2.6, which is the Context Integrity Gate, whose pre-assembly input comes from T1.5) from published limit minus overhead | This matrix supplies the published figure and known overhead components; §12 |
 | Output limit | `ModelProfile` (INTF §8.1) | |
 | Reasoning controls | `LLMInvocationRequest.reasoning_config` (INTF §7.2) | Supported/not, and control granularity |
 | Tool/function-calling support | `LLMInvocationRequest.tools` (INTF §7.2) | |
@@ -590,7 +590,7 @@ Sources and read coverage: see §3 (`developers.openai.com/api/docs/pricing`, re
 
 ## 13. Effective Context Budget (EC-124)
 
-A provider's **published** context limit (§4, §12) is never the usable budget. `architecture.md` §46.2.6 (Context Version Manager) and `conventions.md` §22.4 require the effective budget to net out system-prompt overhead, developer/policy instructions, tool/MCP schema definitions, protocol framing, conversation-history structure, and reserved output/reasoning budget. This matrix supplies only the published-limit input; the netting computation is T1.5 Context Budgeter's runtime responsibility, not this document's.
+A provider's **published** context limit (§4, §12) is never the usable budget. `EC-124` (citing Engineering Spec §41.4 and `architecture.md` §46.2.6, the Context Integrity Gate; the Context Version Manager is §46.2.2 and `conventions.md` §22.4 is the checkpoint-conventions section, so neither of those two earlier citations carried this rule; S4-30 correction) requires the effective budget to net out system-prompt overhead, developer/policy instructions, tool/MCP schema definitions, protocol framing, conversation-history structure, and reserved output/reasoning budget. This matrix supplies only the published-limit input; the netting computation is T1.5 Context Budgeter's runtime responsibility, not this document's.
 
 **EC-124's specific requirement this matrix must support:** when CAR fails over to a different model (e.g., PROV-001's Sonnet 5 → PROV-002's gpt-5.4 mid-cascade), the effective budget changes because the two providers' overhead profiles differ (different tool-schema token cost, different reasoning-reservation mechanics). Any admission plan computed against the prior model's effective budget must be recomputed against the new one before dispatch — this matrix's per-provider overhead-relevant facts (§8's caching-mechanism differences, §15's token-accounting differences) are exactly what that recomputation reads. This document does not perform the recomputation itself.
 
