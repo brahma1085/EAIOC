@@ -5754,7 +5754,7 @@ Every case below traces to `architecture.md` §47, `interfaces.md` §43 (INTF-06
 
 **Trigger:** Net-value accounting (or a quality-gate risk assessment) determines the technique's expected value for this task/tenant/intent combination is negative or unacceptably risky, independent of any transient failure.
 
-**Why It Matters:** The user's explicit requirement (and INTF §43.14) establishes `DO_NOT_OPTIMIZE` as a first-class valid outcome, distinct from `SKIP` (an opportunistic pass on this instance) or `FALLBACK` (recovering from a failure). Conflating these three into one undifferentiated "did not optimize" bucket would lose information needed for tuning and audit.
+**Why It Matters:** INTF §43.14 and conventions.md §7.8 establishes `DO_NOT_OPTIMIZE` as a first-class valid outcome, distinct from `SKIP` (an opportunistic pass on this instance) or `FALLBACK` (recovering from a failure). Conflating these three into one undifferentiated "did not optimize" bucket would lose information needed for tuning and audit.
 
 **Detection:** OI-002's Cost-of-Optimization Controller (ARCH §14) evaluates `OptimizationDecisionOutcome` candidates before applying a technique; `DO_NOT_OPTIMIZE` is a distinct decision path from `SKIP`/`FALLBACK`/`REJECT`.
 
