@@ -4143,7 +4143,7 @@ The edge cases in this section arise from conditions the static pipeline model (
 
 **Trigger:** A cascade ordered by cost/performance without an authorization filter (a); a multi-provider outage (b).
 
-**Why It Matters:** "Never select an inaccessible or unauthorized model/provider merely because it is cheaper or faster" — a fallback that bypasses authorization to restore availability trades a reliability problem for a security/compliance one, which is never an acceptable trade.
+**Why It Matters:** Never select an inaccessible or unauthorized model/provider, whether or not it is cheaper or faster — a fallback that bypasses authorization to restore availability trades a reliability problem for a security/compliance one, which is never an acceptable trade.
 
 **Detection:** CAR validates each cascade candidate against `ModelPolicy` authorization before selecting it, not only against availability.
 
