@@ -290,7 +290,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 - Engineering Specification: §41.7
 - Architecture: §46.2.12 (SPM)
 - Interfaces: INTF-061 §42.12 (SupersessionManager)
-- Conventions: N/A — not applicable to this scenario (conventions.md has no explicit supersession section; see SOURCE-GAP below).
+- Conventions: §16.2 (SPM: a superseded execution is finalized and never resumed; a superseded result never silently becomes authoritative).
 - Edge Cases: N/A — not applicable to this scenario (no existing EC covers request-level supersession explicitly).
 
 ---
