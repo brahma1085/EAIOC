@@ -7633,7 +7633,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Acceptance Criteria:** Given concurrent requests from two tenants, then their cost ledgers never blend, even momentarily.
 
 **Traceability:**
-- Problem Statement: §10 SEC-003
+- Problem Statement: §51.11 (Cross-tenant isolation under concurrent load); OBJ-014
 - Engineering Specification: §20
 - Architecture: §27
 - Interfaces: INTF-047 §28; INTF-039 §21.3; INTF-048 §28.2 (CostReporter — `get_tenant_cost` must aggregate per-tenant without blending); INTF-049 §27 (TenantIsolationBoundary — Cost accounting isolation row)
