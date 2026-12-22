@@ -763,3 +763,39 @@ The ranked Product Owner Decision Docket (D10-01 to D10-14) is in the decision p
 
 ### 10. Non-actions
 No Java, test, build file or provider adapter changed; no Maven, `mvn clean`, benchmark, network or provider call; no `EXE-*` or `REM-*` unit executed or authorized; no Capability Gate, ADR, source-gap or Product Owner decision approved or implied; the Problem Statement and Engineering Specification were not edited.
+
+## S4-21. Continuation 11 — layer-label audit and Memory scope cross-reference (2026-12-22; documentation only; every commit pushed and verified against origin/main)
+
+**Baseline.** Local `main` clean and equal to `origin/main` at `dc5f8b1` (S4-20); execution plan v1.1.57, not modified.
+
+**1. Layer-label audit of `interfaces.md` (source: `architecture.md` §8, §10–13).**
+| Class | Occurrences |
+|---|---|
+| Valid generic family label, retained | §4 module contract "T0.x … DA.x"; the range "T0.x → T3.x"; `T1.x` rows that name a concrete component (pruner, deduplicator, compressor, reorderer) in §22.2 pruning/compression/deduplication, the event inventory, the latency table and the traceability table |
+| Incorrect assignment, corrected (DERIVED, labels only) | §22.2 exact and semantic cache lookup (`T2.x` to T1.6 and T1.7), model routing (`T3.x` to T0.1); event sources `CACHE_HIT`, `CACHE_MISS`, `CACHE_INVALIDATED`, `CACHE_ISOLATION_VIOLATION` (to T1.6/T1.7), `CONTEXT_PRUNED` (T1.9), `CONTEXT_COMPRESSED` (T1.8), `MODEL_SELECTED` and `PROVIDER_UNAVAILABLE` (T0.1); latency rows for cache and routing; the availability row "Cache (T2.x)"; traceability rows for the caches and Model Router; the §40.2 dependency lines |
+| Insufficiently specified, left generic and marked UNRESOLVED | LLM invocation and provider cascade (§22.2), `MODEL_ESCALATED` source, LLM Adapter (traceability): `architecture.md` §13.4 defines the cascade and assigns no T-identifier |
+| Historical text | Version-log and Stage 4 correction notes mentioning `T0.x`, preserved |
+The exact-to-T1.6 correspondence rests on §11.4's purpose and is DERIVED. Latency budgets are carried over unchanged. `conventions.md` §16.2, the latency table and the availability table received the same label corrections. Commits `58386da` (interfaces), `a6ada91` (conventions).
+
+**2. Memory scope.** Operations declared in §16: `store(entry)`, `retrieve(scope, request)`, `update(entry_id, updates)`, `invalidate(request)`, `compress(layer, policy)`, `summarize(entries, policy)`, `expire(layer, before)`, `restore(entry_id)`. The S4-20 derivation for `retrieve` was independently re-verified: `MemoryRetrievalRequest.organization_id` "must equal the explicit `scope` input" and TS-7 verifies a memory-derived item's stored pair against the resolved scope. TS-3's omission of §16 is **not** a source-resolvable list omission: adding it would extend an approved contract to eight operations, and `MemoryUpdate`, `MemoryInvalidationRequest`, `MemoryCompressionPolicy` and `SummarizationPolicy` are undefined, so their identity carriage cannot be read from any source. Nothing else was changed; the question is new decision D11-01 (recommendation Option A, MEDIUM, not approved).
+
+**3. Packet clarification.** The decision packet now states, under D10-01, that the present contract is tenant-only for Cache namespace, Policy store, Audit log and Telemetry and pair-bearing for Memory, and that the D10-01 recommendation is a proposed future state (`947481b`).
+
+**4. `EXECPLAN-52` residual (still PARTIAL; `SOURCE-GAP-EXECPLAN-52` and `-45` stay OPEN).** Policy/audit/telemetry organization dimension (D10-01); the other `MemoryStore` operations and TS-3 §16 (D11-01); unmapped LLM invocation, cascade and adapter labels (no architecture identifier exists; needs an Architect mapping); labels in documents other than `interfaces.md` and `conventions.md` were not audited.
+
+**5. Counts.** Section S recomputed from the rows: 102 unique IDs; 53 resolved, 12 partial, 1 open, 11 blocked, 24 PO, 1 N/A; unresolved/partial 48; closure 53/102 = 51.96% (52.48% excluding N/A). Domain matrix unchanged from S4-20 section 4. Gross closures 0; partial advances 0; new rows 0; reclassifications 0. Register delta: section U (`35956eb`).
+
+**6. Remaining rows by next action class.**
+| Class | Rows |
+|---|---|
+| Product Owner decision | `EXECPLAN-51 / R-c` and `EXECPLAN-52` (D10-01, D11-01); `D6`, `Master Plan v0.5`, `D-07 … Requests A/B` (D10-14); `ARCH38-CONFIG-HOME` (D10-08); `ARCH43-SCALE-LABEL` (D10-12); `OBS-SUCCESSMETRIC-CARRIERS` (D10-09); `EVAL-ALGO-CONTRACT` (D10-10); `SOURCE-GAP-SECURITY-02/-03/-04` (D10-03) |
+| Waiting on named dependency | `SOURCE-GAP-SECURITY-05` (`SOURCE-GAP-EXECPLAN-46/-47/-49/-53` designs); `OBS-TSC-EVENTS` (`-49`) |
+| Targeted external research (not run) | `XG-03`, `F6-1..3/F7-3/F7-4/AUDIT-NINE-SIX`, `CCH-AUD-14`, `PROVMTX-02/-03/-04`, `D-34 follow-ups`, `E1-002B/E1-003B`, OpenAI billing row; Vertex/Azure/Bedrock after a scope decision (D10-13) |
+| Measurement (not run) | `CCH-AUD-08`; `CONV2-13` in `AUD-A12 … CONV2-14` |
+| Design or architecture decision | `CONV2-14` canonicalization; unmapped LLM invocation labels |
+| Implementation and test evidence (not run) | `SOURCE-GAP-SECURITY-01`, `SOURCE-GAP-ARCH-02`, `ARCH-AUD-07` |
+No further source-resolvable correction was found in the sweep; none was forced.
+
+**7. Commits (pushed, `HEAD` = `origin/main` verified after each):** `58386da`, `a6ada91`, `947481b`, `35956eb`; this report entry is committed separately.
+
+**8. Non-actions.** No owner decision applied; no code, Java, test, build, provider call, research, measurement, benchmark, execution unit, gate, ADR, Specification edit or execution-plan change.
