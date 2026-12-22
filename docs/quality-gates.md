@@ -164,7 +164,7 @@ New document-scoped ID series **`QG-NNN`**, exactly 10, one per dimension above,
 | **Deterministic vs. Probabilistic** | Both apply, depending on task type; a probabilistic accuracy verifier's confidence must be `< 1.0` unless `calibrated = true` (OBJ-028). |
 | **Failure/Fallback Action** | `RESTORE_ORIGINAL` (primary), `ESCALATE_MODEL` or `RETRY` where the fallback policy permits (INTF §17 `FallbackAction`). |
 | **Compression Contract Interaction** | Directly interacts with `QO-001`'s invariant-preservation goal (§9) — an accuracy failure after compression is frequently a compression-contract violation. |
-| **Revalidation Triggers** | Model/provider change, technique change, benchmark-corpus refresh (§72's staleness concern, cross-referenced in §14). |
+| **Revalidation Triggers** | Model/provider change, technique change, benchmark-corpus refresh (`EC-072`'s staleness concern, cross-referenced in §14; "§72" in earlier text meant `EC-072`, there is no §72 in this document). |
 | **Validated By** | `SCN-QUAL-001` (rollback on threshold failure) — collective, not accuracy-specific; no dedicated accuracy-only scenario exists. |
 | **Traceability** | PS §9; ARCH §28; INTF §17; CONV §15.1–15.2. |
 
