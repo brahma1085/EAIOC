@@ -8585,7 +8585,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Priority:** P0
 **Automation Candidate:** chaos test
 
-**Source Requirements:** PS §51 Domain AD (canonical example 5)
+**Source Requirements:** PS §51.11 (abnormal scenarios); this document Process step 3 (Domain AD compound example 5)
 
 **Initial State:** A non-idempotent commit operation is in-flight.
 **Trigger:** Simultaneously: the network connection interrupts, and the user submits a superseding corrected request.
