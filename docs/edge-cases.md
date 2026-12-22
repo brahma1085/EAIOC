@@ -3441,9 +3441,9 @@ The edge cases in this section arise from conditions the static pipeline model (
 **Expected Behavior:**
 1. If any mandatory field is missing or fails integrity validation: the checkpoint is rejected as a valid resume point — `CHECKPOINT_INVALID`.
 2. If the checkpoint's schema version is incompatible: reject rather than best-effort-parse (unlike request-schema forward-compatibility in EC-002, checkpoints control state, not just data — malformed state must fail closed).
-3. RCO (EC-112) treats a `CHECKPOINT_INVALID` result the same as "no valid checkpoint" — it does not attempt a partial resume.
+3. RCO (EC-111; interfaces §42.13) treats a `CHECKPOINT_INVALID` result the same as "no valid checkpoint" — it does not attempt a partial resume.
 
-**Fallback/Recovery:** Fall back to the most recent valid checkpoint, if one exists; otherwise treat as a fresh execution with `RESULT_ALREADY_AVAILABLE`/re-planning per RCO.
+**Fallback/Recovery:** Fall back to the most recent valid checkpoint, if one exists; otherwise a fresh `execution_id` is required (interfaces §42.13: `CHECKPOINT_INVALID` is `PRECONDITION_FAILED` with step `STATE_RECONCILIATION`).
 
 **Observability:**
 - `checkpoint.invalid.count` +1, tagged by cause (`missing_field` / `corrupted` / `schema_incompatible`)
