@@ -7773,7 +7773,7 @@ The Problem Statement explicitly requires meaningful compound conditions that te
 
 | Field | Value |
 |---|---|
-| Domain | Compound — CIS × TMG × Semantic Cache (ARCH §47.2.3, §47.2.5, §13.2) |
+| Domain | Compound — CIS × TMG × Semantic Cache (ARCH §47.2.3, §47.2.5, §11.5) |
 | Objective | SEC-014, SEC-016, OBJ-034 |
 | Severity | CRITICAL |
 | Likelihood | LOW |
