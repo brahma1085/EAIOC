@@ -7321,7 +7321,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Cache State:** Exact and semantic caches hold the subject's data.
 **Memory State:** Session memory holds the subject's data.
 
-**Expected Control Plane Decision:** Deletion propagates to all six documented `DataSurface` types; `DeletionPropagationReport.surfaces_holding_data` explicitly lists any surface still holding derived data and why.
+**Expected Control Plane Decision:** Deletion propagates to all seven documented `DataSurface` types; `DeletionPropagationReport.surfaces_holding_data` explicitly lists any surface still holding derived data and why.
 **Expected Optimization Behavior:** N/A — not applicable to this scenario.
 **Expected Security Behavior:** Propagation is verifiable via `get_deletion_propagation_status()`, not merely asserted.
 **Expected Quality Behavior:** N/A — not applicable to this scenario.
