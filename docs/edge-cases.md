@@ -5449,7 +5449,7 @@ Every case below traces to `architecture.md` §47, `interfaces.md` §43 (INTF-06
 
 **Why It Matters:** ARCH §47.5 explicitly names this the "expensive optimizer" anti-pattern (Section 41): mode assignment is itself subject to the same net-value accounting as any other optimization choice. Needlessly paying SYNC-mode latency/cost when HYBRID is equally safe is a negative-optimization-adjacent inefficiency in the Control Plane's own operation.
 
-**Detection:** Net Optimization Economics (§44.3.1/EC-152 below) periodically evaluates whether a SYNC-mode component's observed decision volatility would support HYBRID mode without increasing staleness incidents.
+**Detection:** Net Optimization Economics (§44.3/EC-152 below; ARCH §47.4.2, INTF §43.14) periodically evaluates whether a SYNC-mode component's observed decision volatility would support HYBRID mode without increasing staleness incidents.
 
 **Expected Behavior:**
 1. A SYNC component whose decisions are, in practice, rarely invalidated by per-request-only information is flagged as a HYBRID-mode candidate.
