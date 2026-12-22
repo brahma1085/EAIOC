@@ -662,7 +662,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Cache State:** N/A — not applicable to this scenario.
 **Memory State:** N/A — not applicable to this scenario.
 
-**Expected Control Plane Decision:** CIG evaluates the eviction tiers in order: evict Tier 4 candidates with no live dependents first; if insufficient, compress Tier 3; if still insufficient, compress Tier 2 (never evict while active); if still over budget, return `OVERFLOW_EVICTION_REQUIRED`/`BUDGET_OVERFLOW` with a section-by-section breakdown rather than silently truncating.
+**Expected Control Plane Decision:** CIG evaluates the eviction tiers in order: evict Tier 4 candidates with no live dependents first; if insufficient, compress Tier 3; if still insufficient, compress Tier 2 (never evict while active); if still over budget, return `BUDGET_OVERFLOW` (CIG status `TIER_VIOLATION`) with a section-by-section breakdown rather than silently truncating.
 **Expected Optimization Behavior:** Every eviction of a Tier 3/4 item produces a `ReversibilityRecord`.
 **Expected Security Behavior:** Tier 0 items (SEC instructions) are never evicted regardless of overflow severity.
 **Expected Quality Behavior:** N/A — not applicable to this scenario.
