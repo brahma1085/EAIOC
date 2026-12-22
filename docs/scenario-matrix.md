@@ -8441,7 +8441,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Priority:** P0
 **Automation Candidate:** chaos test
 
-**Source Requirements:** PS §51 Domain AD (canonical example 2)
+**Source Requirements:** PS §51.11 (abnormal scenarios); this document Process step 3 (Domain AD compound example 2)
 
 **Initial State:** Agent mid-workflow, waiting on a long-running test-suite tool call.
 **Trigger:** While waiting: (a) another developer pushes changes to the same files (repository state changes — see SCN-CODE-005), (b) the agent's permission scope is reduced (see SCN-PERM-001), (c) a new mandatory workflow step is inserted (see SCN-WF-002).
