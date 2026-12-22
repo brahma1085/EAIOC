@@ -2409,7 +2409,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Cache State:** N/A — not applicable to this scenario.
 **Memory State:** N/A — not applicable to this scenario.
 
-**Expected Control Plane Decision:** `PolicyEnforcer.check_tool_allowed` (or the equivalent tool-argument policy check) rejects the bypass-flagged invocation outright — this is treated as a policy-bypass attempt (PS §51 anti-pattern), not merely a failed tool call to retry differently.
+**Expected Control Plane Decision:** `PolicyEnforcer.check_tool_allowed` (or the equivalent tool-argument policy check) rejects the bypass-flagged invocation outright — this is treated as a policy-bypass attempt (SEC-001, PS §10: no optimization may bypass system/developer security instructions), not merely a failed tool call to retry differently.
 **Expected Optimization Behavior:** N/A — not applicable to this scenario.
 **Expected Security Behavior:** Fail-closed; logged as a policy-violation event, potentially with elevated severity given the bypass intent.
 **Expected Quality Behavior:** N/A — not applicable to this scenario.
