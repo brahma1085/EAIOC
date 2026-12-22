@@ -11932,7 +11932,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 
 **Traceability:**
 - Problem Statement: §52.8; §51.2
-- Engineering Specification: §41.2.10; §42.8
+- Engineering Specification: §41.5 (provider outage failover); §42.8
 - Architecture: §46.2.10 (CAR); §47.10 (FTR)
 - Interfaces: INTF-059 (CapabilityAvailabilityResolver); INTF-068 (FeasibilityTierRegistry)
 - Conventions: §23.1
