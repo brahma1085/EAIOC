@@ -9820,7 +9820,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 - Engineering Specification: §41.7
 - Architecture: §46.2.12 (SPM)
 - Interfaces: INTF-061 §42.12
-- Conventions: §12.1
+- Conventions: §11.5
 - Edge Cases: EC-101 (Non-Idempotent Action Is Already Dispatched When Its Owning Execution Is Superseded), EC-113 (Recovery Determines the Task Objective Was Already Satisfied by Completed Actions)
 
 ---
