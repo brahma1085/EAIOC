@@ -1495,7 +1495,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Expected State Transition:** N/A — not applicable to this scenario.
 **Expected Recovery:** N/A — not applicable to this scenario.
 **Side-Effect Requirements:** None.
-**Idempotency Requirement:** Same conflict + same policy → same admission decision every time (CONV §1.6 determinism).
+**Idempotency Requirement:** Same conflict + same policy → same admission decision every time (CONV §1.6: decisions are policy-driven and explainable).
 **Audit/Observability Requirement:** Priority-order tie-break recorded in `DecisionRationale`.
 **Failure Classification:** N/A — not applicable to this scenario.
 
