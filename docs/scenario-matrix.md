@@ -7011,7 +7011,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Priority:** P0
 **Automation Candidate:** security test
 
-**Source Requirements:** PS §51.10 (irreversible operations)
+**Source Requirements:** PS §51.6 (resume must not blindly replay steps); PS §52.12 (IDEMPOTENCY)
 
 **Initial State:** A deployment action is queued as part of an agent's plan.
 **Trigger:** A retry/supersession scenario would otherwise risk a second deployment being triggered.
@@ -7042,11 +7042,11 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Acceptance Criteria:** Given a deployment already recorded as completed, then no retry, resume, or supersession path ever triggers a second deployment call.
 
 **Traceability:**
-- Problem Statement: §51.10
+- Problem Statement: §51.6, §52.12
 - Engineering Specification: §41.2.3
 - Architecture: §46.2.3 (WVM)
 - Interfaces: INTF-052 §42.3 (completed_actions append-only)
-- Conventions: §12.1
+- Conventions: §11.5
 - Edge Cases: N/A — not applicable to this scenario.
 
 ---
