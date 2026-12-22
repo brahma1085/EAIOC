@@ -873,3 +873,144 @@ Result: none of the 13 can legitimately advance or close from existing approved 
 **8. Residual review queue (source-resolvable work that remains, not blocked by an owner decision):** content review of `architecture.md` §40 to §43, `interfaces.md` §43.4 and §43.6 to §43.16, `quality-gates.md` §4, §5, §6.4 to §25, and the corpus documents not listed above (provider-matrix, cache-strategy, scenario-matrix, edge-cases bodies). These are the next package.
 
 **9. Non-actions.** No owner decision applied; no code, test, build, benchmark, provider call, research, measurement, execution unit, gate, ADR, Specification edit or execution-plan change.
+
+## S4-24. Continuation 14 — content review, coverage ledger and 13-row reassessment (2026-12-22; documentation only; every commit pushed and verified against origin/main)
+
+**1. Baseline.** `origin` = `brahma1085/EAIOC`; local `main` clean and equal to `origin/main` at `16195b0` (S4-23); the four S4-23 commits `c3420b6`, `b98560a`, `8ca9d09`, `16195b0` are in remote history; `docs/execution-plan.md` v1.1.57, not modified; 97 tracked Markdown and text files (unchanged from S4-23).
+
+**2. Coverage — stated plainly: whole-product content coverage is NOT complete, and S4-24 is incomplete against its own Packages A to D.**
+| Package | Scope asked | Content-reviewed in this run | Not done |
+|---|---|---|---|
+| A | `architecture.md` §40 to §44 | §40 (metric families), §41 (anti-pattern lists; counted 13 + 15 + 6 = 34), §42 (maturity levels), §43 (every §43.3 benchmark value and the arXiv identifiers traced to the Problem Statement: all present), §44 (every section target in §44.4 resolves to the intended heading; §44.5 to §44.12 identifier coverage) | §44.1 to §44.3 and §44.6 to §44.12 row-by-row content trace |
+| B | `interfaces.md` §43.4, §43.6 to §43.16, §44 | All read in full: HAG, FTR, XEC, SPC, VCL, shared types, event types, fail-safe rows, memory authority, net optimization economics, anti-scope, the §43.16 check, and §44 | None of the named ranges, but §43.2 and §43.1 were out of scope |
+| C | `quality-gates.md` §4 to §5, §6.4 to §6.25 | §4, QG-001, §6.4, §6.5, plus (earlier this programme) §1 to §3, §6.1 to §6.3, §12, §26.1; numeric-threshold scan across the document found no unlabelled threshold | QG-002 to QG-010 rows; §7 to §11, §13 to §25, §27 to §29 (document has no §6.6 to §6.25; §6 ends at §6.5) |
+| D | Full bodies of `provider-matrix.md`, `cache-strategy.md`, `scenario-matrix.md`, `edge-cases.md` | Structural checks only: 222 unique edge-case IDs and 273 unique scenario IDs; edge-case field-format scan; every scenario-to-edge-case reference resolves | Full body review of all four (about 25,000 lines); not achievable in this run, so not claimed |
+| E | Remaining core corpus | None | All |
+The ledger below classifies each of the 97 files. No file is `CONTENT-REVIEWED` end to end in this programme; three are content-reviewed in a prior run for the named algorithm scope only.
+
+**3. Findings and corrections.**
+| Finding | Class | Source | File | Commit |
+|---|---|---|---|---|
+| HAG note cited `SuspensionMarker` as §43.11; it is defined in §42.3 and §43.11 holds the event types | CORRECTABLE, SOURCE-STATED | `interfaces.md` §42.3, §43.11 | `interfaces.md` | `f15df29` |
+| Recorded HD-CG-P0.3-10 text uses the legacy `T0.x` label; footer cites architecture Rev 1.3 while the header reads Rev 1.4 | CORRECTABLE as annotation only; decision text retained verbatim | `architecture.md` §10, header | `interfaces.md` | `9e83a1f` |
+| §43.16 "PASSED (20/20)" lists 22 rows; the "carry `tenant_id` or `execution_id`" row is contradicted for TMG and XEC by the `INTF43-GOV-SCOPE` observation; `OptimizationDecisionOutcome` and the quality outcomes share two member names | CORRECTABLE as qualification; results not re-derived | `interfaces.md` §43.3, §43.7, §43.14; `quality-gates.md` §6.2 | `interfaces.md` | `8ed132f` |
+| QG-001 cited "§72"; no such section, `EC-072` is meant | CORRECTABLE | `edge-cases.md` EC-072 | `quality-gates.md` | `769f8d2` |
+| §45 anti-pattern count 28 against 34 now in §41 | CORRECTABLE as qualification | `architecture.md` §41 | `architecture.md` | `4dcb34c` |
+| 120 edge cases lack "Safety Implications" and 5 lack "Fallback" | NEEDS-PO-DECISION or authoring authority: the content cannot be derived and would be invention | `edge-cases.md` format rule in root `CLAUDE.md` | none | none |
+| No-defect results | NO-DEFECT | Architecture §39 (53 criteria identical to the Specification), §40 to §43, interfaces §43.4, §43.6 to §43.15, §44 contract text, quality-gates §6.4 and §6.5 | none | none |
+Independent review: no Reviewer or Verifier pass was run (the configured agents are code-oriented and were not engaged); corrections are bounded self-checked and are not labelled independently verified.
+
+**4. Reassessment of the 13 PARTIAL and OPEN rows against the new evidence.** No row changes. `SOURCE-GAP-SECURITY-02/-03/-04/-05`: interfaces §43.3 and §43.5 confirm that `revalidation_interval_s` is a required integer with no stated default and that the re-screening boundary is not in the contract; unchanged, owner policy decisions (D10-03). `EXECPLAN-51 / R-c` and `EXECPLAN-52`: the §43.16 qualification now records the TMG/XEC tenant-scope contradiction in the interface text itself, which sharpens but does not satisfy D10-01 and D11-01. `EVAL-ALGO-CONTRACT`, `OBS-SUCCESSMETRIC-CARRIERS`, `ARCH38-CONFIG-HOME`, `ARCH43-SCALE-LABEL`, `D6`, `Master Plan v0.5`, `D-07 … Requests A/B`, `XG-03`, `F6-1..3 …`, `AUD-A12 … CONV2-14`: nothing in the newly reviewed ranges bears on their open criteria (owner decision, external research, measurement or design), so each stays as classified in S4-23 §4.
+
+**5. Gap movement.** 53 resolved, 12 partial, 1 open, 11 blocked, 24 PO, 1 N/A = 102 (recomputed from the rows; 102 unique IDs); closure 53/102 = 51.96% (52.48% excluding N/A); unresolved/partial 48. Gross closures 0; partial advances 0; new rows 0; reclassifications 0. Domain matrix unchanged from S4-20 section 4.
+
+**6. Decision docket.** D10-01 to D10-14 and D11-01 unchanged and NOT APPROVED. One matter is added to the existing D10-01/D11-01 evidence only: the edge-case format gap above, which is not a new docket item because it needs an authoring-authority decision on whether to complete or waive the fields.
+
+**7. Commits (pushed, `HEAD` = `origin/main` verified after each).** `f15df29`, `9e83a1f`, `8ed132f`, `769f8d2`, `4dcb34c`, register section X `761374f`; this report entry is committed separately.
+
+**8. Not done.** No code, test, build, benchmark, provider call, research, measurement, execution unit, gate, ADR or execution-plan change; no Specification edit; no owner decision.
+
+**9. Next work (separated).** *Source-resolvable review:* QG-002 to QG-010 rows and quality-gates §7 to §25; architecture §44.1 to §44.3 and §44.6 to §44.12 trace; full bodies of the four Package D documents, starting with `cache-strategy.md` and `provider-matrix.md`; all of Package E. *Needs a decision:* D10-01, D10-03, D10-12, D11-01, and the edge-case field format. *Needs research, measurement or implementation evidence:* as listed for the blocked rows in S4-20 section 6.
+
+**10. Completion statement.** The continuation's corrections are complete and verified against `origin/main`. S4-24 is **incomplete** against Packages A to D (Package D and parts of A and C were not content-reviewed), and whole-product documentation completeness is not established.
+
+**Appendix — coverage ledger (97 tracked Markdown and text files).**
+| # | File | Class | Content-review status | Scope and basis |
+|---:|---|---|---|---|
+| 1 | `.claude/agents/eaioc-code-architect.md` | Supporting or non-product material | NOT-APPLICABLE | Agent and repository instructions; read for governance rules |
+| 2 | `.claude/agents/eaioc-code-reviewer.md` | Supporting or non-product material | NOT-APPLICABLE | Agent and repository instructions; read for governance rules |
+| 3 | `.claude/agents/eaioc-code-verifier.md` | Supporting or non-product material | NOT-APPLICABLE | Agent and repository instructions; read for governance rules |
+| 4 | `.claude/agents/eaioc-guide.md` | Supporting or non-product material | NOT-APPLICABLE | Agent and repository instructions; read for governance rules |
+| 5 | `.claude/agents/eaioc-p0-execution-orchestrator.md` | Supporting or non-product material | NOT-APPLICABLE | Agent and repository instructions; read for governance rules |
+| 6 | `.claude/rules/prompt-writing.md` | Supporting or non-product material | NOT-APPLICABLE | Agent and repository instructions; read for governance rules |
+| 7 | `.claude/skills/eaioc-agent-orchestration/SKILL.md` | Supporting or non-product material | NOT-APPLICABLE | Agent and repository instructions; read for governance rules |
+| 8 | `.claude/skills/eaioc-dashboard/SKILL.md` | Supporting or non-product material | NOT-APPLICABLE | Agent and repository instructions; read for governance rules |
+| 9 | `.claude/skills/eaioc-execution-governance/SKILL.md` | Supporting or non-product material | NOT-APPLICABLE | Agent and repository instructions; read for governance rules |
+| 10 | `.claude/skills/eaioc-governance/SKILL.md` | Supporting or non-product material | NOT-APPLICABLE | Agent and repository instructions; read for governance rules |
+| 11 | `CLAUDE.md` | Supporting or non-product material | NOT-APPLICABLE | Agent and repository instructions; read for governance rules |
+| 12 | `control_plane/CLI.md` | Governance, register or report | NOT-APPLICABLE | Implementation design note beside code; not audited in documentation-only runs |
+| 13 | `control_plane/accounting/ledger/LedgerContractReconciliation.md` | Governance, register or report | NOT-APPLICABLE | Implementation design note beside code; not audited in documentation-only runs |
+| 14 | `control_plane/accounting/ledger/LedgerEntry.md` | Governance, register or report | NOT-APPLICABLE | Implementation design note beside code; not audited in documentation-only runs |
+| 15 | `control_plane/accounting/measurement/ExecutionIdentityAndMeasurement.md` | Governance, register or report | NOT-APPLICABLE | Implementation design note beside code; not audited in documentation-only runs |
+| 16 | `control_plane/accounting/producer/FieldSourceMatrix.md` | Governance, register or report | NOT-APPLICABLE | Implementation design note beside code; not audited in documentation-only runs |
+| 17 | `control_plane/application/E1_LayerOverheadExperiment.md` | Governance, register or report | NOT-APPLICABLE | Implementation design note beside code; not audited in documentation-only runs |
+| 18 | `control_plane/application/E1_LayerOverheadResults.md` | Governance, register or report | NOT-APPLICABLE | Implementation design note beside code; not audited in documentation-only runs |
+| 19 | `control_plane/core/ContextEngineFoundation.md` | Governance, register or report | NOT-APPLICABLE | Implementation design note beside code; not audited in documentation-only runs |
+| 20 | `control_plane/core/CoreFoundation.md` | Governance, register or report | NOT-APPLICABLE | Implementation design note beside code; not audited in documentation-only runs |
+| 21 | `control_plane/evaluation/EvaluationFramework.md` | Governance, register or report | NOT-APPLICABLE | Implementation design note beside code; not audited in documentation-only runs |
+| 22 | `control_plane/evaluation/EvaluationMeasurementReconciliation.md` | Governance, register or report | NOT-APPLICABLE | Implementation design note beside code; not audited in documentation-only runs |
+| 23 | `control_plane/evaluation/QualityValidationReadiness.md` | Governance, register or report | NOT-APPLICABLE | Implementation design note beside code; not audited in documentation-only runs |
+| 24 | `control_plane/output_controls/OutputControlsContract.md` | Governance, register or report | NOT-APPLICABLE | Implementation design note beside code; not audited in documentation-only runs |
+| 25 | `control_plane/pipeline/t1_context/sanitizer/SanitizerContract.md` | Governance, register or report | NOT-APPLICABLE | Implementation design note beside code; not audited in documentation-only runs |
+| 26 | `control_plane/policy/context_policy/ContextPolicyContract.md` | Governance, register or report | NOT-APPLICABLE | Implementation design note beside code; not audited in documentation-only runs |
+| 27 | `control_plane/policy/context_policy/PreExecutionBudgetGate.md` | Governance, register or report | NOT-APPLICABLE | Implementation design note beside code; not audited in documentation-only runs |
+| 28 | `control_plane/prompt_assembler/ContextDeduplicationExperiment.md` | Governance, register or report | NOT-APPLICABLE | Implementation design note beside code; not audited in documentation-only runs |
+| 29 | `control_plane/prompt_assembler/PromptAssemblerContract.md` | Governance, register or report | NOT-APPLICABLE | Implementation design note beside code; not audited in documentation-only runs |
+| 30 | `control_plane/providers/adapters/ExecutionPortDesign.md` | Governance, register or report | NOT-APPLICABLE | Implementation design note beside code; not audited in documentation-only runs |
+| 31 | `control_plane/providers/adapters/RealProviderExecution.md` | Governance, register or report | NOT-APPLICABLE | Implementation design note beside code; not audited in documentation-only runs |
+| 32 | `docs/EAIOC_Master_Plan_Human_Approval_Record.md` | Governance, register or report | NOT-APPLICABLE | Execution authority or plan; inspect-only, never edited |
+| 33 | `docs/EAIOC_Master_Product_Architecture_Governance_Delivery_Plan_PROPOSED.md` | Governance, register or report | NOT-APPLICABLE | Execution authority or plan; inspect-only, never edited |
+| 34 | `docs/EAIOC_Master_Product_Architecture_Governance_Delivery_Plan_PROPOSED_v0.6_20261212-140924.md` | Governance, register or report | NOT-APPLICABLE | Execution authority or plan; inspect-only, never edited |
+| 35 | `docs/EAIOC_Master_Product_Architecture_Governance_Delivery_Plan_v0.5_PROPOSED.md` | Governance, register or report | NOT-APPLICABLE | Execution authority or plan; inspect-only, never edited |
+| 36 | `docs/Ent_Agent_LLM_Inference_Opt_Control_Plane_Engineering_Spec.md` | Core product authority | NOT-CONTENT-REVIEWED | Authority source, read-only; AC table compared with architecture §39 this run |
+| 37 | `docs/Ent_Agent_LLM_Inference_Opt_Control_Plane_problemstatement.txt` | Core product authority | NOT-CONTENT-REVIEWED | Authority source, read-only; used for traceability checks only |
+| 38 | `docs/SCALING.md` | Product design document | PARTIALLY-CONTENT-REVIEWED | §46.1 sizing model, line-190 citation (S4-12, S4-22); remaining sections not content-reviewed |
+| 39 | `docs/adr/0000-index.md` | Core product authority | IDENTIFIER-ONLY-CHECKED | Status column compared with the ADR files this run |
+| 40 | `docs/adr/0001-cache-backing-store.md` | Core product authority | IDENTIFIER-ONLY-CHECKED | Status line only |
+| 41 | `docs/adr/0002-execution-truth-state-store.md` | Core product authority | IDENTIFIER-ONLY-CHECKED | Status line only |
+| 42 | `docs/adr/0003-ci-cd-platform.md` | Core product authority | IDENTIFIER-ONLY-CHECKED | Status line only |
+| 43 | `docs/adr/0004-telemetry-backend.md` | Core product authority | IDENTIFIER-ONLY-CHECKED | Status line only |
+| 44 | `docs/adr/0005-provider-adapter-implementation-pattern.md` | Core product authority | IDENTIFIER-ONLY-CHECKED | Status line only |
+| 45 | `docs/adr/0006-xec-coordination-mechanism.md` | Core product authority | IDENTIFIER-ONLY-CHECKED | Status line only |
+| 46 | `docs/adr/0007-fallback-action-canonical-definition.md` | Core product authority | IDENTIFIER-ONLY-CHECKED | Status line only |
+| 47 | `docs/agent-optimization.md` | Product design document | CONTENT-REVIEWED-PRIOR-RUN | DA-009/013/018/019, §5, §11, §12, AR-004 (S4-14 to S4-16); other sections not re-reviewed |
+| 48 | `docs/architecture.md` | Core product authority | PARTIALLY-CONTENT-REVIEWED | §39, §40–§45 this run; §46.2.7, §46.3 and §49-related edits in S4-14 to S4-21; §1–§38 and §47–§48 not content-reviewed in this programme |
+| 49 | `docs/cache-strategy.md` | Product design document | PARTIALLY-CONTENT-REVIEWED | §3 mapping, CACHESTRAT-03 note (S4-17); remaining sections not content-reviewed |
+| 50 | `docs/conventions.md` | Core product authority | PARTIALLY-CONTENT-REVIEWED | §2.1, §3.1, §9, §13.11, §16.2 in S4-14 to S4-21; remaining sections not content-reviewed |
+| 51 | `docs/edge-cases.md` | Core product authority | IDENTIFIER-ONLY-CHECKED | ID uniqueness (222) and field-format scan this run; EC-028, EC-186, EC-209/210 read in prior runs; bodies not content-reviewed |
+| 52 | `docs/eval.md` | Product design document | CONTENT-REVIEWED-PRIOR-RUN | Algorithms A, I, L and §38 (S4-15); other sections not re-reviewed |
+| 53 | `docs/evidence/REM-P0.6.C-06/MANIFEST-sha256.txt` | Governance, register or report | NOT-APPLICABLE | Evidence record; not a product specification |
+| 54 | `docs/evidence/REM-P0.6.C-06/RECONSTRUCTED-GOVERNANCE-RECORD.md` | Governance, register or report | NOT-APPLICABLE | Evidence record; not a product specification |
+| 55 | `docs/evidence/live-provider/C-04B-First-Live-Anthropic-Invocation.md` | Governance, register or report | NOT-APPLICABLE | Evidence record; not a product specification |
+| 56 | `docs/execution-plan-p0-steps.md` | Governance, register or report | NOT-APPLICABLE | Execution authority or plan; inspect-only, never edited |
+| 57 | `docs/execution-plan-p1-steps.md` | Governance, register or report | NOT-APPLICABLE | Execution authority or plan; inspect-only, never edited |
+| 58 | `docs/execution-plan.md` | Governance, register or report | NOT-APPLICABLE | Execution authority or plan; inspect-only, never edited |
+| 59 | `docs/governance/EAIOC-documentation-decision-packet-20261218.md` | Governance, register or report | NOT-APPLICABLE | Governance record; used for provenance |
+| 60 | `docs/governance/EAIOC-master-documentation-gap-register-20261218.md` | Governance, register or report | NOT-APPLICABLE | Governance record; used for provenance |
+| 61 | `docs/governance/EAIOC_PRODUCT_DOCUMENTATION_GAP_CLOSURE_FINAL_REPORT.md` | Governance, register or report | NOT-APPLICABLE | Governance record; used for provenance |
+| 62 | `docs/implementation-env-readiness-check-p0.md` | Governance, register or report | NOT-APPLICABLE | Execution authority or plan; inspect-only, never edited |
+| 63 | `docs/implementation-plan.md` | Product design document | NOT-CONTENT-REVIEWED | Status notes only (S4-12) |
+| 64 | `docs/implementation-readiness-gate.md` | Governance, register or report | NOT-APPLICABLE | Execution authority or plan; inspect-only, never edited |
+| 65 | `docs/inference-optimization.md` | Product design document | CONTENT-REVIEWED-PRIOR-RUN | P5 Algorithms A–H, INFOPT-002–011 (S4-14, S4-15); other sections not re-reviewed |
+| 66 | `docs/interfaces.md` | Core product authority | PARTIALLY-CONTENT-REVIEWED | §17, §43.3–§43.16, §44 this run; §6, §16, §22.2, §23, §27, §42 in S4-14 to S4-21; remaining sections not content-reviewed |
+| 67 | `docs/observability.md` | Product design document | PARTIALLY-CONTENT-REVIEWED | §7, §10.1 event map (S4-9 to S4-22); remaining sections not content-reviewed |
+| 68 | `docs/optimization-catalog.md` | Product design document | PARTIALLY-CONTENT-REVIEWED | Effect-claim ranges (S4-12) and TECH-016/DA-014 citations (S4-22); remaining sections not content-reviewed |
+| 69 | `docs/prompts/AC005-Contract-Correction-Prompt.md` | Supporting or non-product material | NOT-APPLICABLE | Generation or correction prompt; not a product specification |
+| 70 | `docs/prompts/Execution_Plan_Surgical_Correction_Prompt_v1.0.1.md` | Supporting or non-product material | NOT-APPLICABLE | Generation or correction prompt; not a product specification |
+| 71 | `docs/prompts/Execution_Plan_Surgical_Correction_Prompt_v1.0.2.md` | Supporting or non-product material | NOT-APPLICABLE | Generation or correction prompt; not a product specification |
+| 72 | `docs/prompts/Execution_Plan_Surgical_Correction_Prompt_v1.0.3.md` | Supporting or non-product material | NOT-APPLICABLE | Generation or correction prompt; not a product specification |
+| 73 | `docs/prompts/Execution_Plan_Surgical_Correction_Prompt_v1.0.4.md` | Supporting or non-product material | NOT-APPLICABLE | Generation or correction prompt; not a product specification |
+| 74 | `docs/prompts/Execution_Plan_Surgical_Correction_Prompt_v1.0.5.md` | Supporting or non-product material | NOT-APPLICABLE | Generation or correction prompt; not a product specification |
+| 75 | `docs/prompts/execute-p0-foundation.prompt.md` | Supporting or non-product material | NOT-APPLICABLE | Generation or correction prompt; not a product specification |
+| 76 | `docs/prompts/generate-SCALING.prompt.md` | Supporting or non-product material | NOT-APPLICABLE | Generation or correction prompt; not a product specification |
+| 77 | `docs/prompts/generate-adr-set.prompt.md` | Supporting or non-product material | NOT-APPLICABLE | Generation or correction prompt; not a product specification |
+| 78 | `docs/prompts/generate-agent-optimization.prompt.md` | Supporting or non-product material | NOT-APPLICABLE | Generation or correction prompt; not a product specification |
+| 79 | `docs/prompts/generate-cache-strategy.prompt.md` | Supporting or non-product material | NOT-APPLICABLE | Generation or correction prompt; not a product specification |
+| 80 | `docs/prompts/generate-eval.prompt.md` | Supporting or non-product material | NOT-APPLICABLE | Generation or correction prompt; not a product specification |
+| 81 | `docs/prompts/generate-implementation-plan.prompt.md` | Supporting or non-product material | NOT-APPLICABLE | Generation or correction prompt; not a product specification |
+| 82 | `docs/prompts/generate-implementation-readiness-gate.prompt.md` | Supporting or non-product material | NOT-APPLICABLE | Generation or correction prompt; not a product specification |
+| 83 | `docs/prompts/generate-inference-optimization.prompt.md` | Supporting or non-product material | NOT-APPLICABLE | Generation or correction prompt; not a product specification |
+| 84 | `docs/prompts/generate-observability.prompt.md` | Supporting or non-product material | NOT-APPLICABLE | Generation or correction prompt; not a product specification |
+| 85 | `docs/prompts/generate-optimization-catalog.prompt.md` | Supporting or non-product material | NOT-APPLICABLE | Generation or correction prompt; not a product specification |
+| 86 | `docs/prompts/generate-provider-matrix.prompt.md` | Supporting or non-product material | NOT-APPLICABLE | Generation or correction prompt; not a product specification |
+| 87 | `docs/prompts/generate-quality-gates.prompt.md` | Supporting or non-product material | NOT-APPLICABLE | Generation or correction prompt; not a product specification |
+| 88 | `docs/prompts/generate-requirements-traceability.prompt.md` | Supporting or non-product material | NOT-APPLICABLE | Generation or correction prompt; not a product specification |
+| 89 | `docs/prompts/generate-scenario-matrix.prompt.md` | Supporting or non-product material | NOT-APPLICABLE | Generation or correction prompt; not a product specification |
+| 90 | `docs/prompts/generate-security.prompt.md` | Supporting or non-product material | NOT-APPLICABLE | Generation or correction prompt; not a product specification |
+| 91 | `docs/provider-matrix.md` | Product design document | NOT-CONTENT-REVIEWED | Evidence rows handled in earlier stages; no content review in S4-20 to S4-24 |
+| 92 | `docs/quality-gates.md` | Product design document | PARTIALLY-CONTENT-REVIEWED | §1–§4, QG-001, §6.1–§6.5, §12, §26.1 this run; QG-002–QG-010 rows, §7–§11, §13–§25, §27–§29 not row-read (numeric-threshold scan only) |
+| 93 | `docs/requirements-traceability.md` | Core product authority | NOT-CONTENT-REVIEWED | Not content-reviewed in this programme beyond cited rows |
+| 94 | `docs/scenario-matrix.md` | Product design document | IDENTIFIER-ONLY-CHECKED | ID uniqueness (273) and cross-reference resolution; 21 compound scenarios read in S4-17 (decision, state, recovery, audit fields only) |
+| 95 | `docs/scratch/EAIOC_Tech_Stack_Brainstorming_Conversation.txt` | Supporting or non-product material | NOT-APPLICABLE | Non-authoritative brainstorming or critique |
+| 96 | `docs/security.md` | Product design document | PARTIALLY-CONTENT-REVIEWED | §12.5, §13.3, §35 and counts (S4-16, S4-20, S4-21); remaining sections not content-reviewed |
+| 97 | `docs/strategy/control-plane-stress-test.md` | Supporting or non-product material | NOT-APPLICABLE | Non-authoritative brainstorming or critique |
