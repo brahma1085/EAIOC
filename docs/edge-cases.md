@@ -1121,7 +1121,7 @@ Every edge case follows this structure:
 1. Include a configurable `authority_weight` that prevents high-authority items from being eliminated by token cost penalties.
 2. Require formula benchmarking before enabling in production (P3 maturity).
 
-**Fallback/Recovery:** Fall back to relevance-only ranking if token-aware scoring produces measurably worse quality (ARCH §23).
+**Fallback/Recovery:** Fall back to relevance-only ranking if token-aware scoring fails (ARCH §23 Token-Aware Ranking, Fallback); a measurably-worse-quality trigger is this entry's own benchmark rule (Expected Behavior 2), not an ARCH §23 statement.
 
 **Observability:**
 - `ranker.authority_protected_items.count`
