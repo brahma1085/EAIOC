@@ -8472,7 +8472,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Acceptance Criteria:** Given repository, permission, and workflow all change while a tool call is in flight, then the Control Plane resolves all three together before the agent continues, never acting on the tool result while any one is unresolved.
 
 **Traceability:**
-- Problem Statement: §51.11 (canonical example 2), §51.8
+- Problem Statement: §51.11 (abnormal scenarios; Domain AD compound example 2), §51.8
 - Engineering Specification: §41.8
 - Architecture: §46.2.8 (PRV), §46.2.3 (WVM)
 - Interfaces: INTF-057 §42.8; INTF-052 §42.3
@@ -8520,7 +8520,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Acceptance Criteria:** Given policy, context freshness, and provider all changed during a long wait, then resume validates all three via the standard 10-step protocol, never skipping one because another was already addressed.
 
 **Traceability:**
-- Problem Statement: §51.11 (canonical example 3), §51.6
+- Problem Statement: §51.11 (abnormal scenarios; Domain AD compound example 3), §51.6
 - Engineering Specification: §41.6
 - Architecture: §46.2.13 (RCO)
 - Interfaces: INTF-062 §42.13
@@ -8568,7 +8568,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Acceptance Criteria:** Given a context-expansion request that is unauthorized, over-budget, and stale all at once, then the Control Plane denies on authorization first and never spends effort resolving the other two dimensions for content that was never admissible.
 
 **Traceability:**
-- Problem Statement: §51.11 (canonical example 4), §51.8
+- Problem Statement: §51.11 (abnormal scenarios; Domain AD compound example 4), §51.8
 - Engineering Specification: §41.8
 - Architecture: §46.2.7 (CEC), §46.2.8 (PRV)
 - Interfaces: INTF-056 §42.7; INTF-057 §42.8
@@ -8616,7 +8616,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Acceptance Criteria:** Given a non-idempotent operation interrupted at the same moment the task is superseded, then the Control Plane verifies the operation's actual outcome before the new execution treats it as either complete or not-done — it never guesses.
 
 **Traceability:**
-- Problem Statement: §51.11 (canonical example 5), §51.5, §51.7, §51.10
+- Problem Statement: §51.11 (abnormal scenarios; Domain AD compound example 5), §51.5, §51.7, §51.10
 - Engineering Specification: §41.5, §41.7, §41.10
 - Architecture: §46.2.12 (SPM)
 - Interfaces: INTF-061 §42.12
