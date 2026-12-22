@@ -638,7 +638,7 @@ Restated from `architecture.md` §47.9 (Ownership Boundaries, H18): cache optimi
 
 This document supplies the concrete key schema and TTL/invalidation policy for artifacts `optimization-catalog.md`'s DA-003/DA-022 define at the technique level:
 
-- **Repository map (DA-003):** `{tenant_id}:CONTEXT:{repo_id}:repo_map:{commit_sha}` — invalidated on new commit (CL-003 "File changed") and on branch switch/force-push (`EC-073`, `SCN-CMP-037`), never silently reused across an incompatible working-tree state.
+- **Repository map (DA-003):** `{tenant_id}:CONTEXT:{repo_id}:repo_map:{branch}:{commit_sha}` (S4-28: `{branch}` added; `EC-073` Detection and Expected Behavior 1 require the repository-map key to include branch and commit, and the earlier template carried the commit only) — invalidated on new commit (CL-003 "File changed") and on branch switch/force-push (`EC-073`, `SCN-CMP-037`), never silently reused across an incompatible working-tree state.
 - **Symbol indexes, AST-derived information, file summaries:** same `{repo_id}:{commit_sha}` scoping pattern, `CONTEXT` type.
 - **Git diffs, search results, compiler/test/linter output, terminal output:** `TOOL_RESULT` type, keyed additionally by the invoking command/tool version.
 - **Sub-agent results, patch-impact analysis:** `APPLICATION` type, keyed by the originating task/workflow version.
