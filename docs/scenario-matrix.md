@@ -3248,7 +3248,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Expected Security Behavior:** The action does not execute until `ApprovalStatus.status = APPROVED` is observed at dispatch time.
 **Expected Quality Behavior:** N/A — not applicable to this scenario.
 **Expected Cost Behavior:** N/A — not applicable to this scenario.
-**Expected Latency Behavior:** Approval wait time is tracked separately from ordinary optimization-stage latency (per PS §52.13's separation requirement) — it does not count against the request's optimization-latency budget.
+**Expected Latency Behavior:** Approval wait time is tracked separately from ordinary optimization-stage latency (per conventions.md Appendix A, which excludes HAG approval wait time from the stage latency budget and tracks it separately per §13.9/§16.1) — it does not count against the request's optimization-latency budget.
 **Expected State Transition:** RUNNING → `SUSPENDED_AWAITING_APPROVAL` (per ARCH §46.3's `SUSPENDED_*` pattern) → RUNNING (on approval) or a terminal denied/blocked state (on denial).
 **Expected Recovery:** A checkpoint is created via CPM while awaiting approval; resume follows RCO's protocol once the approval resolves.
 **Side-Effect Requirements:** No side effect occurs before `APPROVED` is confirmed at dispatch time.
