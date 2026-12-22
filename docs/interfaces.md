@@ -2810,7 +2810,7 @@ Every async operation accepts a `cancellation_token`. On cancellation:
 | Resource | Isolation Scope | Enforcement Method |
 |---|---|---|
 | Cache namespace | `tenant_id` | Cache key prefix; query filter |
-| Memory store | `tenant_id` | Row-level filter; namespace prefix |
+| Memory store | `tenant_id` + `organization_id` | Row-level filter and namespace prefix on `tenant_id`; the stored and claimed pair is verified against the resolved scope (§16, §27.3 TS-7) |
 | Cost accounting | `tenant_id` + `organization_id` | Per-tenant ledger |
 | Policy store | `tenant_id` | Policy lookup always tenant-scoped |
 | Audit log | `tenant_id` | Write path includes `tenant_id`; read requires `tenant_id` filter |
@@ -2819,6 +2819,8 @@ Every async operation accepts a `cancellation_token`. On cancellation:
 | Model access | Policy + auth | Model allowlist per tenant |
 | Context items and collections | `tenant_id` + `organization_id` | Per-item pair verified against the resolved scope at every operation boundary (§27.3) |
 | Security events that cannot be attributed to a validated tenant | Platform (not tenant-queryable) | Platform security audit capability (§27.4) |
+
+**Note on the Memory, Policy store, Audit log and Telemetry rows (Stage 4 continuation 10; finding R-a of `docs/execution-plan.md` §19.2.9; DERIVED).** The Memory row now names the pair because `MemoryEntry` and `MemoryRetrievalRequest` carry and verify both identifiers (§16, §27.3 TS-7, TS-10 register); that is the only row changed. The **Policy store**, **Audit log** and **Telemetry** rows remain `tenant_id` only: no approved source defines an organization dimension for them, §27.3 TS-10 lists their schemas as NONCONFORMANT by omission and does not decide them, and nothing here adds one. Whether policy lookup, audit records or telemetry labels must also carry or verify `organization_id` is an open scope decision (the same question as the cache organization decision, `docs/governance/EAIOC-documentation-decision-packet-20261218.md`, DP-1 and the consolidated slate); until it is decided the table is read as `tenant_id`-scoped for those rows and the pair rule applies only where §27.3 states it.
 
 ### 27.2 Cross-Tenant Prohibition
 
