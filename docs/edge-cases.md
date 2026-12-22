@@ -3144,7 +3144,7 @@ The edge cases in this section arise from conditions the static pipeline model (
 | Likelihood | LOW |
 | Reversible | NO |
 
-**Scenario:** (a) An in-process ESM instance holds state that was never flushed to the persistent backend before a crash; on restart, the persisted state is behind. (b) A state-update event (e.g., a tool result) arrives for an `execution_id` that has already reached a terminal state (`COMPLETED`, `CANCELLED`, `SUPERSEDED`, `EXPIRED`).
+**Scenario:** (a) An in-process ESM instance holds state that was never flushed to the persistent backend before a crash; on restart, the persisted state is behind. (b) A state-update event (e.g., a tool result) arrives for an `execution_id` that has already reached a terminal state (`COMPLETED`, `FAILED`, `CANCELLED`, `SUPERSEDED`, `EXPIRED`).
 
 **Trigger:** Process crash before flush (a); network delay or retry causing a late-arriving event after the execution already terminated (b).
 
