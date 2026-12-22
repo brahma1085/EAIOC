@@ -437,6 +437,8 @@ Restated exactly from `architecture.md` §15.3:
 | `BRANCH_CHANGE` | CL-003 "Branch changed" | `true` for repository-scoped entries | `CONTEXT` (repository maps, DA-003), `TOOL_RESULT` (repository-metadata tools) |
 | `POLICY_CHANGE` | Policy-version update (`EC-027`) | `true` | `EXACT` (cached system prompts), `SEMANTIC` |
 
+`TRUST_CHANGE` (added to `interfaces.md` §6.4 in Stage 4 continuation 8) has no row above: the interface states only that entries derived from a quarantined or flagged source are invalidated by provenance, and no source states its `cascade` value or the cache types it affects. Those two cells are **UNRESOLVED**, not derived here (Stage 4 continuation 15).
+
 This document supplies the concrete cascade policy DA-024 (Context Invalidation Engine, `optimization-catalog.md`) executes — it does not redefine DA-024's own algorithm. `DA-024`'s stated fallback ("on invalidation-propagation failure, the conservative choice is to over-invalidate... never to under-invalidate") is the correctness principle this cascade must honor: a missed invalidation (`EC-023`) is a correctness bug, never an acceptable trade-off.
 
 **Canonical example this cascade must prevent:** `EC-034` (Cached Tool Result Returned After Permission Change) — a `PERMISSION_CHANGE` invalidation must reach every cache entry keyed (directly or via `dependency_refs`) on the revoked authorization state, not only the entry the triggering request happens to touch.
@@ -850,6 +852,8 @@ No requirement above is force-mapped where the actual relevance is only incident
 
 ## 36. Appendix A — Interface Schema Reference (verbatim from `interfaces.md` §6.1–6.4, reproduced for this document's self-containment only; `interfaces.md` remains the authoritative source)
 
+> **Synchronization note (Stage 4 continuation 15).** A line-by-line comparison against `interfaces.md` §6.1–6.4 found exactly two drifts since generation, both corrected below with an inline marker: `CacheWriteRequest.cache_type` now includes `APPLICATION`, and `CacheInvalidationRequest.reason` now includes `TRUST_CHANGE`. No other member differs. Where this appendix and `interfaces.md` ever differ, `interfaces.md` governs.
+
 ```
 interface CacheStore {
   lookup(request: CacheLookupRequest)           -> CacheLookupResult
@@ -924,7 +928,7 @@ CacheEntry {
 }
 
 CacheWriteRequest {
-  cache_type:      enum { EXACT, SEMANTIC, TOOL_RESULT, EMBEDDING, CONTEXT }
+  cache_type:      enum { EXACT, SEMANTIC, TOOL_RESULT, EMBEDDING, APPLICATION, CONTEXT }   // synced to interfaces.md §6.4 (APPLICATION added Stage 4 continuation 8); PROVIDER_NATIVE is deliberately absent there
   key:             string
   namespace:       string
   tenant_id:       string
@@ -939,7 +943,8 @@ CacheInvalidationRequest {
   tenant_id: string
   pattern:   string | null
   reason:    enum { EXPLICIT, STALENESS, PERMISSION_CHANGE,
-                    DEPENDENCY_CHANGE, BRANCH_CHANGE, POLICY_CHANGE }
+                    DEPENDENCY_CHANGE, BRANCH_CHANGE, POLICY_CHANGE,
+                    TRUST_CHANGE }   // synced to interfaces.md §6.4 (added Stage 4 continuation 8, SCN-CMP-092)
   cascade:   boolean    // Invalidate dependents via CL-003
 }
 ```
