@@ -1,4 +1,7 @@
-# EAIOC documentation decision packet — 2026-12-18 (scratchpad; nothing here is approved; Claude Code makes no decisions)
+# EAIOC documentation decision packet — 2026-12-18 (canonical repository record; nothing here is approved; Claude Code makes no decisions)
+
+**Authority note (Stage 4 continuation 10):** this repository file is the canonical decision packet (root `CLAUDE.md`, Permanent operating instructions, item 5); the earlier scratchpad copies are non-authoritative backups. The original title said "scratchpad" because the packet was first drafted there; the content below is unchanged. Recommendations in this packet are recommendations only; a decision exists only where a section records the Product Owner's own recorded decision.
+
 Clause quotes come from this session's reads (interfaces/conventions/architecture ranges listed in the coverage report; EC-028, SCN-CACHE-003 full). Unrevalidated line numbers are marked (report).
 
 ## DP-1 — Cache key form: scope of EC-028 "minimum", organization, policy_version (XG-01/R-d, XG-07, XG-08, AUD-A14)
