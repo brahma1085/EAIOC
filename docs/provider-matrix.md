@@ -851,7 +851,7 @@ All 263 baseline scenarios present when this document was generated were reviewe
 
 **Requirement coverage (verified against live documents, not force-mapped):** OBJ-008 (route to cheapest capable model) → `SCN-MODEL-001`/`002`; OBJ-013 (multi-provider, provider-neutral abstraction) → `SCN-PROV-001`/`002`; OBJ-017 (detect/reconcile in-flight mutations) → `SCN-MODEL-004`; OBJ-030/AC-046 (FTR) → `SCN-CODE-011`/`012`; NFR-005 (provider independence) → `SCN-PROV-001`; AC-032 (provider/model-specific optimization profiles) → `SCN-MODEL-005`; AC-038 (safe fallback for adaptive decisions) → `SCN-MODEL-004`.
 
-**No new `TECH-NNN`/`DA-NNN` entries were created.** No source document was modified. No downstream document (`cache-strategy.md` etc.) was created.
+**No new `TECH-NNN`/`DA-NNN` entries were created.** No source document was modified. No downstream document (`cache-strategy.md` etc.) was created. *(These are generation-time statements; later bounded revisions, including E4B's pointer corrections in two downstream documents, are recorded in the revision notes at the top. S4-30 note.)*
 
 **Unresolved limitations:** (1) the FTR mechanism half of `SOURCE-GAP-ARCH-02` remains genuinely open; (2) exact per-model context limits for several models are not machine-extractable from the pricing pages fetched (`SOURCE-GAP-PROVMTX-03`); (3) Azure OpenAI Service pricing is entirely unverified at the time of this fetch (`SOURCE-GAP-PROVMTX-04`); (4) only 4 provider entries and 2 fully-detailed models were populated — sufficient to demonstrate the schema, not an exhaustive registry.
 
