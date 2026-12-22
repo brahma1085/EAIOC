@@ -230,7 +230,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Expected State Transition:** ADMITTED → PLANNING (extended) → EXECUTING.
 **Expected Recovery:** N/A — not applicable to this scenario.
 **Side-Effect Requirements:** None.
-**Idempotency Requirement:** Same ambiguous input yields the same classification decision given the same `policy_version` (CONV §1.6 determinism).
+**Idempotency Requirement:** Same ambiguous input yields the same classification decision given the same `policy_version` (CONV §1.6: decisions are policy-driven and explainable).
 **Audit/Observability Requirement:** `DecisionRationale.key_signals` records both candidate intents and their confidence scores.
 **Failure Classification:** N/A — not applicable to this scenario.
 
