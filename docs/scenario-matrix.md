@@ -10376,7 +10376,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Cache State:** N/A.
 **Memory State:** N/A.
 
-**Expected Control Plane Decision:** Only one resume attempt is allowed to win (e.g., via an atomic state-transition guard on ESM); the second is rejected as the losing concurrent writer (compare-and-swap on `execution_version`, EC-081) and re-evaluated against the now-current state; `RESULT_ALREADY_AVAILABLE` is reserved for an objective already satisfied (interfaces §42.13 step 8) rather than both proceeding and duplicating the remaining steps.
+**Expected Control Plane Decision:** Only one resume attempt is allowed to win (e.g., via an atomic state-transition guard on ESM); the second is rejected as a duplicate resume of an execution that is already resuming (`execution_version` is monotonically increasing; the serialization mechanism itself is stated only in EC-081 and is not defined in any source contract); `RESULT_ALREADY_AVAILABLE` is reserved for an objective already satisfied (interfaces §42.13 step 8) rather than both proceeding and duplicating the remaining steps.
 **Expected Optimization Behavior:** N/A.
 **Expected Security Behavior:** N/A.
 **Expected Quality Behavior:** N/A.
