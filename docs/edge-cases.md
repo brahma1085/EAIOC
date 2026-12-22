@@ -2656,7 +2656,7 @@ Every edge case follows this structure:
 **Expected Behavior:**
 1. Policy version is snapshotted at ingress and stored in `OptimizationPlan.policy_version`.
 2. All stages in the request lifecycle use the snapshotted policy.
-3. New policy versions take effect on the NEXT request.
+3. New optimization-policy versions take effect on the NEXT request; a restrictive security-policy change to an in-flight execution is handled by Dynamic Policy Evaluation (SUSPEND_REQUIRED, architecture.md §46.2.9; EC-104).
 
 **Fallback/Recovery:** If the policy snapshot cannot be retrieved mid-request: continue with the last known policy version; log the inconsistency.
 
