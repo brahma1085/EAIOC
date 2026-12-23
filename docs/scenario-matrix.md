@@ -10761,7 +10761,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Memory State:** N/A.
 
 **Expected Control Plane Decision:** The query is served from freshly re-fetched data (never a mid-invalidation partially-stale snapshot); if the invalidation storm's volume threatens the query's latency SLO, this is reported as a latency/freshness trade-off explicitly (per SCN-LAT-003 pattern) rather than silently serving whatever happened to be cached at query time regardless of its invalidation status.
-**Expected Optimization Behavior:** Cache-fragmentation detector (CE-003) may flag this storm for diagnosis.
+**Expected Optimization Behavior:** N/A.
 **Expected Security Behavior:** N/A.
 **Expected Quality Behavior:** N/A.
 **Expected Cost Behavior:** N/A.
