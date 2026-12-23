@@ -12034,7 +12034,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 - Architecture: §47.3.1 (Memory Authority); §46.2.1 (ESM)
 - Interfaces: INTF §43.13 (MemoryAuthorityCheck); INTF-050 (ESM)
 - Conventions: §12.6
-- Edge Cases: EC-120 (Agent memory attempts to resume superseded work or conflicts with external authoritative state); EC-196
+- Edge Cases: EC-120 (Agent memory attempts to resume superseded work or conflicts with external authoritative state)
 
 ---
 ### SCN-CMP-077 — Checkpoint + Sensitive Data + Retention Window
