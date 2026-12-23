@@ -13349,7 +13349,7 @@ Complete reverse index for all 213 edge cases defined in `edge-cases.md` (EC-001
 | EC-019 | Compression Cost Exceeds Savings (Negative Net Value) | SCN-COST-005 | DIRECTLY COVERED | Refined 2026-09-16: SCN-COST-005's own Initial State is a compression technique specifically (`net_benefit<=0`); this is EC-019's pre-hardening formulation of the same case. EC-019 now cited directly alongside sibling EC-152. |
 | EC-020 | Compression Quality Score Drops Below Threshold | SCN-CMP-007, SCN-QUAL-001 | DIRECTLY COVERED |  |
 | EC-021 | Reordering Changes Instruction Precedence | SCN-CTX-002 | PARTIALLY COVERED | SCN-CTX-002 covers Tier-based eviction order; it does not address a reordering mechanism or instruction-precedence effects at all. A distinct mechanism, genuinely not isolated. |
-| EC-022 | Removing a Context Item That Is a Dependency of a Retained Item | SCN-CMP-011, SCN-CMP-048, SCN-CTX-004 | DIRECTLY COVERED |  |
+| EC-022 | Removing a Context Item That Is a Dependency of a Retained Item | SCN-CMP-011, SCN-CTX-004 | DIRECTLY COVERED |  |
 | EC-023 | Cache Invalidation Misses a Dependent Entry | SCN-CMP-011 | DIRECTLY COVERED |  |
 | EC-024 | Adaptive Top-K Under-Retrieves for Complex Queries | SCN-NOPT-002 | DIRECTLY COVERED |  |
 | EC-025 | Empty Retrieval Result Set | SCN-NOPT-002 | PARTIALLY COVERED | SCN-NOPT-002 covers adaptive Top-K sizing (K varies 2-8 by query complexity); it does not address a zero-result retrieval outcome at all. K-sizing and empty-result handling are distinct mechanisms, genuinely not isolated. |
