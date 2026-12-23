@@ -2099,7 +2099,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 
 ---
 
-### SCN-CODE-003 — Huge Diff Summarized With Detailed Sections Available on Demand
+### SCN-CODE-003 — Huge Diff Summarized With Detailed Sections Exposed Selectively
 
 **Category:** Developer-Agent Context
 **Subcategory:** Large artifact
@@ -2123,7 +2123,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Memory State:** N/A — not applicable to this scenario.
 
 **Expected Control Plane Decision:** Expose `optimized_diff` (a summary: files changed, +/- line counts, high-level description per file) by default; expose detailed changed sections selectively (PS DA-004); retain `raw_diff` for audit (conventions.md §23 DA-004).
-**Expected Optimization Behavior:** Only the requested file's detailed section is expanded on demand, not the full 4,000-line diff.
+**Expected Optimization Behavior:** Only the selected changed sections are exposed in detail, not the full 4,000-line diff.
 **Expected Security Behavior:** N/A — not applicable to this scenario.
 **Expected Quality Behavior:** N/A — not applicable to this scenario.
 **Expected Cost Behavior:** Token savings from summarization recorded.
@@ -2138,7 +2138,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Acceptance Criteria:** Given a 4,000-line diff, then the default admitted context is the summarized `optimized_diff`, with detailed changed sections exposed selectively and `raw_diff` retained for audit rather than admitted wholesale.
 
 **Traceability:**
-- Problem Statement: §4 DA-004
+- Problem Statement: §4 (Product Scope) DA-004
 - Engineering Specification: §4.4
 - Architecture: §22
 - Interfaces: INTF-024 §13.1
