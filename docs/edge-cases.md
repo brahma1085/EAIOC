@@ -1585,7 +1585,7 @@ Every edge case follows this structure:
 | Field | Value |
 |---|---|
 | Domain | F / Interfaces §9.1 |
-| Objective | NFR-012, AC-003 |
+| Objective | NFR-012, AC-010 |
 | Severity | MEDIUM |
 | Likelihood | LOW |
 | Reversible | NO |
