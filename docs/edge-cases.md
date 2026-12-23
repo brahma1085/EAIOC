@@ -7532,7 +7532,7 @@ Every case below traces to `architecture.md` §47, `interfaces.md` §43 (INTF-06
 
 **Trigger:** An implementation shortcut that wires checkpoint correctness to a convenient provider-native session mechanism instead of the portable schema.
 
-**Why It Matters:** ARCH §47.11 is explicit that resume correctness never depends on a provider's native session mechanism being present; using it is permitted only as an optimization to avoid re-transmitting cached context, never as a correctness dependency. This is exactly the kind of proposal ARCH §47.13's Anti-Scope Boundary review process (EC-213-adjacent) is meant to catch — flagged at design-review time, not built silently.
+**Why It Matters:** ARCH §47.11 is explicit that resume correctness never depends on a provider's native session mechanism being present; using it is permitted only as an optimization to avoid re-transmitting cached context, never as a correctness dependency. This is exactly the kind of proposal ARCH §47.13's Anti-Scope Boundary review process is meant to catch — flagged at design-review time, not built silently.
 
 **Detection:** A design/code-review checklist item explicitly checks any new checkpoint-related field or reconciliation-path change against the "correctness never depends on provider-native session mechanism" requirement.
 
