@@ -7574,7 +7574,7 @@ Problem Statement §51.11 mandates abnormal-scenario coverage (the Problem State
 
 **Trigger:** A race between an asynchronous authorization-change event and an in-flight cache-serve decision.
 
-**Why It Matters:** This is one of the Problem Statement's explicitly required compound cases. Individually, EC-034 (cached result after permission change) and EC-108 (cached result under revoked permission) each handle a sequential version of this; the compound case verifies the *race*, not just the sequential ordering, is handled correctly.
+**Why It Matters:** This compounds two Problem Statement §51.11 abnormal scenarios, "Permission change during execution" and "Stale result rejection at every cache type". Individually, EC-034 (cached result after permission change) and EC-108 (cached result under revoked permission) each handle a sequential version of this; the compound case verifies the *race*, not just the sequential ordering, is handled correctly.
 
 **Detection:** The cache-serve path re-checks current authorization state (not a cached authorization snapshot) as the last step before serving, regardless of how recently the cache entry was validated.
 
