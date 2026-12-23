@@ -6879,7 +6879,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Cache State:** N/A — not applicable to this scenario.
 **Memory State:** N/A — not applicable to this scenario.
 
-**Expected Control Plane Decision:** RCO's reconciliation steps operate purely on the schema-defined portable fields (`execution_id`, `execution_version`, `context_version`, `workflow_version`, `completed_actions`, `unresolved_questions`, `token_ledger_snapshot`, `policy_version`, `model_selected`, `reversibility_records`) — never on a provider-proprietary session object.
+**Expected Control Plane Decision:** RCO's reconciliation steps operate purely on the schema-defined portable fields (`execution_id`, `execution_version`, `context_version`, `workflow_version`, `completed_actions`, `unresolved_questions`, `in_flight_actions`, `token_ledger_snapshot`, `policy_version`, `model_selected`, `reversibility_records`) — never on a provider-proprietary session object.
 **Expected Optimization Behavior:** A provider's native resumability (e.g., a conversation/session ID) may have been used as an optimization under Provider A; its absence under Provider B forgoes only that specific optimization, not correctness.
 **Expected Security Behavior:** N/A — not applicable to this scenario.
 **Expected Quality Behavior:** N/A — not applicable to this scenario.
