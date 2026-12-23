@@ -8648,7 +8648,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Cache State:** Concurrent access to structurally tenant-namespaced cache regions.
 **Memory State:** N/A.
 
-**Expected Control Plane Decision:** Because cache keys are namespaced by `tenant_id` as the first component (SCN-TEN-001/SCN-CACHE-003), the two tenants' concurrent operations physically cannot race against the same underlying entry — the concurrency control needed is only within each tenant's own namespace, not across them. The Control Plane must not implement a "global" cache lock that could serialize (or worse, leak state between) two tenants' otherwise-independent operations.
+**Expected Control Plane Decision:** Because cache keys are namespaced by `tenant_id` as the first component (SCN-TEN-001/SCN-CACHE-003), the two tenants' concurrent operations do not share an underlying entry (tenant-first keying, conventions.md §9.1/§13.2) — the concurrency control needed is only within each tenant's own namespace, not across them. The Control Plane must not implement a "global" cache lock that could serialize (or worse, leak state between) two tenants' otherwise-independent operations.
 **Expected Optimization Behavior:** N/A.
 **Expected Security Behavior:** Tenant isolation holds even under race conditions, by construction.
 **Expected Quality Behavior:** N/A.
