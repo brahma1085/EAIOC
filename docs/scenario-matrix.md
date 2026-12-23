@@ -7569,7 +7569,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Cache State:** N/A — not applicable to this scenario.
 **Memory State:** N/A — not applicable to this scenario.
 
-**Expected Control Plane Decision:** Policy lookup is always tenant-scoped by construction (`tenant_id` as part of the policy key/lookup path); Tenant B's request can never resolve Tenant A's policy object, regardless of any caching layer in between.
+**Expected Control Plane Decision:** Policy lookup is always tenant-scoped by construction (the `tenant_id` + `organization_id` pair as part of the policy key/lookup path; a policy-fetch failure returns the most conservative fail-closed policy, never another tenant's or a permissive one); Tenant B's request can never resolve Tenant A's policy object, regardless of any caching layer in between.
 **Expected Optimization Behavior:** N/A — not applicable to this scenario.
 **Expected Security Behavior:** Unconditional.
 **Expected Quality Behavior:** N/A — not applicable to this scenario.
