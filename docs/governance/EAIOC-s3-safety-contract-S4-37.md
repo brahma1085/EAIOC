@@ -25,7 +25,7 @@ Status: **PROPOSED — NOT APPROVED. Documentation only.** Nothing here changes 
 | Required record | Log which stages were bypassed and which executed; the plan records `bypass_optimization = true` with the executed mandatory stages; metric `optimization.bypassed_count` +1; audit entry with `bypass_reason` and `stages_executed` | SOURCE-STATED EC-003 Expected Behavior 3-4, Observability. `bypass_reason` has no field anywhere in `ControlPlaneRequest` (UNRESOLVED) |
 | Failure of a mandatory stage | Reject with `SECURITY_STAGE_FAILURE`; never fall through to the provider | SOURCE-STATED EC-003 Fallback. The code has no such code in S3's path; `CentralExecutionLayer` returns `FAILED_CLOSED` (DERIVED difference of naming only) |
 | Who may set it | The caller ("caller convenience shortcut; developer debugging; performance-sensitive path") | SOURCE-STATED EC-003 Trigger. No rule restricts who may set it (UNRESOLVED) |
-| May fail-open override it | Fail-open means "continue with unoptimized content" (EC-114, `edge-cases.md` line ~4284; `architecture.md` §30); bypass also yields unoptimized content, so there is no path in which fail-open would re-enable an optimization | DERIVED. No source states the interaction |
+| May fail-open override it | Fail-open means "continue with unoptimized content" (EC-114, `edge-cases.md` line 4274; `architecture.md` §30); bypass also yields unoptimized content, so there is no path in which fail-open would re-enable an optimization | DERIVED. No source states the interaction |
 | Is the stage "optional" and the central budget gate "mandatory"? | EC-003 names PII scrubbing, authorization and security-instruction preservation as mandatory. The budget gate is not named. It is a policy enforcement (SEC-011: budget logic must not substitute for authorization) | INFERRED: treat the gate as not suppressed by bypass; **UNRESOLVED**, route to S3-A7 |
 
 ### B1.2 Truth table (PROPOSED contract; "current" column is the as-built behavior)
@@ -39,7 +39,7 @@ Status: **PROPOSED — NOT APPROVED. Documentation only.** Nothing here changes 
 | 3 | true | false | run | runs | decision per B3 | runs | matches |
 | 4 | **true** | **true** | run | **must not run** (no analysis, no mutation) | **a bypass record without request text**; whether it is a `SKIP` outcome is S3-A6 | **the stage runs and can mutate the user input** | **NON-CONFORMANT to EC-003 (HIGH)** |
 | 5 | true | true, and a policy requires the optimization | run | UNRESOLVED | UNRESOLVED | runs | no source says whether a policy can make an optimization mandatory over a caller's bypass; S3-A7 |
-| 6 | true | true and `security_classification` RESTRICTED or PII-scrub required | run (never bypassed) | must not run | as row 4 | stage runs; Sanitizer and gates run regardless | the security-mandatory half is satisfied by construction; the optimization half is not |
+| 6 | true | true and `security_classification` RESTRICTED or PII-scrub required | INFERRED run (EC-003 names a PII scrubber, an authorization check and security-instruction preservation; P0 has only a no-op normalization Sanitizer, no PII scrubber and no authorization stage, so those stages do not exist to be run) | must not run | as row 4 | stage runs; the Sanitizer and gates run regardless of the flag because nothing reads it (DERIVED) | EC-003's mandatory-stage half is INFERRED, not demonstrated, in P0; the optimization half is not met |
 
 ### B1.3 Proposed contract (PROPOSED; needs S3-A7)
 
@@ -94,12 +94,12 @@ Let `P` be a protected instruction block of at least 40 collapsed characters and
 | E1 | STABLE | `A, U, B` | prefix: `P`; suffix: `A, B` | `U` | retained copy precedes the user text; "first occurrence kept" holds in assembled order |
 | E2 | SEMI_STABLE | `A, U, B` | semi-stable: `P`; suffix: `A, B` | `U` | same as E1 |
 | E3 | **VOLATILE** | `A, U, B` | suffix: `A, B, P` | `U` | retained copy **follows** the user text although the removed copy came first; the user text loses `U`; `P`'s own region and role are unchanged |
-| E4 | VOLATILE | `U` only | suffix: `P` | `U` (rejected earlier: `request_would_be_empty`, gate code) | the gate rejects, original kept |
+| E4 | VOLATILE | `U` only | suffix: `U`, then `P` | none: the eliminator keeps the whole request when no block would remain (`DuplicateBlockEliminator.apply`, lines 91-93, returns the text with 0 removals) | `NO_DUPLICATES`, reason `no_eligible_duplicate`; the gate is not reached; the `request_would_be_empty` gate code is a defensive check only |
 | E5 | STABLE | `A, U, U, B` | prefix: `P`; suffix: `A, B` | both `U` | still removes both; the protected copy is the one retained |
 | E6 | none (no protected text) | `A, U, U` | suffix: `A, U` | second `U` | ordinary first-occurrence elimination |
 | E7 | VOLATILE | user text quoting `P` as a question about it ("what does this mean: P") on a separate block | suffix: `question lines, P` | the quoted block | the user's question loses the object it refers to; this is the user-visible harm of E3 |
 
-(E4's gate code `request_would_be_empty` is from the S4-36 as-built list; E3 and E7 were derived by reading `assemble()` and `route()`, not run.)
+(E3 and E7 were derived by reading `assemble()` and `route()`, not run; E4 was corrected after the S4-37 independent review.)
 
 ### B2.3 Assessment (DERIVED)
 
@@ -108,7 +108,7 @@ Let `P` be a protected instruction block of at least 40 collapsed characters and
 * The defect does not exist for STABLE and SEMI_STABLE protected text (E1, E2), whose region precedes the suffix.
 * The stage never sees the `type` field of protected text and never reads `securityClassification`.
 
-### B2.4 Proposed contract (PROPOSED; S3-A5/S3-A6 and a new sub-question under S3-A7)
+### B2.4 Proposed contract (PROPOSED; S3-A5 carries the position rule, per the handoff register; S3-A7 for the bypass interaction)
 
 1. Text equality alone does not authorize removing a user block that equals a protected block **unless** the protected copy is retained at an earlier position in the assembled prompt than the removed user block.
 2. Concretely: seed the comparison set only from protected texts that route to the CACHEABLE PREFIX or SEMI-STABLE REGION (stability STABLE or SEMI_STABLE). A VOLATILE protected text is not a seed, so a user block equal to it is retained (E3 becomes: no removal).
@@ -141,12 +141,12 @@ Alternatives: (a) as above; (b) keep today's behavior and document E3 as a limit
 | Topic | Fact | Label and source |
 |---|---|---|
 | Quality checkpoint timing | every optimization application gets its own checkpoint before admission to the next stage; a failed result is not propagated; rollback happens before downstream admission | SOURCE-STATED `quality-gates.md` §3.1, §6.4-6.5; `architecture.md` §28 |
-| Failed quality | "Roll back the optimization. Fall back to the baseline representation. Record the failure. **Do not report the optimization as a successful saving.**" | SOURCE-STATED PS §9 (lines ~1292-1296) |
+| Failed quality | "Roll back the optimization. Fall back to the baseline representation. Record the failure. **Do not report the optimization as a successful saving.**" | SOURCE-STATED PS §9 (lines 1295-1298) |
 | Saving invariant | a technique counts as a saving only when `net_benefit > 0` and the applicable quality gates pass; an unmeasurable term gives `UNVERIFIED` | SOURCE-STATED `interfaces.md` §43.14 invariant (OBJ-026, AC-002) |
 | Canonical outcome vocabulary | `OptimizationDecisionOutcome { APPLY, SKIP, DO_NOT_OPTIMIZE, FALLBACK, REJECT, REQUIRE_REVALIDATION }`; it shares two names with the quality outcomes and no source maps one to the other | SOURCE-STATED `interfaces.md` §43.14 and the §43 qualification note |
 | Publication versus admission as separate events | **not stated** | UNRESOLVED (SILENT) |
 | A status for "selected but never sent" | **none exists** in the interim `Status` enum (APPLIED, NO_DUPLICATES, REJECTED_COUNTER_MISMATCH, REJECTED_STRUCTURE, REJECTED_NO_SAVING, FAILED_OPEN) | DERIVED from `DuplicateBlockDecision.Status` |
-| Retry and duplicate publication | none specified; the stage is stateless; a replayed request id is rejected by admission before sanitization, and a failed first execution consumes the id | DERIVED from `CentralExecutionLayer` and the C-01 record |
+| Retry and duplicate publication | none specified; the stage is stateless; a replayed request id is rejected by admission before sanitization, and a first execution that may have reached the provider consumes the id; a `DEFINITELY_NOT_EXECUTED` provider failure does not (`CentralExecutionLayer.java` ~295-301), and the BLOCK paths write no entry | DERIVED from `CentralExecutionLayer` and the C-01 record |
 | Ledger | the ledger records the sanitizer's pre-dedup counts; no field carries the dedup effect; canonical fields are frozen, so none may be added without a source change | DERIVED; `FieldSourceMatrix.md`; S4-36 D-2 |
 
 ### B3.2 As-built sequence (code-verified, not run)
@@ -218,10 +218,10 @@ SOURCE-STATED current evidence: status, reason code, `removedBlocks`, `tokensBef
 | F6 | `Error` (OOM, StackOverflow) | not a `RuntimeException` | none | no | request fails: `Error` propagates out of the stage and the assembler | no record | none | none from the stage | the id is not consumed unless the ledger wrote | D-7; UNRESOLVED whether an `Error` is in scope for fail-open (Architect) |
 | F7 | Structural gate rejects | one of 10 codes | none | the candidate text is discarded | original | `REJECTED_STRUCTURE` | none | INFO | none | `DuplicateBlockQualityGate`; criterion 4; QG §3.1 |
 | F8 | No token saving | recount >= sanitizer count | none | candidate discarded | original | `REJECTED_NO_SAVING` | none | INFO | none | criterion 5 |
-| F9 | Missing or null role metadata | `stability` null | Sanitizer ran | no (the stage is not the failing step) | **no prompt** | the stage may already have produced a record, which would then be published only if `assemble` completes (it does not) | none | none | the request fails closed, id handling per C-01 | `route()`; IP-6; closed failure, not fail-open |
+| F9 | Missing or null role metadata | `stability` null | Sanitizer ran | no (the stage is not the failing step) | **no prompt** | the stage may already have produced a record, which would then be published only if `assemble` completes (it does not) | none | none | the request fails closed before any provider call, so no ledger entry is written and the id is not consumed (DERIVED) | `route()`; IP-6; closed failure, not fail-open |
 | F10 | Instruction-order uncertainty (VOLATILE protected text equals a user block) | E3/E7 | none | **yes today** (the block is removed) | deduplicated with the copy following the user text | `APPLIED` | none | INFO | none | B2; IP-3; UNRESOLVED until S3-A5/S3-A7 |
 | F11 | Assembly failure after the stage | later `RuntimeException` in `route` or `AssembledPrompt` | none | possible, discarded | none | the sink call is after the prompt is built, so none is published | none | none | closed failure | `assemble`; LC-3 |
-| F12 | Post-assembly budget rejection | post gate BLOCK | none | yes (candidate applied) | **none sent** | `APPLIED` already published today (defect B3) | the BLOCK path writes no ledger entry (`producer.produce` is only reached after the provider result) | INFO line says assembled | id handling per the BLOCK path | LC-2; UNRESOLVED status name |
+| F12 | Post-assembly budget rejection | post gate BLOCK | none | yes (candidate applied) | **none sent** | `APPLIED` already published today (defect B3) | the BLOCK path writes no ledger entry (`producer.produce` is only reached after the provider result) | INFO line says assembled | no ledger entry is written, so the id is not consumed (DERIVED) | LC-2; UNRESOLVED status name |
 | F13 | Decision publication failure | the sink throws | none | n/a | unchanged | the record is lost for that consumer | none | WARN `PROMPT_OPTIMIZATION_SINK_FAILED` with the class name | none | PA `publish`; LC-5 |
 | F14 | Ledger-write failure | after the provider call | none | n/a | already sent | the record, if published, stays; it is not a ledger fact | `ACCOUNTING_RECORD_FAILED` handling is the central layer's (outside S3) | per central layer | per C-01: the id stays consumed | CEL; outside S3 scope |
 | F15 | Missing `tenant_id` | blank | none | no | none | none: rejected before the stage | none | per admission | n/a | criterion 11; S3-B-19 |
@@ -234,10 +234,10 @@ SOURCE-STATED current evidence: status, reason code, `removedBlocks`, `tokensBef
 | State | Full S3 capability | Narrowest defensible sub-scope |
 |---|---|---|
 | Concept-ready | YES with caveat: the benefit is unvalidated | YES, same caveat |
-| Design-ready | **NO.** The three contracts above are specified but each ends in an Architect-owned or Product Owner-owned decision (S3-A5 to S3-A8; P1; S3-P2); six of the eight Architect questions are still unanswered and several semantic cells above are UNRESOLVED | **CONDITIONAL, not yet:** "assembler-level, default-off, user-text-only, local-token-count-only, synchronous, no identity or isolation claim, no retrievable-explanation claim" becomes design-ready only after S3-A1 to S3-A3 (stage home, gate sufficiency, TS-5 applicability), S3-A6 and S3-A7 are answered and P1 and S3-P2 are accepted |
+| Design-ready | **NO.** The three contracts above are specified but each ends in an Architect-owned or Product Owner-owned decision (S3-A5 to S3-A8; P1; S3-P2); all eight Architect questions are still unanswered and several semantic cells above are UNRESOLVED | **CONDITIONAL, not yet:** "assembler-level, default-off, user-text-only, local-token-count-only, synchronous, no identity or isolation claim, no retrievable-explanation claim" becomes design-ready only after S3-A1 (interim stage versus INTF-007 re-shape), S3-A2 (gate sufficiency), S3-A3 (TS-5 applicability), S3-A5 (stage home and the B2 position rule), S3-A6 and S3-A7 are answered and P1 and S3-P2 are accepted |
 | Implementation-ready | **NO** | **NO** until the above, plus each backlog item's own prerequisite in the handoff file |
 | Implementation-authorized | **NO.** The stage is recorded as interim and unregistered; any change to the approved `PromptAssembler`, `DuplicateBlock*` or `CentralExecutionLayer` needs a registered `EXE-*`/`REM-*` unit and an explicit `Execute`. None is registered or authorized | **NO** |
 
-Branches: if P1 is accepted and S3-P2 is accepted, the bounded slice becomes design-ready once the five Architect questions above are answered, with S3-B-17 (bypass) and S3-B-18 (publication order) as the code items. If P1 is declined, the next package is the trusted-identity decision set (S2), not code. If S3-P2 is declined, S3 stays an unsupported interim experiment and no S3 implementation item is meaningful; the next candidate package comes from the S4-35 comparison, not from this file. The Product Owner chooses; no branch is selected here.
+Branches: if P1 is accepted and S3-P2 is accepted, the bounded slice becomes design-ready once the six Architect questions above (S3-A1, A2, A3, A5, A6, A7) are answered, with S3-B-17 (bypass) and S3-B-18 (publication order) as the code items. If P1 is declined, the next package is the trusted-identity decision set (S2), not code. If S3-P2 is declined, S3 stays an unsupported interim experiment and no S3 implementation item is meaningful; the next candidate package comes from the S4-35 comparison, not from this file. The Product Owner chooses; no branch is selected here.
 
 PRODUCT OWNER DECISIONS: AWAITING REVIEW — NONE APPROVED OR APPLIED.
