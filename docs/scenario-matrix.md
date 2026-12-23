@@ -11096,7 +11096,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Cache State:** N/A.
 **Memory State:** N/A.
 
-**Expected Control Plane Decision:** The learned-policy proposal is held for explicit governance approval (per EL-004's mandatory human-approval bound) and, critically, is not silently auto-applied while the conflicting A/B test is active — applying it would corrupt the test's validity. The proposal queue explicitly flags this conflict for the approver's attention.
+**Expected Control Plane Decision:** The learned-policy proposal is held for explicit governance approval (per EL-004's bound that learned policy may not silently change production policy without configured approval, ARCH §21.4; CONV §20.5) and, critically, is not silently auto-applied while the conflicting A/B test is active — applying it would corrupt the test's validity. The proposal queue explicitly flags this conflict for the approver's attention.
 **Expected Optimization Behavior:** N/A.
 **Expected Security Behavior:** N/A.
 **Expected Quality Behavior:** N/A.
