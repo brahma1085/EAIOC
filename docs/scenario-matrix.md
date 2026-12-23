@@ -8558,7 +8558,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Expected Quality Behavior:** N/A.
 **Expected Cost Behavior:** No wasted budget-expansion computation for an unauthorized item.
 **Expected Latency Behavior:** N/A.
-**Expected State Transition:** CEC returns `REFUSED` (`refusal_cause = NOT_AUTHORIZED`), fail-closed and terminal for the request, not `BUDGET_EXCEEDED`/`FRESHNESS_INVALID`.
+**Expected State Transition:** CEC returns `REFUSED` (`refusal_cause = NOT_AUTHORIZED`), fail-closed (no fallback and no content returned; architecture.md §46.2.7, interfaces.md §42.7), not `BUDGET_EXCEEDED`/`FRESHNESS_INVALID`.
 **Expected Recovery:** N/A.
 **Side-Effect Requirements:** None.
 **Idempotency Requirement:** N/A.
