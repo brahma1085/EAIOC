@@ -55,7 +55,7 @@ Rules (PROPOSED, S3-A6): `APPLIED` is never read as sent, executed or a saving; 
 
 ## 5. Failure behavior (5.5)
 
-The 16-row table in `EAIOC-s3-safety-contract-S4-37.md` section C governs (F1 to F16), with these S4-38 corrections: F15 a blank tenant or organization cannot be constructed (`ControlPlaneRequest`), so the stage never sees it; F9 a null `stability` is an assembler closed failure. Fail-open (stage failure keeps the original and the request proceeds) holds only for `RuntimeException`; an `Error` propagates (whether `Error` is in fail-open scope is UNRESOLVED). Fail-closed: any identity, authorization, budget-gate or assembler failure. No silent removal of protected instructions (they are never inputs to removal). No optimization when bypass is active. No fabricated outcome for a request the post gate rejects. No blind replay: admission rejects a replayed request id before the stage; a first execution that may have reached the provider consumes the id, a provably-not-executed one does not, and BLOCK paths write no ledger entry.
+The 16-row table in `EAIOC-s3-safety-contract-S4-37.md` section C governs (F1 to F16), with these S4-38 corrections: F15 a blank tenant or organization cannot be constructed (`ControlPlaneRequest`), so the stage never sees it; F9 a null `stability` is an assembler closed failure. Fail-open (stage failure keeps the original and the request proceeds) holds only for `RuntimeException`; an `Error` propagates (whether `Error` is in fail-open scope is UNRESOLVED). Fail-closed: any identity, authorization, budget-gate or assembler failure. No silent removal of protected instructions (they are never inputs to removal). No optimization when bypass is active. No fabricated outcome for a request the post gate rejects. No blind replay: admission rejects the id of a completed ledgered execution before the stage (a BLOCKed or provably-not-executed attempt is resubmittable); a first execution that may have reached the provider consumes the id, a provably-not-executed one does not, and BLOCK paths write no ledger entry.
 
 ## 6. Interfaces and data model (5.6)
 
@@ -64,6 +64,8 @@ Reuse: `ControlPlaneRequest`, `InstructionContext`, `SanitizerOutput`, `TokenCou
 PROPOSED changes (each needs its decision): (a) `PromptAssembler.assemble` returns early from the stage when `request.bypassOptimization()` is true (S3-A7); (b) the seed list built by R-SEED (S3-A5); (c) a content-free decision shape: status, reason, `removedBlocks`, `tokensBefore`, `tokensAfter`, counter identity, `tenantId`, `requestId`, plus `organizationId` and `correlationId` (S3-A6; field names are existing record members except the two ids, which are the request's own field names); the original and applied text leave the default sink argument; (d) a content-free bypass log field (name PROPOSED; no event type or enum is invented). Nullability: no new nullable member; defaults: stage off, bypass false. No new interface method, enum value, event type or identifier is introduced.
 
 ## 7. Acceptance-test matrix (specifications only; none created or run)
+
+Basis labels such as H2, D-6, D-10, D-11, E3, E4 and E7 refer to the defect list in `EAIOC-s3-as-built-and-backlog-S4-36.md` section 8, the H1-H6 table in `EAIOC-s3-source-map-architect-records-S4-36.md` Part C.4 and the case table in `EAIOC-s3-safety-contract-S4-37.md` B2.2; this file does not redefine them.
 
 Notation: **Setup** S, **Input** I, **Expect** X, **Evidence** V, **Basis** B. "Stage on" = property true at the composition root. All offline and deterministic.
 
@@ -87,11 +89,12 @@ Notation: **Setup** S, **Input** I, **Expect** X, **Evidence** V, **Basis** B. "
 | IP-9 | any | no log line, record `toString` or exception message contains block text | log capture | root rule 6; S3-A6 |
 | IP-10 | STABLE `P`; user text quotes `P` as the object of a question (E7) | under (c): both retained; under (b): the question loses its object: **expected harm recorded, not accepted**; the Architect rule decides | prompt text | Architect correction |
 | LC-1 | on; duplicate; post gate allows | `APPLIED`; provider receives the deduplicated text | provider request; record | PS §9 |
-| LC-2 | on; duplicate; post gate BLOCKs | a record may exist and reads "assembly-time"; **no outcome, ledger entry or log claims sent, executed or saved**; no provider call; `BLOCKED_BY_POLICY_GATE` | outcome; no ledger entry | S3-A6 |
+| LC-2 | on; duplicate; post gate BLOCKs | a record may exist and reads "assembly-time"; **no outcome or ledger entry claims sent, executed or saved**; the pre-admission `PROMPT_ASSEMBLED` line is documented as an assembly-time fact and, after S3-B-23, carries no field named "saved"; no provider call; `BLOCKED_BY_POLICY_GATE`. (Live code today logs `dedup_tokens_saved` before the post gate, so LC-2 cannot pass until S3-B-23) | outcome; no ledger entry; log field names | S3-A6; S3-B-23 |
 | LC-3 | post gate throws | `FAILED_CLOSED / POST_ASSEMBLY_GATE_FAILED`; no provider call | outcome | DERIVED |
 | LC-4 | pre-assembly gate BLOCKs | stage never runs; no record | no record | DERIVED |
 | LC-5 | sink throws | request unaffected; one WARN with the class name only | outcome; log | DERIVED |
-| LC-6 | replay of the same request id | rejected by admission before the stage; no second record | outcome | DERIVED |
+| LC-6 | replay of the id of a completed, ledgered execution | rejected by admission (step 1, ledger existence) before the stage; no second record | outcome | DERIVED |
+| LC-6b | resubmission of an id whose first attempt was BLOCKed or provably not executed | not rejected (a BLOCKed request writes no entry and is resubmittable, `CentralExecutionLayer` Javadoc ~85-88); the stage runs again; a new record is published; no state is shared | outcome; second record | DERIVED |
 | LC-7 | forced `RuntimeException` | `FAILED_OPEN`; original sent; request completes | record; prompt | root rule 2; EC-114 |
 | LC-8 | any | default sink argument carries no request text | field inspection | S3-A6 |
 | LC-9 | admitted `APPLIED` request | ledger entry stays `verified=false`; no saving field | ledger | INTF §43.14 |
