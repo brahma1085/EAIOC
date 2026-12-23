@@ -9881,7 +9881,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Priority:** P0
 **Automation Candidate:** security test
 
-**Source Requirements:** PS §51 (audit data must not itself create unauthorized information exposure)
+**Source Requirements:** PS §52.15 (explanation and audit records); the no-unauthorized-exposure constraint follows from tenant isolation (conventions.md §13.2) and is not stated in PS §51
 
 **Initial State:** An `ExplanationRecord` for Tenant A's request references aggregate routing statistics that happen to be influenced by Tenant B's traffic patterns (e.g., a shared learned-routing model).
 **Trigger:** Tenant A requests an explanation for its routing decision.
