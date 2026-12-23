@@ -4159,7 +4159,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Priority:** P0
 **Automation Candidate:** security test
 
-**Source Requirements:** PS §51.8 ("in-flight tool executions revalidated before results are admitted")
+**Source Requirements:** PS §51.8(b) (tool executions in-flight when a permission change is received must be revalidated before their results are admitted to context)
 
 **Initial State:** A tool call is dispatched while the identity has access.
 **Trigger:** Access is revoked before the tool call returns.
