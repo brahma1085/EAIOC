@@ -1,5 +1,7 @@
 # EAIOC S3 Readiness Statement — S4-39
 
+**Superseded by `EAIOC-s3-readiness-statement-S4-40.md` (S4-40): the Human Architect rulings and the unit class are now decided; this file is kept as history.**
+
 Six states are kept separate; none is inferred from another. Baseline `fc3d562` at start; plan v1.1.57 unchanged.
 
 | State | Narrow S3 slice | Full S3 capability |

@@ -6,7 +6,7 @@ Status (updated in S4-40): **the seven narrow-slice rulings (S3-A1, A2, A3, A5, 
 
 * The configured `eaioc-code-architect` agent is read-only and advisory; its verdicts are evidence only and can approve, authorize or close nothing (`CLAUDE.md`, "Engineering-governance agents"; plan §18.19). Its S4-38 answers carry the label AGENT-PROPOSED.
 * (S4-40: the Product Owner designated themselves the Human Architect for this slice, and the rulings were captured one decision at a time.) **No separate human-Architect decision channel is documented** in `CLAUDE.md` or the plan (a search for "human Architect" found none). The documented authority is the operator as Product Owner, who escalates real architecture decisions (`CLAUDE.md` rule 1). Whether the Product Owner also acts as the Architect-role holder for these questions is the Product Owner's designation to make; it is not assumed here, and no Architect question is put to the Product Owner as a Product Owner decision.
-* Ruling format requested from the role-holder, per question: ACCEPT agent proposal, CHANGE to `<answer>`, or REJECT with reason; date; source of authority. Until then each status stays AWAITING HUMAN ARCHITECT RULING.
+* Ruling format requested from the role-holder, per question: ACCEPT agent proposal, CHANGE to `<answer>`, or REJECT with reason; date; source of authority. (S4-39 wording, superseded by S4-40: the rulings were captured and each row is now RULED.)
 
 ## 1. Effect of the approved P1 and S3-P2 boundaries on the questions
 
