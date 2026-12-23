@@ -8504,7 +8504,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Cache State:** Potentially stale.
 **Memory State:** N/A.
 
-**Expected Control Plane Decision:** RCO's full resume protocol runs all checks together: policy revalidation (non-restrictive change → `NO_ACTION`, continue under pinned policy per SCN-POL-001), SRP freshness validation on the changed document (re-fetch), and CAR provider revalidation (fail over to a current provider per SCN-BUD-003/MODEL-004 pattern). None of the three is treated as "already handled" just because the other two were addressed — the resume protocol's step ordering (PRV → DPE → CAR → completed_actions → SRP → RE) ensures all are checked.
+**Expected Control Plane Decision:** RCO's full resume protocol runs all checks together: policy revalidation (non-restrictive change → `NO_ACTION`, continue under pinned policy per SCN-POL-001), SRP freshness validation on the changed document (re-fetch), and CAR provider revalidation (fail over to a current provider per the SCN-MODEL-004 pattern). None of the three is treated as "already handled" just because the other two were addressed — the resume protocol's step ordering (PRV → DPE → CAR → completed_actions → SRP → RE) ensures all are checked.
 **Expected Optimization Behavior:** N/A.
 **Expected Security Behavior:** N/A.
 **Expected Quality Behavior:** The stale document is never used without re-fetching.
