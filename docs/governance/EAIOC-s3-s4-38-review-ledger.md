@@ -1,0 +1,13 @@
+# EAIOC S4-38 Review Ledger
+
+Evidence and independent-review outcomes for the S4-38 S3 package. Reviewers were fresh, read-only agents; their verdicts are evidence, never approval or authorization. Nothing was built or run; tests were never executed.
+
+| Step | Role | Scope | Result | Disposition |
+|---|---|---|---|---|
+| 1 | `eaioc-code-architect` (agent, not a human Architect) | S3-A1, A2, A3, A5, A6, A7; A4/A8 visibility; errors in S4-37 files | answers recorded as AGENT-PROPOSED; found 5 errors in earlier text (tenant rejection location and the missing-test claim; E7 harm also under STABLE protected text; publication-after-gate touches four classes not two; the gate is only partially independent; minor line drift) | all fixed forward in commit `23310c3`; the "partially independent" gate wording and the line drift are recorded in the Architect records file |
+| 2 | `eaioc-code-reviewer` | the S4-38 package at `98ef5e0` | verdict CHANGES REQUIRED: 1 HIGH (LC-2 conflicts with the live `dedup_tokens_saved` log field before the post gate), 4 MEDIUM (LC-6 scope; S3-B-11 exceeds "reason code only"; status and count classification; handoff S3-B-19 status), 6 LOW | all fixed forward in `cb7a531` (new item S3-B-23, LC-6b, B-11 scope note, status alignment, citations, emission point for the bypass log field, B-12a technique note, glossary sentence, wording fix) |
+| 3 | `eaioc-code-reviewer` (focused post-fix re-review of `cb7a531`) | the fixes | no HIGH or MEDIUM remaining; 2 LOW (unit sequence omitted S3-B-23; LC-6 "completed" wording) | fixed in the following commit; **those two wording fixes, this ledger, Section AL and the S4-38 report entry were not independently re-reviewed** |
+
+Independently verified by the reviewers (file-level evidence in their reports, not reproduced here): all code anchors in `PromptAssembler`, `CentralExecutionLayer`, `ControlPlaneRequest`, `EaiocCli`, `ControlPlaneConfiguration`; `ControlPlaneRequestTest` coverage; no web ingress (`pom.xml`, no controllers); `TokenizerSources.none()` default; EC-003, EC-114, interfaces TS-1..TS-8, §44.7, §43.14, §23.5, architecture §24/§28/§47.5, conventions §6.1-§6.3/§25, quality-gates §3.1; the REM grammar and Q13 rule; `REM-P0.5.B-01` unused; the proposed patch applies cleanly (`git apply --check`) and `docs/execution-plan.md` is unchanged; backlog counts recompute to 24 (4 ready, 1 already implemented, 8 in-slice blocked, 6 out-of-slice blocked, 5 out of slice).
+
+Not verified by anyone: test results (the 63-test count is an annotation count); keyword-only scenario classifications; the agent's own anchors for `interfaces.md` §44.7 and §27.3 beyond the reviewers' reads; that the human Architect and Product Owner would accept any recommendation.
