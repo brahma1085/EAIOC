@@ -2135,7 +2135,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Audit/Observability Requirement:** `raw_diff` retained and referenceable for audit even though not admitted by default.
 **Failure Classification:** N/A — not applicable to this scenario.
 
-**Acceptance Criteria:** Given a 4,000-line diff, then the default admitted context is the summarized `optimized_diff`, with `raw_diff` available on demand rather than admitted wholesale.
+**Acceptance Criteria:** Given a 4,000-line diff, then the default admitted context is the summarized `optimized_diff`, with detailed changed sections exposed selectively and `raw_diff` retained for audit rather than admitted wholesale.
 
 **Traceability:**
 - Problem Statement: §4 DA-004
