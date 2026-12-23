@@ -3789,7 +3789,7 @@ The edge cases in this section arise from conditions the static pipeline model (
 
 **Trigger:** Latency between dispatch and result arrival overlapping with cancellation, supersession, or a mid-flight authorization/context change.
 
-**Why It Matters:** This is the general case underlying EC-084(b), EC-108 and EC-125 (stale-result cases listed with EC-100 in architecture.md §46.2.11): a result's validity is tied to the state at generation time, and results do not become more valid merely by arriving. Admitting a late result into a cancelled or superseded execution's context, or into the current execution as if authorized when it was not, would silently resurrect work that should not count.
+**Why It Matters:** This is the general case underlying EC-084(b), EC-108 and EC-125 (EC-108 and EC-125 are listed with EC-100 as stale-result cases in architecture.md §46.2.11; EC-084(b) is the cache-side stale case): a result's validity is tied to the state at generation time, and results do not become more valid merely by arriving. Admitting a late result into a cancelled or superseded execution's context, or into the current execution as if authorized when it was not, would silently resurrect work that should not count.
 
 **Detection:** Every result carries the `execution_id`, `execution_version`, `context_version`, and authorization scope active at dispatch time; these are checked against current state before admission, not merely logged.
 
