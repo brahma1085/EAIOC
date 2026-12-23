@@ -43,7 +43,7 @@
 
 Cache applicability `YES` = the S4-28 universe (97 entries: CORE or CONSTRAINT) plus one new entry (`SCN-REC-004`). `CONDITIONAL` entries (19 new) touch model/provider eligibility or checkpoint surfaces but state no cache rule. This is a classification of the reviewed rows, not a completeness proof of the cache universe: the S4-28 universe was selected by search, and the nine new reviewer batches found no further entry stating a cache rule apart from `SCN-REC-004`.
 
-DEFECT_FIXABLE rows: 58, of which 51 carry a correction commit (five of those are S4-28 corrections, the rest S4-31); entries corrected in S4-31 also include the reused rows listed in section 4; not corrected in S4-31: EC-073, EC-167, EC-203, EC-208, SCN-SEC-006, SCN-SUPER-001, SCN-CMP-092 (see section 3).
+DEFECT_FIXABLE rows: 58, of which 51 carry an S4-31 correction commit (52 commits; EC-114 has two) and 5 more carry S4-28 correction commits only (EC-073, EC-167, EC-208, SCN-SEC-006, SCN-CMP-092); 2 carry no correction (EC-203, SCN-SUPER-001); entries corrected in S4-31 also include the reused rows listed in section 4; not corrected in S4-31: EC-073, EC-167, EC-203, EC-208, SCN-SEC-006, SCN-SUPER-001, SCN-CMP-092 (see section 3).
 
 ## 3. Findings not repaired, by owner
 
