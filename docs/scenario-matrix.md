@@ -4749,7 +4749,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Priority:** P2
 **Automation Candidate:** evaluation
 
-**Source Requirements:** CE-001 (Cache Economics Engine)
+**Source Requirements:** CE-001 (Cache Economics Engine; "no cache" is a listed choice); OI-002 (ARCH §14.2: a stage is skipped when its expected benefit is not sufficient)
 
 **Initial State:** A workload where semantic similarity computation cost is high (large embedding overhead) relative to the request's own low expected reuse probability.
 **Trigger:** Cache-economics evaluation runs before deciding whether to even attempt a semantic lookup.
