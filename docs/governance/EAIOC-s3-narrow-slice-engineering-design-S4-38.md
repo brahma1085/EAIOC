@@ -93,7 +93,7 @@ Notation: **Setup** S, **Input** I, **Expect** X, **Evidence** V, **Basis** B. "
 | LC-3 | post gate throws | `FAILED_CLOSED / POST_ASSEMBLY_GATE_FAILED`; no provider call | outcome | DERIVED |
 | LC-4 | pre-assembly gate BLOCKs | stage never runs; no record | no record | DERIVED |
 | LC-5 | sink throws | request unaffected; one WARN with the class name only | outcome; log | DERIVED |
-| LC-6 | replay of the id of a completed, ledgered execution | rejected by admission (step 1, ledger existence) before the stage; no second record | outcome | DERIVED |
+| LC-6 | replay of an id consumed by a ledgered execution (completed or outcome-uncertain; an in-flight duplicate is rejected as `DUPLICATE_REQUEST_IN_FLIGHT`) | rejected by admission (step 1, ledger existence) before the stage; no second record | outcome | DERIVED |
 | LC-6b | resubmission of an id whose first attempt was BLOCKed or provably not executed | not rejected (a BLOCKed request writes no entry and is resubmittable, `CentralExecutionLayer` Javadoc ~85-88); the stage runs again; a new record is published; no state is shared | outcome; second record | DERIVED |
 | LC-7 | forced `RuntimeException` | `FAILED_OPEN`; original sent; request completes | record; prompt | root rule 2; EC-114 |
 | LC-8 | any | default sink argument carries no request text | field inspection | S3-A6 |
