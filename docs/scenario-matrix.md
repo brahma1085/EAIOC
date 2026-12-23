@@ -10778,10 +10778,10 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 
 **Traceability:**
 - Problem Statement: N/A — no Problem Statement section defines invalidation-storm handling (CE-003 is cache-fragmentation detection and was removed as a source of this scenario)
-- Engineering Specification: §10.3
-- Architecture: §16.3; §46.2.11 (SRP)
+- Engineering Specification: N/A — §10.3 is the CE-003 cache-fragmentation detector, not invalidation storms
+- Architecture: §46.2.11 (SRP); §16.3 is the CE-003 cache-fragmentation detector and does not apply
 - Interfaces: INTF-012 §6
-- Conventions: §9.5; §8.1 CL-003
+- Conventions: §8.1 CL-003; §9.5 is cache-fragmentation prevention and does not apply
 - Edge Cases: N/A.
 
 ---
