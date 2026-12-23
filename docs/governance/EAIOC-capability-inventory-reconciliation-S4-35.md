@@ -349,3 +349,19 @@ Method: compared the section lists of PS (`...problemstatement.txt` headings, li
 **Considered and judged covered or intentionally not a capability (no new record needed):** Provider/Model Optimization Profiles (arch §25) -> CAP-D; reasoning/output control (§19) -> CAP-D/B; quality-constrained optimization (§20) -> CAP-H; cache economics (§16) -> CAP-C; tool execution optimization TE-001..006 (§17) -> CAP-F; agent loop/multi-agent AL/AR (§18) -> CAP-E; SGE/DGE/TMG/HAG/CIS/XEC/VCL -> CAP-I/J/K/H; SPC and operating model/decision ownership (§47.4-47.6) -> now CAP-M (SPC also touched in CAP-K/Q2); decision explanation (§47.16, INTF-045) -> CAP-M and CAP-J; success metrics (§40), cost/performance model (ES §37-§38), maturity model (§42), anti-patterns (§41), requirements traceability (§44), consistency checks (§45), reference research (§43) -> cross-cutting measurement and review inputs, not product capabilities (success-metric definitions are PO decision D10-09 inside CAP-J). Execution-state/dynamic execution (§46) -> CAP-E/G/K.
 
 **Consistency note:** the S4-34 matrix's CAP-G title says "Memory, retrieval and state consistency" but its record covers memory and state only; retrieval proper is now CAP-P (T1.12/INTF-005/INTF-027). Recommend renaming CAP-G to "Memory and state consistency" when the matrix is next edited.
+
+---
+
+## S4-37 addendum: two late-found areas and a wording correction (documentation only)
+
+Added after the S4-35 closeout review and the S4-36 analysis; nothing was run.
+
+| Area | Sources | Assessment status | S3 dependency |
+|---|---|---|---|
+| **CAP-R Batch/Asynchronous Optimizer** | `architecture.md` §13.5 (interactive versus asynchronous separation; token, price, latency and throughput distinctions; caution against batching where freshness or latency is inappropriate); PS §6.24; ES §7.24; TECH-019; EC-056; `RequestType.BATCH` | **NOT ASSESSED for readiness** (no analyst readiness record). Assessed for S3 relevance only (S4-36 Part C.2, S4-37 handoff section 7) | **None.** TECH-004 and `architecture.md` §47.5 say SYNC; no source makes asynchronous deduplication mandatory |
+| **CAP-S Integration modes and common representation layer** | `architecture.md` §5.2 (five modes plus the H08 feasibility-tier note) and §5.3 (eleven common types); PS lines ~238-262 | **NOT ASSESSED for readiness.** Assessed for S3 relevance only | **None.** Neither section says which mode carries S3. That S3 is reachable only through the in-process composition root is DERIVED from code (the CLI forces the stage off); it is not stated by §§5.2-5.3 |
+
+Wording correction (H1): older text in this file and in the S4-34 matrix says no component owns the applicability decision. The accurate statement is: OI-001 and OI-002 are the documented owners of the decision whether an optimization runs (`architecture.md` §14.1-§14.2), but no implementable contract exists (`applicability()` is absent in code; no OI package). A stage-local applicability check is a proposal needing Architect acceptance (S3-A7, S3-A8); it does not replace the owners.
+
+No capability in this inventory is READY FOR DESIGN-TO-IMPLEMENTATION HANDOFF; CAP-R and CAP-S add two NOT ASSESSED rows, so the NOT ASSESSED set is now CAP-R and CAP-S plus the other uncovered areas listed in the S4-34 matrix (§47.5-§47.7, §47.11, §47.13, §40, §42).
+
