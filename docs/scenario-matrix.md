@@ -5322,8 +5322,8 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 
 **Traceability:**
 - Problem Statement: §25
-- Engineering Specification: §33.1
-- Architecture: §41.1
+- Engineering Specification: §33 (Anti-Patterns to Avoid — Primary anti-patterns)
+- Architecture: §41 (Anti-Patterns to Avoid — Primary anti-patterns)
 - Interfaces: INTF-003 §4.1 (applicability)
 - Conventions: §24.1
 - Edge Cases: EC-154 (`DO_NOT_OPTIMIZE` Selected Proactively Despite Technical Feasibility — this scenario's applicable:false decision is the proactive-selection-despite-feasibility case)
