@@ -9913,7 +9913,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Acceptance Criteria:** Given an explanation that would otherwise reveal cross-tenant signal, then the Control Plane scrubs it — explainability never becomes a tenant-isolation bypass.
 
 **Traceability:**
-- Problem Statement: §51 (audit exposure prohibition); §10 SEC-003
+- Problem Statement: §52.15 (explanation and audit records); §10 SEC-003
 - Engineering Specification: §20
 - Architecture: §29, §31
 - Interfaces: INTF-045 §29 (ExplanationRecord); INTF-039 §21.3
