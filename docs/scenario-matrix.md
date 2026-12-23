@@ -4043,7 +4043,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Audit/Observability Requirement:** `tools.output_tokens_raw` vs. `tools.output_tokens_filtered` recorded.
 **Failure Classification:** N/A — not applicable to this scenario.
 
-**Acceptance Criteria:** Given a 10,000-token raw tool result, then only task-required fields (never authorization/audit fields) are filtered out, and the raw result remains retrievable for audit.
+**Acceptance Criteria:** Given a 10,000-token raw tool result, then only task-required fields (plus required authorization/audit fields) are admitted, nothing in the authorization/audit set is filtered out, and the raw result remains retrievable for audit.
 
 **Traceability:**
 - Problem Statement: §6.21
