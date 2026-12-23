@@ -5892,7 +5892,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Cache State:** N/A — not applicable to this scenario.
 **Memory State:** N/A — not applicable to this scenario.
 
-**Expected Control Plane Decision:** The regression detector (EL-005) flags this workload; going forward, OI-002's cost-of-optimization gate should reduce optimization depth for this workload class (converging toward `MINIMAL`) rather than continuing to run a net-negative pipeline indefinitely.
+**Expected Control Plane Decision:** The regression detector (EL-005) flags this workload; going forward, OI-002's cost-of-optimization gate should reduce optimization depth for this workload class (converging toward `MINIMAL`; OI-003 selects depth using historical workload behavior, ARCH §14.3, and any learned policy change is subject to the approval rule of conventions.md §20.5) rather than continuing to run a net-negative pipeline indefinitely.
 **Expected Optimization Behavior:** N/A — not applicable to this scenario.
 **Expected Security Behavior:** N/A — not applicable to this scenario.
 **Expected Quality Behavior:** N/A — not applicable to this scenario.
