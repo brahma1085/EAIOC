@@ -4626,17 +4626,17 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Expected Quality Behavior:** N/A — not applicable to this scenario.
 **Expected Cost Behavior:** Near-zero cost; recorded as a cache hit, not "inference."
 **Expected Latency Behavior:** Minimal (cache lookup only).
-**Expected State Transition:** ADMITTED → COMPLETED directly.
+**Expected State Transition:** ADMITTED → PLANNING → EXECUTING → COMPLETED (the cache hit short-circuits model invocation, not the ESM lifecycle path; architecture §46.3 valid transitions).
 **Expected Recovery:** N/A — not applicable to this scenario.
 **Side-Effect Requirements:** None.
 **Idempotency Requirement:** N/A — not applicable to this scenario.
-**Audit/Observability Requirement:** `CACHE_HIT` event with `cache_type: exact`.
+**Audit/Observability Requirement:** `CACHE_HIT` event with `cache_type: EXACT`.
 **Failure Classification:** N/A — not applicable to this scenario.
 
 **Acceptance Criteria:** Given an exact cache match, then the result is served with zero model calls.
 
 **Traceability:**
-- Problem Statement: §6.7; §32.1.3 (architectural axiom)
+- Problem Statement: §6.7; §32 (decide the cheapest safe execution strategy); the explicit no-LLM-call axiom text is in Engineering Specification §1.3 and architecture §2
 - Engineering Specification: §7.7; §1.3
 - Architecture: §2, §11.4
 - Interfaces: INTF-012 §6 (CacheStore)
