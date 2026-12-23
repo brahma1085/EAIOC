@@ -2353,7 +2353,7 @@ Every edge case follows this structure:
 
 **Trigger:** Policy service does not correctly scope policies by `tenant_id`; shared configuration store without tenant isolation.
 
-**Why It Matters:** NFR-004: Tenant data and policy must remain isolated. Cross-tenant policy contamination violates isolation and can deny service.
+**Why It Matters:** NFR-004: Tenant data and cache entries must remain isolated; conventions.md §13.2 likewise prohibits sharing policy objects across tenant_id boundaries without explicit multi-tenant policy. Cross-tenant policy contamination violates isolation and can deny service.
 
 **Detection:** Policy service must validate `tenant_id` on every policy fetch.
 
