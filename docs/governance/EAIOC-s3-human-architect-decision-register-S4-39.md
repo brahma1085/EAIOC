@@ -29,6 +29,6 @@ The Product Owner's approvals (canonical decision packet) and the S4-39 task's d
 
 ## 3. Which questions truly block the bounded slice
 
-A1, A2, A3 (rulings only, no code), A5, A6, A7 (rulings plus code). A4 and A8 do not affect the narrow slice because the stage uses exact keys on one text and the slice makes no net-saving claim; both remain visible. No question is closed.
+A1, A2, A3 (rulings only, no code), A5, A6, A7 (rulings plus code). (S4-40: A1, A2, A3, A5, A6 and A7 and the `Error` matter are now RULED; this section is the S4-39 statement of what blocked the slice.) A4 and A8 do not affect the narrow slice because the stage uses exact keys on one text and the slice makes no net-saving claim; both remain visible. (S4-39 text: no question was closed; superseded by the S4-40 rulings for the seven items above.)
 
-PRODUCT OWNER DECISIONS: P1 AND S3-P2 APPROVED WITHIN RECORDED LIMITS; NOTHING ELSE DECIDED OR APPLIED. HUMAN ARCHITECT RULINGS: NONE SUPPLIED.
+PRODUCT OWNER DECISIONS ON RECORD: P1, S3-P2, UNIT CLASS (REM-P0.5.B-01, provisional). HUMAN ARCHITECT RULINGS ON RECORD (S4-40): S3-A1, A2, A3, A5, A6, A7, `Error` matter; S3-A4 and S3-A8 deferred. PLAN AMENDMENT: NOT APPROVED. UNIT: NOT REGISTERED. EXECUTE: NOT ISSUED.
