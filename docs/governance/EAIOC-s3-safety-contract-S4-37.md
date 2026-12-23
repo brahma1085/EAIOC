@@ -105,7 +105,7 @@ Let `P` be a protected instruction block of at least 40 collapsed characters and
 
 * No SEC-001 violation: `P` is retained verbatim in its own region and `P`'s content, role and stability are never modified.
 * A correctness and coherence defect exists in E3/E7: the removal decision treats a user block as redundant because an instruction elsewhere equals it, although positions differ and the user may refer to the block by position.
-* The defect does not exist for STABLE and SEMI_STABLE protected text (E1, E2), whose region precedes the suffix.
+* The ordering defect (the retained copy following the removed one) does not exist for STABLE and SEMI_STABLE protected text (E1, E2), whose region precedes the suffix. **S4-38 correction:** the referential harm of E7 (a user question that quotes a protected block as its object loses that object) can still occur when the protected text is STABLE or SEMI_STABLE, because the retained copy then sits in an earlier region, not next to the question. 'First occurrence kept' holds; adjacency does not.
 * The stage never sees the `type` field of protected text and never reads `securityClassification`.
 
 ### B2.4 Proposed contract (PROPOSED; S3-A5 carries the position rule, per the handoff register; S3-A7 for the bypass interaction)
@@ -167,7 +167,7 @@ Consequence (DERIVED): for a request the post-assembly gate blocks, a decision w
 
 Transition rules: L2 may only be called an applied saving in an externally visible record after L3. L4 must never read as a saving (PS §9 "do not report as a successful saving"; §43.14). An L2 record produced before L3/L4 is an internal candidate fact.
 
-Alternatives for the Architect (S3-A6): (A) keep publishing inside `assemble()`, rename or document `APPLIED` as "applied to the assembled prompt, not an admission result", and carry admission in `ExecutionOutcome` separately (no change to the assembler; leaves two events to correlate); (B) move publication to `CentralExecutionLayer` after step 7 (the assembler returns the decision, e.g. inside `AssembledPrompt`, which changes two approved classes), publishing at L3 with an admitted marker and publishing or suppressing at L4; (C) keep today's publication and add a second "admission" event after step 7 (two events, both correlated by tenant and request id; new event type needed, none exists). Recommendation: (B), PROPOSED, medium-low confidence (it changes two approved classes; (A) plus a documented limit is the no-code fallback).
+Alternatives for the Architect (S3-A6): (A) keep publishing inside `assemble()`, rename or document `APPLIED` as "applied to the assembled prompt, not an admission result", and carry admission in `ExecutionOutcome` separately (no change to the assembler; leaves two events to correlate); (B) move publication to `CentralExecutionLayer` after step 7 (the assembler returns the decision, e.g. inside `AssembledPrompt`, which changes at least four approved classes (`PromptAssembler`, `AssembledPrompt`, `CentralExecutionLayer`, `ControlPlaneConfiguration`) plus tests (S4-38 Architect correction)), publishing at L3 with an admitted marker and publishing or suppressing at L4; (C) keep today's publication and add a second "admission" event after step 7 (two events, both correlated by tenant and request id; new event type needed, none exists). Recommendation: (B), PROPOSED, medium-low confidence (it changes at least four approved classes (`PromptAssembler`, `AssembledPrompt`, `CentralExecutionLayer`, `ControlPlaneConfiguration`) plus tests (S4-38 Architect correction); (A) plus a documented limit is the no-code fallback).
 
 Whether L4 emits a record at all, and its status name, is **UNRESOLVED** and belongs to S3-A6 (no enum value is invented here).
 
@@ -224,7 +224,7 @@ SOURCE-STATED current evidence: status, reason code, `removedBlocks`, `tokensBef
 | F12 | Post-assembly budget rejection | post gate BLOCK | none | yes (candidate applied) | **none sent** | `APPLIED` already published today (defect B3) | the BLOCK path writes no ledger entry (`producer.produce` is only reached after the provider result) | INFO line says assembled | no ledger entry is written, so the id is not consumed (DERIVED) | LC-2; UNRESOLVED status name |
 | F13 | Decision publication failure | the sink throws | none | n/a | unchanged | the record is lost for that consumer | none | WARN `PROMPT_OPTIMIZATION_SINK_FAILED` with the class name | none | PA `publish`; LC-5 |
 | F14 | Ledger-write failure | after the provider call | none | n/a | already sent | the record, if published, stays; it is not a ledger fact | `ACCOUNTING_RECORD_FAILED` handling is the central layer's (outside S3) | per central layer | per C-01: the id stays consumed | CEL; outside S3 scope |
-| F15 | Missing `tenant_id` | blank | none | no | none | none: rejected before the stage | none | per admission | n/a | criterion 11; S3-B-19 |
+| F15 | Missing `tenant_id` | blank | none | no | none | none: a blank tenant or organization cannot be constructed (`ControlPlaneRequest` constructor; `ControlPlaneRequestTest`), so it never reaches the stage; the central layer itself has no tenant check (S4-38 correction) | none | per admission | n/a | criterion 11; S3-B-19 |
 | F16 | Pre-assembly gate BLOCK | cost or input cap | Sanitizer ran | no | none | none: the stage never runs | none | per gate | n/a | LC-4 |
 
 ---

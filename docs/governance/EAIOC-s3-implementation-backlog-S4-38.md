@@ -23,7 +23,7 @@ Status: **PROPOSED — NOT REGISTERED — NOT EXECUTION-AUTHORIZED.** Reconciles
 | ID | Seq | Intended change and location | Acceptance tests | Security / compatibility impact | Prerequisite decisions | Status |
 |---|---|---|---|---|---|---|
 | S3-B-21 | 0 | governance: register the stage; slice statement with the non-claims (no isolation, no AC-052, no verified savings, synchronous only, no §5.2 mode, no production) | the statement text exists in the unit record | none to code | S3-P2, P1, A1 | BLOCKED BY DECISION (slice) |
-| S3-B-19 | 1 | T add a test that a blank or missing `tenantId` is rejected at `ControlPlaneRequest` construction and therefore never reaches the stage (no such test was located; the rejection is in the record constructor) | TS-A1 | none | none | READY FOR REGISTRATION (slice, test only) |
+| S3-B-19 | 1 | none: a blank or missing `tenantId`/`organizationId` is rejected at `ControlPlaneRequest` construction and cannot reach the stage; covered by `T core/schemas/ControlPlaneRequestTest.java` (null and blank tenant, null and blank organization, ~lines 80-100). S4-37's statement that no such test exists, and that the central layer rejects it, was wrong (Architect review, S4-38). Becomes a traceability note | TS-A1 = the existing tests | none | none | ALREADY IMPLEMENTED (evidence: the cited tests; not run) |
 | S3-B-01 | 1 | T new `prompt_assembler/DuplicateBlockAdversarialTest.java`: empty, blank, one line, NFC/NFD, NBSP, supplementary characters, 39/40 boundary, unclosed or nested fence | pass/fail: no exception; output is a block subsequence; status in the six existing values | none | none | READY FOR REGISTRATION (slice, test only) |
 | S3-B-12a | 1 | T new unit test pinning the forced-off property map (`EaiocCli` ~326-331); env vars already covered by `PackagedCliIT` | TS-E2 | protects default-off | none | READY FOR REGISTRATION (slice, test only) |
 | S3-B-22 | 2 | M `PromptAssembler.decide` lines 210-216: build the protected-text seed list only from STABLE and SEMI_STABLE protected texts (PROPOSED rule, not approved) | IP-1..IP-5, IP-8 | removes the E3/E7 harm; fewer removals (fail-safe) | S3-A5 (and P/O approval if the rule is adopted as normative) | BLOCKED BY DECISION (slice) |
@@ -46,13 +46,14 @@ Status: **PROPOSED — NOT REGISTERED — NOT EXECUTION-AUTHORIZED.** Reconciles
 | S3-B-15 | — | canonical T1.10 on `ContextItem[]`/INTF-007 | n/a | | S3-A1, P1 foundation | OUT OF SLICE |
 | S3-B-16 | — | semantic quality gate (QG-006) | n/a | live-model evaluation is not authorized | S3-A2 | OUT OF SLICE |
 
-ALREADY IMPLEMENTED: none as a whole item. Partly: S3-B-12a (env-var half) in `PackagedCliIT`; the 63 existing tests (28 eliminator, 27 gate and decision, 3 activation, 5 integration, counted as `@Test` annotations, none run) cover the six statuses and the structural gate.
+ALREADY IMPLEMENTED as a whole item: S3-B-19. Partly: S3-B-12a (env-var half) in `PackagedCliIT`; the 63 existing tests (28 eliminator, 27 gate and decision, 3 activation, 5 integration, counted as `@Test` annotations, none run) cover the six statuses and the structural gate.
 
 ### 2.1 Counts by status (23 rows, recounted from the table above)
 
 | Status | Count | Items |
 |---|---:|---|
-| READY FOR REGISTRATION (all in the slice) | 5 | B-19, B-01, B-12a, B-11, B-20 |
+| READY FOR REGISTRATION (all in the slice) | 4 | B-01, B-12a, B-11, B-20 |
+| ALREADY IMPLEMENTED | 1 | B-19 |
 | BLOCKED BY DECISION, in the slice | 7 | B-21, B-22, B-02, B-17, B-18, B-07, B-08 |
 | Outside the slice and also blocked (decision or contract) | 6 | B-04, B-06, B-09 (decision); B-10, B-12b, B-14 (contract) |
 | OUT OF SLICE (no blocker named) | 5 | B-03, B-05, B-13, B-15, B-16 |
@@ -61,7 +62,7 @@ ALREADY IMPLEMENTED: none as a whole item. Partly: S3-B-12a (env-var half) in `P
 ## 3. Minimal build sequence for the narrowest slice (not executed)
 
 0. Decisions first: Product Owner P1 and S3-P2; Architect S3-A1, A2, A3, A5, A6, A7. Then S3-B-21 (registration and slice statement).
-1. Tests that need no decision: S3-B-19, S3-B-01, S3-B-12a.
+1. Tests that need no decision: S3-B-01, S3-B-12a (S3-B-19 already exists as `ControlPlaneRequestTest`).
 2. Contract-driven code and tests: S3-B-22 with S3-B-02 (instruction integrity).
 3. S3-B-17 (bypass).
 4. S3-B-18 with S3-B-07 (and optionally S3-B-08) (decision lifecycle and content-free record).
