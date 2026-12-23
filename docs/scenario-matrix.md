@@ -1750,7 +1750,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 - Engineering Specification: §11.3
 - Architecture: §17.3
 - Interfaces: INTF-018 §10.2 (ToolRegistry)
-- Conventions: §11.2
+- Conventions: N/A — §11.2 (Tool Schema Minimization, DA-008) does not govern unavailable-tool handling; no convention section defining it was located
 - Edge Cases: EC-036 (Dynamic Tool Loading Returns a Tool with Side Effects) — related domain.
 
 ---
