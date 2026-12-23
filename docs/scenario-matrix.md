@@ -8744,7 +8744,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Cache State:** N/A.
 **Memory State:** N/A.
 
-**Expected Control Plane Decision:** The handoff compression (AL-005) is still mandatory and applied regardless of the concurrent model change; additionally, CIG's budget check now runs against the NEW (smaller) model's effective budget, not the original — if the compressed handoff still doesn't fit, standard eviction tiers apply to the handoff content itself (Tier 3/4 treatment for less-critical findings, never for the objective/decisions which are Tier-1-equivalent per QO-001 Agent invariants).
+**Expected Control Plane Decision:** The handoff compression (AL-005) is still mandatory and applied regardless of the concurrent model change; additionally, CIG's budget check now runs against the NEW (smaller) model's effective budget, not the original — if the compressed handoff still doesn't fit, standard eviction tiers apply to the handoff content itself (Tier 3/4 treatment for less-critical findings, never for the objective/decisions where decisions are Tier 1 (PS 51.4) and the objective is a QO-001 Agent invariant (conventions 15.3)).
 **Expected Optimization Behavior:** N/A.
 **Expected Security Behavior:** N/A.
 **Expected Quality Behavior:** Objective, decisions, and unresolved questions survive even if some findings/evidence must be trimmed further for the smaller window.
