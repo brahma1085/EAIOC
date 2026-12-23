@@ -5697,7 +5697,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Memory State:** N/A — not applicable to this scenario.
 
 **Expected Control Plane Decision:** `report_drift()` compares `previous_acceptance_rate` to `current_acceptance_rate`; a delta beyond threshold emits `DriftEvent`.
-**Expected Optimization Behavior:** The verifier continues to be consulted, but with heightened scrutiny (e.g., a lower acceptance threshold or increased sampling) pending re-calibration.
+**Expected Optimization Behavior:** The verifier continues to be consulted, but with heightened scrutiny (e.g., a higher acceptance threshold, so that more results trigger escalation under interfaces.md §43.9, or increased sampling) pending re-calibration.
 **Expected Security Behavior:** N/A — not applicable to this scenario.
 **Expected Quality Behavior:** Prevents a drifting verifier from silently eroding a quality gate over time.
 **Expected Cost Behavior:** N/A — not applicable to this scenario.
