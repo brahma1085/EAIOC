@@ -7715,7 +7715,7 @@ Problem Statement §51.11 mandates abnormal-scenario coverage (the Problem State
 | Likelihood | LOW |
 | Reversible | CONDITIONAL |
 
-**Scenario:** Identical to EC-161, restated here explicitly as a compound of the Problem Statement §51.11 abnormal scenario "Budget exhaustion at each section" and the §51.10 non-idempotent handling, for completeness of the compound-interaction catalog: budget exhaustion racing against an outstanding non-idempotent action.
+**Scenario:** Identical to EC-161, restated here explicitly as a compound of the Problem Statement §51.11 abnormal scenario "Budget exhaustion at each section" and the §51.6 resume principle that steps must not be blindly replayed, for completeness of the compound-interaction catalog: budget exhaustion racing against an outstanding non-idempotent action.
 
 **Trigger:** See EC-161.
 
