@@ -10685,7 +10685,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 - Architecture: §46.2.11 (SRP)
 - Interfaces: INTF-060 §42.11; INTF-011 §5.8
 - Conventions: §8.1
-- Edge Cases: EC-022
+- Edge Cases: EC-092 (Reconciliation Detects Staleness at Resume, Distinct From an Active Mutation); EC-022 (dependency-graph context only)
 
 ---
 
