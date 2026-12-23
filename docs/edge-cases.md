@@ -159,7 +159,7 @@ Every edge case follows this structure:
 
 **Why It Matters:** Without `tenant_id`, the system cannot construct a tenant-isolated cache key, cannot apply the correct policy, and risks serving data across tenant boundaries. Every downstream optimization stage depends on `tenant_id` for isolation.
 
-**Detection:** Schema validation at the External Entrypoint Interface (ARCH §8) must reject the request before any optimization stage executes. Validate against the `ControlPlaneRequest` schema; `tenant_id` is REQUIRED.
+**Detection:** Schema validation at the External Entrypoint Interface (`interfaces.md` §2) must reject the request before any optimization stage executes. Validate against the `ControlPlaneRequest` schema; `tenant_id` is REQUIRED.
 
 **Expected Behavior:**
 1. Reject the request with a structured error response: `INVALID_REQUEST / MISSING_REQUIRED_FIELD / tenant_id`.
