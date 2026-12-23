@@ -5998,7 +5998,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Expected Quality Behavior:** N/A — not applicable to this scenario.
 **Expected Cost Behavior:** Response is `PARTIAL` with `remaining_budget = 0` and a per-section consumption breakdown — identical to ARCH §46's existing `SUSPENDED_BUDGET_EXCEEDED` pattern.
 **Expected Latency Behavior:** N/A — not applicable to this scenario.
-**Expected State Transition:** RUNNING → `SUSPENDED_BUDGET_EXCEEDED`.
+**Expected State Transition:** EXECUTING → SUSPENDED (substate BUDGET_EXCEEDED, i.e. SUSPENDED_BUDGET_EXCEEDED).
 **Expected Recovery:** Checkpointed via CPM; resume via RCO once budget is available, subject to full reconciliation (resume ≠ replay).
 **Side-Effect Requirements:** No new spend-incurring action is dispatched under the halted scope.
 **Idempotency Requirement:** N/A — not applicable to this scenario.
