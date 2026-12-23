@@ -10409,7 +10409,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Priority:** P1
 **Automation Candidate:** integration test
 
-**Source Requirements:** This document Constraint 2 (fail-open on optimization, fail-closed on security)
+**Source Requirements:** This document Constraint 2 (fail-open on optimization, fail-closed on security); quality-gates.md §12 (precedence: security/authorization/policy over optimization benefit and cost); SEC-005
 
 **Initial State:** A compression result is rejected for violating a compression-contract security invariant (SCN-CTX-009 pattern).
 **Trigger:** The only path to a compliant, still-optimized result requires re-running an expensive model-based compression pass.
