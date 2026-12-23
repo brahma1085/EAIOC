@@ -1973,7 +1973,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Cache State:** N/A — not applicable to this scenario.
 **Memory State:** N/A — not applicable to this scenario.
 
-**Expected Control Plane Decision:** The classifier (shared by AL-002's CONTINUE/flag decision and T3.1/AL-006's STOP decision, per ARCH §47.7 — "one expected-value model, not two independent ones") evaluates the iteration against all five categories: productive progress, reflection/self-correction, justified retry, redundant work, oscillation/failure loop.
+**Expected Control Plane Decision:** The classifier (shared by AL-002's CONTINUE/flag decision and T3.1/AL-006's STOP decision, per ARCH §47.7 — "one expected-value model, not two independent ones") evaluates the iteration against all six categories: productive progress, reflection/self-correction, justified retry, redundant work, oscillation, failure loop.
 **Expected Optimization Behavior:** If the classifier cannot produce a confident category, the iteration is treated as unclassified/continuing under existing SGE/SPC budget constraints — it is not force-stopped or force-continued on an unsupported classification (ARCH §47.7).
 **Expected Security Behavior:** N/A — not applicable to this scenario.
 **Expected Quality Behavior:** A genuine oscillation/failure-loop classification (once confidently reached) triggers the same loop-breaking behavior as the pre-hardening AL-002 rule; this scenario validates that the *ambiguous* case does not incorrectly trigger it.
@@ -1986,7 +1986,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Audit/Observability Requirement:** The classification result (including "unclassified") is logged per iteration so loop-history review is possible.
 **Failure Classification:** N/A — not applicable to this scenario (this is a boundary/positive scenario, not a failure path).
 
-**Acceptance Criteria:** Given an iteration whose signals do not confidently match any of the five categories, then the Control Plane treats it as unclassified/continuing (bounded by SGE/SPC budgets) rather than force-stopping or force-continuing on an unsupported classification.
+**Acceptance Criteria:** Given an iteration whose signals do not confidently match any of the six categories, then the Control Plane treats it as unclassified/continuing (bounded by SGE/SPC budgets) rather than force-stopping or force-continuing on an unsupported classification.
 
 **Traceability:**
 - Problem Statement: §52.10 (H10)
