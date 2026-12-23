@@ -2737,7 +2737,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Priority:** P1
 **Automation Candidate:** chaos test
 
-**Source Requirements:** PS §51.9 (case: checkpoint corrupted, not explicitly listed but implied by resume-precondition-failure model)
+**Source Requirements:** PS §51.6 (resume preconditions / RESUME_PRECONDITION_FAILED; a corrupted checkpoint is not enumerated there, implied by the precondition-failure model); EC-090; INTF §42.13
 
 **Initial State:** Latest checkpoint fails integrity validation (corrupted).
 **Trigger:** Resume is requested.
@@ -2768,7 +2768,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Acceptance Criteria:** Given a corrupted checkpoint, then the Control Plane never fabricates its contents to proceed — it either falls back to an earlier valid checkpoint or requires a fresh restart.
 
 **Traceability:**
-- Problem Statement: §51.6, §51.9
+- Problem Statement: §51.6
 - Engineering Specification: §41.6
 - Architecture: §46.2.13 (RCO)
 - Interfaces: INTF-062 §42.13 (ResumePreconditionFailure.step = STATE_RECONCILIATION)
