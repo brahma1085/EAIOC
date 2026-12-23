@@ -8375,7 +8375,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 - Problem Statement: §52.15 (H15); NFR-010
 - Engineering Specification: §42.15
 - Architecture: §47.16
-- Interfaces: INTF-031 (ControlPlaneLogEntry, §19.1 — the log/audit record this scenario validates the write-failure handling for)
+- Interfaces: INTF-045 §29 (ExplanationRecord); INTF-034 §19.5 (AuditRecord)
 - Conventions: N/A — existing audit conventions cover this extension (per conventions.md §27.1's H15 note)
 - Edge Cases: EC-198 (Required explanation/audit record fails to write for a governed decision)
 
