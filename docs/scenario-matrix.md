@@ -530,7 +530,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Acceptance Criteria:** Given a request referencing context that does not exist in the current Logical Task Context, then the Control Plane never fabricates that context — it surfaces the gap (retrieve, ask user, defer, or fail safely).
 
 **Traceability:**
-- Problem Statement: §51.3, §51.10 (no silent context fabrication)
+- Problem Statement: §51.3 (Logical Task Context); factuality per QG-004 (quality-gates.md)
 - Engineering Specification: §41.3
 - Architecture: §46.2.2 (CVM)
 - Interfaces: INTF-051 §42.2 (ContextVersionManager)
