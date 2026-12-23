@@ -7045,7 +7045,7 @@ Every case below traces to `architecture.md` §47, `interfaces.md` §43 (INTF-06
 
 **Expected Behavior:**
 1. `redeclare_tier()` is called with the lower tier and a `reason`.
-2. `FEASIBILITY_TIER_DOWNGRADED` event (§43.11) fires with `from_tier`/`to_tier`.
+2. `FEASIBILITY_TIER_DOWNGRADED` event (interfaces.md §43.11) fires with `from_tier`/`to_tier`.
 3. `reachable_modules` is updated to reflect the actual (reduced) set of DA-001–DA-025 modules now reachable; any `DeveloperAgentRequest` fields that depended on the lost capability are no longer populated for this platform.
 
 **Fallback/Recovery:** Operate at the newly-declared (lower) tier; the framework does not claim full-pipeline coverage it can no longer deliver.
