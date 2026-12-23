@@ -9836,13 +9836,13 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Source Requirements:** AR-001 (Marginal-Gain Model Routing) combined with OI-002
 
 **Initial State:** A marginal quality improvement is available via escalation, but at disproportionate cost.
-**Trigger:** `Marginal Model Value = Expected Quality Gain / Additional Cost` is computed as low/negative-value.
+**Trigger:** `Marginal Model Value = Expected Quality Gain / Additional Cost` is computed as non-positive (ARCH §19.1; conventions.md §10.4: escalate only when marginal value is positive and quality constraints justify it).
 **Relevant Context:** N/A.
 **Context Version:** N/A.
 **Workflow State/Version:** N/A.
 **Permission State:** N/A.
 **Policy State/Version:** N/A.
-**Model State:** Escalation candidate available but low marginal value.
+**Model State:** Escalation candidate available but non-positive marginal value.
 **Provider State:** N/A.
 **Tool/MCP State:** N/A.
 **Cache State:** N/A.
