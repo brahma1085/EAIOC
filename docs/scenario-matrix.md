@@ -5273,7 +5273,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 - Problem Statement: §52.18 (H18)
 - Engineering Specification: §42.18
 - Architecture: §47.9 (Ownership Boundaries)
-- Interfaces: N/A — H18 constrains the existing Section 27/28 ledger/measurement interfaces rather than introducing a new one
+- Interfaces: N/A — H18 constrains the existing cost-accounting ledger/measurement interfaces (interfaces.md §28, INTF-047/048) rather than introducing a new one
 - Conventions: N/A — existing conventions already cover measurement attribution (per conventions.md §27.1's note that H18 required no new convention)
 - Edge Cases: N/A — not applicable to this scenario (no dedicated EC-141–213 entry for H18; the closest coverage is the pre-existing negative-optimization/overhead-accounting edge cases, e.g. EC-061, EC-076)
 
