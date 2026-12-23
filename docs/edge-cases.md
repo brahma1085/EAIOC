@@ -583,7 +583,7 @@ Every edge case follows this structure:
 | Field | Value |
 |---|---|
 | Domain | B, M (Context Lifecycle) |
-| Objective | OBJ-003, AC-019 |
+| Objective | OBJ-003, AC-004 |
 | Severity | MEDIUM |
 | Likelihood | HIGH |
 | Reversible | YES |
