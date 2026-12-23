@@ -8094,7 +8094,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Priority:** P0
 **Automation Candidate:** chaos test
 
-**Source Requirements:** PS §51.11 ("superseded task attempts to continue")
+**Source Requirements:** PS §51.11 ("Supersession during multi-step execution"); PS §51.7
 
 **Initial State:** `exec-A` marked `SUPERSEDED`.
 **Trigger:** Due to a race condition or a stale in-memory reference, a component attempts to advance `exec-A`'s workflow (e.g., an async callback fires late).
