@@ -7747,7 +7747,7 @@ Problem Statement §51.11 mandates abnormal-scenario coverage (the Problem State
 | Likelihood | LOW |
 | Reversible | CONDITIONAL |
 
-**Scenario:** Cross-reference to EC-186 (malicious content engineered to survive compression), restated here to satisfy the Problem Statement's explicit "prompt injection + compression" required compound listing.
+**Scenario:** Cross-reference to EC-186 (malicious content engineered to survive compression), restated here as the Problem Statement §51.11 mandatory abnormal scenario "Adversarial injection through compressed context" (as EC-186 cites it).
 
 **Trigger:** See EC-186.
 
