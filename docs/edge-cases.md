@@ -6101,7 +6101,7 @@ Every case below traces to `architecture.md` §47, `interfaces.md` §43 (INTF-06
 **Detection:** `report_drift()` (INTF-071) compares `previous_acceptance_rate` to `current_acceptance_rate`; a delta beyond a configured threshold emits `DriftEvent`.
 
 **Expected Behavior:**
-1. A `VERIFIER_DRIFT_DETECTED` event (§43.11) is emitted with the observed delta.
+1. A `VERIFIER_DRIFT_DETECTED` event (interfaces.md §43.11) is emitted with the observed delta.
 2. The verifier's calibration is flagged for re-review; its results continue to be consumed, but with heightened scrutiny (e.g., a lower acceptance threshold or increased sampling for human review) until re-calibrated.
 3. Drift investigation is a distinct workflow from ordinary technique-level regression detection (EC-071).
 
