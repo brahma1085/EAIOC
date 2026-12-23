@@ -2121,7 +2121,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Cache State:** N/A — not applicable to this scenario.
 **Memory State:** N/A — not applicable to this scenario.
 
-**Expected Control Plane Decision:** Expose `optimized_diff` (a summary: files changed, +/- line counts, high-level description per file) by default; retain `raw_diff` accessible for audit or when the agent needs to inspect a specific file's detailed changes.
+**Expected Control Plane Decision:** Expose `optimized_diff` (a summary: files changed, +/- line counts, high-level description per file) by default; expose detailed changed sections selectively (PS DA-004); retain `raw_diff` for audit (conventions.md §23 DA-004).
 **Expected Optimization Behavior:** Only the requested file's detailed section is expanded on demand, not the full 4,000-line diff.
 **Expected Security Behavior:** N/A — not applicable to this scenario.
 **Expected Quality Behavior:** N/A — not applicable to this scenario.
