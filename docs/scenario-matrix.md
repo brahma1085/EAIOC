@@ -11308,7 +11308,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 - Engineering Specification: §13.1; §10.1
 - Architecture: §19.1; §16.1
 - Interfaces: INTF-012 §6; INTF-016 §9
-- Conventions: §9.1, §10.4
+- Conventions: §9.1, §9.2, §10.4
 - Edge Cases: N/A.
 
 ---
