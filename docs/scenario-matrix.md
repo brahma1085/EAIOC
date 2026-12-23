@@ -4471,7 +4471,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Cache State:** N/A — not applicable to this scenario.
 **Memory State:** Two competing writes to the same `entry_id`.
 
-**Expected Control Plane Decision:** Upsert semantics apply deterministically (e.g., last-write-wins with a recorded timestamp, or optimistic-concurrency rejection of the stale writer) — the two writes are never silently merged into a corrupted hybrid entry.
+**Expected Control Plane Decision:** Upsert semantics apply deterministically (optimistic-concurrency rejection of the stale writer, or another deterministic resolution that detects the conflict rather than overwriting silently, per PS §52.12) — the two writes are never silently merged into a corrupted hybrid entry.
 **Expected Optimization Behavior:** N/A — not applicable to this scenario.
 **Expected Security Behavior:** N/A — not applicable to this scenario.
 **Expected Quality Behavior:** N/A — not applicable to this scenario.
@@ -4487,9 +4487,9 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Acceptance Criteria:** Given two concurrent writes to the same memory entry, then the resolution is deterministic and traceable, never a silently corrupted merge.
 
 **Traceability:**
-- Problem Statement: N/A — not applicable to this scenario.
+- Problem Statement: §52.12 (shared memory layers, conflict detection); OBJ-032
 - Engineering Specification: N/A — not applicable to this scenario.
-- Architecture: N/A — not applicable to this scenario.
+- Architecture: §47.3.2 (XEC)
 - Interfaces: INTF §26.1
 - Conventions: §4.5
 - Edge Cases: N/A — not applicable to this scenario.
