@@ -6368,7 +6368,7 @@ Every case below traces to `architecture.md` §47, `interfaces.md` §43 (INTF-06
 **Expected Behavior:**
 1. All derived copies of the reclassified item (cache entries, memory entries) are re-evaluated against `SENSITIVE`-tier handling — re-encrypted, retention-tightened, or evicted from caching-ineligible surfaces as required.
 2. This reconciliation follows the same DGE deletion-propagation-style traversal as EC-167, targeted at reclassification rather than deletion.
-3. The reclassification and its downstream reconciliation are logged (`DATA_CLASSIFIED_SENSITIVE` event, §43.11).
+3. The reclassification and its downstream reconciliation are logged (`DATA_CLASSIFIED_SENSITIVE` event, interfaces.md §43.11).
 
 **Fallback/Recovery:** Reconcile all derived copies to the new (stricter) classification; when in doubt about a surface's compliance, treat it as still holding sensitive data pending confirmed reconciliation.
 
