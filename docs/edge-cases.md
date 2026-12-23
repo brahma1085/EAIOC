@@ -4739,8 +4739,8 @@ The edge cases in this section arise from conditions the static pipeline model (
 | Field | Value |
 |---|---|
 | Domain | Dynamic Execution / OI (SPEC §41.1; ARCH §46.4) |
-| Severity | MEDIUM |
 | Objective | OBJ-017 |
+| Severity | MEDIUM |
 | Likelihood | MEDIUM |
 | Reversible | YES |
 
