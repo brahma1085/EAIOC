@@ -2227,7 +2227,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Expected Recovery:** Re-fetch current file content, re-plan the patch, retry.
 **Side-Effect Requirements:** The stale patch is never written to disk.
 **Idempotency Requirement:** N/A — not applicable to this scenario.
-**Audit/Observability Requirement:** `STALE_RESULT_REJECTED` event with `cache_type: RESUME_ITEM`-equivalent for repository state.
+**Audit/Observability Requirement:** `coding_agent.patch_target_stale.count` +1 (EC-136 Observability). No `StaleRejectionReason.cache_type` value covers repository/patch-target state (INTF-060 §42.11), so a `STALE_RESULT_REJECTED` event is not defined for this case.
 **Failure Classification:** Stale state.
 
 **Acceptance Criteria:** Given a file is externally modified after a patch plan was computed against it, then the stale patch is rejected before being applied, never silently written over the new content.
