@@ -7958,7 +7958,7 @@ Problem Statement §51.11 mandates abnormal-scenario coverage (the Problem State
 
 | Field | Value |
 |---|---|
-| Domain | Compound — Interruption Cause #6 × Governance Stack (ARCH §46.3, §47.2) |
+| Domain | Compound — security-event interruption cause (PS §51.5) × Governance Stack (ARCH §46.3, §47.2) |
 | Objective | OBJ-015, OBJ-017, SEC-001–016 |
 | Severity | CRITICAL |
 | Likelihood | LOW |
@@ -7973,7 +7973,7 @@ Problem Statement §51.11 mandates abnormal-scenario coverage (the Problem State
 **Detection:** The triggering governance component's failure/violation signal (e.g., CIS `REJECT`, TMG `QUARANTINED`) is routed through the same interruption-handling path as any other security event (ARCH §46.3's `SUSPENDED_SECURITY_EVENT`-equivalent state).
 
 **Expected Behavior:**
-1. The execution transitions to a suspended/blocked state immediately upon the security event, per the existing interruption-cause-6 handling (ARCH §46, extended here to originate from any of the new governance components, not only the original SEC-001–010 mechanisms).
+1. The execution transitions to a suspended/blocked state immediately upon the security event, per the existing security-event interruption handling (PS §51.5) (ARCH §46, extended here to originate from any of the new governance components, not only the original SEC-001–010 mechanisms).
 2. Already-completed steps' side effects are not automatically rolled back (they already happened) but are flagged for review given the security event's severity; no *further* step is dispatched.
 3. A checkpoint is created reflecting the suspended state; resume requires the security event to be resolved (e.g., the flagged content removed, the quarantined tool cleared) and full reconciliation (RCO) before any further step executes — resume never bypasses this re-validation regardless of how much of the workflow had already completed.
 4. The user/operator is notified per policy, consistent with existing interruption-cause notification requirements.
