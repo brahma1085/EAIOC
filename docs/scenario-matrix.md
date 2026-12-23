@@ -4488,7 +4488,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 
 **Traceability:**
 - Problem Statement: §52.12 (shared memory layers, conflict detection); OBJ-032
-- Engineering Specification: N/A — not applicable to this scenario.
+- Engineering Specification: §42.12 (Shared State and Cross-Execution Concurrency, H12); OBJ-032
 - Architecture: §47.3.2 (XEC)
 - Interfaces: INTF §26.1
 - Conventions: §4.5
