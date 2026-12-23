@@ -2251,7 +2251,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Priority:** P1
 **Automation Candidate:** evaluation
 
-**Source Requirements:** EDGE EC-010 (Entity Extraction Hallucinates Non-Existent Symbols)
+**Source Requirements:** EDGE EC-010 (Entity Extraction Hallucinates Non-Existent Symbols; related theme only: EC-010 concerns entity-extraction hallucination (DA-003 symbol registry), not patch generation)
 
 **Initial State:** Model-admitted context does not include a helper function `validateSchema()`.
 **Trigger:** The model's generated patch calls `validateSchema()` as though it exists.
@@ -2266,7 +2266,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Cache State:** N/A — not applicable to this scenario.
 **Memory State:** N/A — not applicable to this scenario.
 
-**Expected Control Plane Decision:** Output validation (build/compile step, DA-025 change-impact analysis) must catch the reference to a non-existent symbol before the patch is considered complete — this is a quality gate failure, not something the Control Plane silently accepts because "the code looks plausible."
+**Expected Control Plane Decision:** Output validation (build/compile step; a QualityValidator `ValidatorSpec` of type TYPE_CHECK or STATIC_ANALYSIS, INTF-029 §17) must catch the reference to a non-existent symbol before the patch is considered complete — this is a quality gate failure, not something the Control Plane silently accepts because "the code looks plausible."
 **Expected Optimization Behavior:** N/A — not applicable to this scenario.
 **Expected Security Behavior:** N/A — not applicable to this scenario.
 **Expected Quality Behavior:** Quality gate (compile/lint check) fails; the patch is rolled back or re-planned, not merged.
