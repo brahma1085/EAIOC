@@ -1,6 +1,6 @@
 # EAIOC First Vertical-Slice Design Pack — S4-35 (leading candidate S3, conditional)
 
-**Status: PROPOSED — NOT APPROVED. DESIGN-READY: NO (Outcome B, conditionally design-ready: five decisions remain).** IMPLEMENTATION-AUTHORIZED: NO. This pack describes the slice and the decisions it needs; it changes no normative document. Labels: SOURCE-STATED, DERIVED (from class Javadoc and tests as reported by read-only analysts; nothing was run), PROPOSED (not approved). Sources: `EAIOC-first-slice-candidate-comparison-S4-35.md` (Appendix C), `optimization-catalog.md` TECH-004 (lines 211-232), `architecture.md` §11.7 (line 889), §23 (line 1948), `interfaces.md` INTF-007 (line 3553), §27.3, plan line 4847.
+**Status: PROPOSED — NOT APPROVED. DESIGN-READY: NO (Outcome B, conditionally design-ready: six decisions remain (S3-A1 to S3-A4, P1, S3-P2)).** IMPLEMENTATION-AUTHORIZED: NO. This pack describes the slice and the decisions it needs; it changes no normative document. Labels: SOURCE-STATED, DERIVED (from class Javadoc and tests as reported by read-only analysts; nothing was run), PROPOSED (not approved). Sources: `EAIOC-first-slice-candidate-comparison-S4-35.md` (Appendix C), `optimization-catalog.md` TECH-004 (lines 211-232), `architecture.md` §11.7 (line 889), §23 (line 1948), `interfaces.md` INTF-007 (line 3553), §27.3, plan line 4847.
 
 ## 1. Slice statement (DERIVED)
 
@@ -15,11 +15,11 @@
 | Component | Responsibility | State |
 |---|---|---|
 | `ControlPlaneConfiguration` | reads the opt-in property (default false) | exists |
-| `PromptAssembler.decide()` | runs eliminator, then structural gate, then saving and counter-identity check; chooses original on any rejection or failure (fail-open) | exists |
+| `PromptAssembler.decide()` | checks counter identity first, then runs the eliminator, the structural gate and the saving check (order corrected S4-36); chooses original on any rejection or failure (fail-open) | exists |
 | `DuplicateBlockEliminator` | removes exact duplicate blocks from user-input text only | exists, user-text-only |
 | `DuplicateBlockQualityGate` | structural check (protected text intact, structure preserved); explicitly not a semantic-equivalence claim | exists |
 | Sanitizer token counter | one tokenizer for before and after counts | exists |
-| `DuplicateBlockDecision` / sink | records status and counts, no content | exists |
+| `DuplicateBlockDecision` / sink | records status, counts **and request text** (`originalText`, `appliedText`); only `toString` and the log line are content-free (corrected S4-36) | exists |
 | `CentralExecutionLayer` and ledger | admission, budget gate, provider call, honest `verified=false` entry | exists (approved units) |
 
 PROPOSED, not approved, and not needed unless the Architect decides so: re-shaping the stage onto `ContextItem[]` and INTF-007 (T1.10), which depends on SOURCE-GAP-EXECPLAN-45 and the unapproved EXE-P1.1.A.
@@ -34,7 +34,7 @@ Security-classified content is never removed (root rule 6; TECH-004 Security row
 
 ## 5. Acceptance criteria (PROPOSED test specifications; NOT RUN)
 
-1. Setting off (default): output prompt byte-identical to input; no decision record claiming a change. 2. Setting on, prompt with repeated exact user blocks: duplicates removed, protected text byte-identical, status APPLIED, saving reported in the same tokenizer before and after. 3. Setting on, no duplicates: NO_DUPLICATES, prompt unchanged. 4. A removal that would violate the structural gate: REJECTED_STRUCTURE and the original is sent. 5. A removal with no token saving: REJECTED_NO_SAVING. 6. A counter mismatch: REJECTED_COUNTER_MISMATCH. 7. A forced stage failure: FAILED_OPEN, request still admitted and executed on the original. 8. A system or developer instruction identical to a user block: the protected copy is retained. 9. (Corrected in S4-36.) The log line and the record's `toString` contain no prompt text; the decision object itself carries `originalText` and `appliedText`, so any sink must be treated as holding request content; whether to change that is Architect question S3-A6. 10. The ledger entry stays `verified=false` for real inputs and no savings figure is presented as verified. 11. A missing `tenant_id` is rejected before any stage. 12. All of the above run offline with fixtures. Scenario references (catalogue entries, not executed tests): SCN-OPT-003, SCN-CTX-002, EC-016, EC-017, SCN-OPT-001; the exact-match design avoids EC-016 by construction (DERIVED).
+1. Setting off (default): output prompt byte-identical to input; no decision record claiming a change. 2. Setting on, prompt with repeated exact user blocks: duplicates removed, protected text byte-identical, status APPLIED, saving reported in the same tokenizer before and after. 3. Setting on, no duplicates: NO_DUPLICATES, prompt unchanged. 4. A removal that would violate the structural gate: REJECTED_STRUCTURE and the original is sent. 5. A removal with no token saving: REJECTED_NO_SAVING. 6. A counter mismatch: REJECTED_COUNTER_MISMATCH. 7. A forced stage failure: FAILED_OPEN, request still admitted and executed on the original. 8. A system or developer instruction identical to a user block: the protected copy is retained. 9. (Corrected in S4-36.) The log line and the record's `toString` contain no prompt text; the decision object itself carries `originalText` and `appliedText`, so any sink must be treated as holding request content; whether to change that is Architect question S3-A6. 10. The ledger entry stays `verified=false` for real inputs and no savings figure is presented as verified. 11. A missing `tenant_id` is rejected before any stage. 12. All of the above run offline with fixtures. Scenario references (catalogue entries, not executed tests): SCN-OPT-003 (applies); EC-016 and EC-017 (out of scope by design); SCN-CTX-002 and SCN-OPT-001 are keyword-only references and are not S3 scenarios (corrected S4-36); the exact-match design avoids EC-016 by construction (DERIVED).
 
 ## 6. Evidence the slice cannot produce
 
@@ -59,4 +59,4 @@ S3-A1, S3-A2, S3-A3, S3-A4 (Architect), P1 and S3-P2 (Product Owner): see `EAIOC
 | Rollback and observability | PARTIAL | disable by setting; structured decision status; no durable sink (SOURCE-GAP-EXECPLAN-01/-35 open) |
 | Execution-plan authorization and gate | **NOT MET** | the stage is recorded as interim, non-canonical, unregistered (plan line 4847); promoting or extending it needs a registered `EXE-*`/`REM-*` unit and an explicit `Execute`; this pack authorizes none |
 
-Result: **DESIGN-READY after five decisions; IMPLEMENTATION-AUTHORIZED: no.** If the Product Owner declines P1, the next package is the trusted-identity decision set (S2), not S3.
+Result: **NOT DESIGN-READY until the open decisions are answered (superseded by the S4-36 completion document); IMPLEMENTATION-AUTHORIZED: no.** If the Product Owner declines P1, the next package is the trusted-identity decision set (S2), not S3.

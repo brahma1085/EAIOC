@@ -28,7 +28,7 @@ Current: `architecture.md` §28 and `quality-gates.md` §3.1 require a quality c
 ### S3-A3 — Does TS-5 (`interfaces.md` §27.3) bind a user-text-only stage with no items and no cross-tenant comparison?
 Alternatives: (a) not applicable until `ContextItem[]` exists; (b) applicable, requiring a scope input now. Recommendation: (a), confidence medium. If (b): S3 is blocked by the trusted-identity work.
 
-### S3-A4 — Are EC-016, EC-017 and SCN-OPT-001 (ambiguous or fixable catalogue classes) in or out of the slice? Recommendation: out of scope for exact-match blocks, stated explicitly; confidence medium.
+### S3-A4 — Are EC-016 and EC-017 (and the keyword-only SCN-OPT-001, which is not an S3 scenario) in or out of the slice? Recommendation: out of scope for exact-match blocks, stated explicitly; confidence medium.
 
 ### A1 and A2 (S1 only; S1 is not the leading candidate)
 A1 minimal decision-record contract and naming (DO_NOT_OPTIMIZE versus an honest "no optimization stage configured" record; enum collision at interfaces 5178; INTF-045 is plan-keyed); A2 whether a deterministic outcome-verification record may exist without the verifier calibration layer (the analysts note A2's "QG-005/009/010" wording overstates what exists: `OutputController` checks schema and length, which is QG-005). Alternatives for the S1 record (PROPOSED): reuse `SkippedStage`/`DecisionRationale`/`DecisionOwnership` (high fabrication risk, changes `ExecutionOutcome`); an honest "no optimization stage configured" record through a sink (truthful, does not demonstrate DO_NOT_OPTIMIZE); defer until OI-001/OI-002 exist. Recommendation: defer S1; confidence medium.
