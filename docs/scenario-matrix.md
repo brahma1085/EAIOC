@@ -2665,7 +2665,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Expected State Transition:** N/A — not applicable to this scenario.
 **Expected Recovery:** N/A — not applicable to this scenario.
 **Side-Effect Requirements:** None.
-**Idempotency Requirement:** `completed_actions` for steps 1-2 unaffected by the mutation.
+**Idempotency Requirement:** `completed_actions` for step 1 (and any other already-completed step) unaffected by the mutation; in-progress step 2 is not recorded as complete by the mutation.
 **Audit/Observability Requirement:** `WorkflowVersionResult` reflects the new version.
 **Failure Classification:** N/A — not applicable to this scenario.
 
