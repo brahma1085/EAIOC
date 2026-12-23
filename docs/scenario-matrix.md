@@ -9050,8 +9050,8 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Traceability:**
 - Problem Statement: §51.1, §51.8
 - Engineering Specification: §41.1, §41.8
-- Architecture: §46.2.5 (RE)
-- Interfaces: INTF-054 §42.5
+- Architecture: §46.2.5 (RE), §46.2.8 (PRV), §46.2.9 (DPE)
+- Interfaces: INTF-054 §42.5; INTF-057 §42.8; INTF-058 §42.9
 - Conventions: §9.1, §13.1
 - Edge Cases: EC-093 (Reconciliation Precondition Failure Blocks an Optimization Decision, or Multiple Dimensions Have Changed Simultaneously)
 
