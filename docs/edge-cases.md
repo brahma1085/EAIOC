@@ -1008,7 +1008,7 @@ Every edge case follows this structure:
 2. On cascade failure: mark dependent entries as STALE (not INVALID); on next access validate freshness and re-fetch.
 3. Log the cascade failure for diagnosis.
 
-**Fallback/Recovery:** Stale entries served with `freshness_valid = false` warning. Next access: forced re-fetch.
+**Fallback/Recovery:** Entries marked STALE are not served: a hit with `freshness_valid = false` is treated as a miss and re-fetched (EC-098; Engineering Spec §41.9).
 
 **Observability:**
 - `cache.invalidation.cascade_failure.count` +1
