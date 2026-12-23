@@ -159,3 +159,16 @@ Size is an estimate. "Blocked on" uses: P1 = P1 foundation (EXE-P1.1.A approval,
 - D-13 (INFO): CLI cannot enable the stage and no test pins that; the stage is reachable only through the Spring composition root with an explicit property.
 - D-14 (INFO): Test counts and the 752-test/28.4% figures are as reported in docs, not verified; per plan line 4847 the final Reviewer-requested edits were not re-reviewed by the Reviewer or re-verified by the Verifier agent.
 - Not a defect, confirmed: stage is stateless across requests, so no cross-tenant comparison can occur; it does not call providers, I/O or ledger; it never modifies system/developer text (PA:186-187 routes them unchanged).
+
+---
+
+## S4-36 independent review corrections to this backlog (added after the review)
+
+1. **Label collision:** in the backlog "P1" sometimes means the P1 foundation tier (EXE-P1.1.A...), not the Product Owner question P1 (caller-asserted identity). B-08's "S3-P2 (identity contract)" should read Product Owner P1; S3-P2 concerns accepting the interim stage as the first capability.
+2. **Dangling blockers:** items citing "S3 decision" or "S3-A*" without a number (B-04, B-05, B-06, B-10, B-12, B-16) were not reconciled with the packets: B-07 corresponds to proposed S3-A6, B-09 to S3-A8 (with Product Owner input), the bypass and applicability items to S3-A7, the stage's home and order to S3-A5.
+3. **Missing items (PROPOSED, to add when authorized):** honour `bypass_optimization` or record a Product Owner-accepted non-conformance (EC-003, HIGH); the decision published before the post-assembly gate (and the pre-gate seeing un-deduplicated text); a test that a missing `tenant_id` is rejected before the stage (none was located among the S3 tests); the AC-052 non-claim; registration of the stage as a unit (H3); updating `ContextDeduplicationExperiment.md` log field names.
+4. **Untestable acceptance cells:** B-01 (no item creates the documented status table), B-02 (an either/or), B-03 (no stated bounds), B-05, B-06, B-12 (documentation outputs only): each needs a pass/fail form before use.
+5. **B-13:** `ObjectProvider.getIfUnique` returns null on non-unique matches (it would silently drop the sink); the current `getIfAvailable()` already raises on multiple candidates (reviewer's reading of the Spring contract, not executed); restate the premise before use.
+6. **B-16:** "live-model evaluation" is unauthorized (no provider calls, no paid API); treat as a future need requiring explicit authorization.
+7. The file's header HEAD (`4b27ea8`) is the analysis baseline; the repository has moved since.
+
