@@ -4455,7 +4455,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Priority:** P1
 **Automation Candidate:** unit test
 
-**Source Requirements:** INTF §26.1 (`MemoryEntry` write keyed by `entry_id`, upsert semantics)
+**Source Requirements:** INTF §26.1 (`MemoryEntry` write keyed by `entry_id`, upsert semantics); PS §52.12 (shared memory layers per CL-006: conflict detection rather than silent overwrite); OBJ-032; ARCH §47.3.2 (XEC `SharedResourceRef`)
 
 **Initial State:** Two concurrent agent steps both read the same memory entry.
 **Trigger:** Both attempt to write an updated version.
