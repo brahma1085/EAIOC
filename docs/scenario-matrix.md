@@ -3177,7 +3177,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Priority:** P2
 **Automation Candidate:** integration test
 
-**Source Requirements:** SPEC §41.8 (`change_type: SCOPE_ADDED`)
+**Source Requirements:** SPEC §41.8 (cache invalidation required only on scope reduction); INTF §42.8 (`PermissionChangeEvent.change_type = SCOPE_ADDED` returns VALID)
 
 **Initial State:** Execution `EXECUTING` under identity with limited scope.
 **Trigger:** Identity's role is upgraded mid-execution (`SCOPE_ADDED`), widening access.
