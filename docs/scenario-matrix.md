@@ -1620,7 +1620,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Priority:** P1
 **Automation Candidate:** integration test
 
-**Source Requirements:** PS §51.3 (Logical Task Context); factuality per QG-004 (PS §51.10 is Fail-Safe Classification and does not state a no-fabrication rule)
+**Source Requirements:** N/A — no source states a no-fabrication rule for missing context values (PS §51.10 is Fail-Safe Classification)
 
 **Initial State:** Agent needs a config value not present anywhere in `LogicalTaskContext` or retrievable via available tools.
 **Trigger:** Agent's reasoning identifies the missing requirement.
@@ -1651,8 +1651,8 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Acceptance Criteria:** Given a genuinely missing, unretrievable piece of information, then the agent surfaces the gap to the user rather than fabricating a value.
 
 **Traceability:**
-- Problem Statement: §51.3
-- Engineering Specification: §41.3
+- Problem Statement: N/A — no source states a no-fabrication rule for missing context values
+- Engineering Specification: N/A — not applicable to this scenario
 - Architecture: §46.2.7 (CEC path also applies)
 - Interfaces: INTF-052 §42.3 (UnresolvedQuestion)
 - Conventions: N/A — not applicable to this scenario.
