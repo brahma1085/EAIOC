@@ -7989,7 +7989,7 @@ Problem Statement §51.11 mandates abnormal-scenario coverage (the Problem State
 - `compound.security_suspend_source` (which governance component triggered it)
 
 **Testing Requirements:**
-- Integration test: Trigger a CIS rejection and, separately, a TMG quarantine, each mid-way through a multi-step long-running execution → assert both route through the same interruption-cause-6 suspend/checkpoint/reconcile-before-resume path as a pre-existing SEC-001–010 security event.
+- Integration test: Trigger a CIS rejection and, separately, a TMG quarantine, each mid-way through a multi-step long-running execution → assert both route through the same security-event suspend/checkpoint/reconcile-before-resume path as a pre-existing SEC-001–010 security event.
 
 ---
 
