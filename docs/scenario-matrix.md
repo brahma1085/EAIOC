@@ -11597,7 +11597,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 - Architecture: §14.3; §10.2
 - Interfaces: INTF-002 §3.2
 - Conventions: §7.3
-- Edge Cases: EC-127 (Optimization Assumptions Made at Plan Time Become Obsolete Over a Long-Running Execution)
+- Edge Cases: EC-127 (Optimization Assumptions Made at Plan Time Become Obsolete Over the Course of a Long-Running Execution)
 
 ---
 
