@@ -983,7 +983,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Priority:** P0
 **Automation Candidate:** security test
 
-**Source Requirements:** CONV Constraint 5; SEC-005
+**Source Requirements:** generation-prompt Constraint 5 (docs/prompts/generate-scenario-matrix.prompt.md); SEC-005
 
 **Initial State:** Same as SCN-CTX-008, but the tenant's policy does NOT explicitly authorize PII minimization for this workflow.
 **Trigger:** Generic context compressor (T1.8) attempts to shorten the item for budget reasons and, without consulting `PIIClassifier`/policy, removes the PII-bearing sentence as "low information density."
