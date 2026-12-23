@@ -1,0 +1,15 @@
+--- a/docs/execution-plan.md
++++ b/docs/execution-plan.md
+@@ -2404,4 +2404,12 @@
+ 
+ **Limits of the evidence.** The OpenAI and Anthropic cache facts in the matrix were read from the official pages named there by separate read-only AI reader sessions on 2026-12-09 (two independent reads for the cache multipliers, usage fields and lifetimes). That is evidence of reading, not human verification, and not completion of `MV-01` or `MV-02`. Per-model dollar prices were not refreshed, the OpenAI base pricing page was not read, no Azure source was read, and the mapping of some matrix OpenAI model names to the guide's names is unresolved.
++
++#### 18.14.11 `REM-P0.5.B-01` — Assembler-local duplicate-block stage safety conformance (PROPOSED; NOT REGISTERED; NOT EXECUTION-AUTHORIZED)
++
++**Proposal only (S4-38).** This subsection is a proposed amendment awaiting the Product Owner's separate approval of the plan change; until that approval it registers nothing, and no unit is execution-authorized. A plan version bump (1.1.57 to the next patch version) and a correction-history entry are required when it is adopted and are not made by this patch.
++
++**Identifier.** `REM-P0.5.B-01`, anchored to `EXE-P0.5.B` under the §18.14.7 grammar and the Q13 ID rule (a numbering anchor only; it reopens nothing). The REM prefix for a P1-tier interim stage is accepted, if at all, provisionally and for this registration only, as for `REM-P0.6.C-02`; the choice is the Product Owner's and is pending confirmation.
++
++**Scope, allowed and prohibited changes, acceptance criteria, stop conditions, rollback and independent-review criteria** are those of `docs/governance/EAIOC-s3-proposed-execution-unit-S4-38.md` section 2, which governs on any difference. Dependencies: none among the registered units. Decision prerequisites: Product Owner P1 and S3-P2; human Architect rulings S3-A1, A2, A3, A5, A6, A7; Product Owner approval of this registration. Authorization state: **PROPOSED, NOT REGISTERED, NOT EXECUTION-AUTHORIZED**; a separate explicit `Execute REM-P0.5.B-01` command is required after registration, and nothing here chains to it.
+ 
+ ### 18.15 `EXE-P0.2.B` Pre-Execution Guard (v1.0.4)
