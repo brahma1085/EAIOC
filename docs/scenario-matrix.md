@@ -9836,14 +9836,14 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 
 **Source Requirements:** AR-001 (Marginal-Gain Model Routing) combined with OI-002
 
-**Initial State:** A marginal quality improvement is available via escalation, but at disproportionate cost.
+**Initial State:** A marginal quality improvement is available via escalation, but at disproportionate cost or without justification from the quality constraints.
 **Trigger:** `Marginal Model Value = Expected Quality Gain / Additional Cost` is computed as non-positive, or positive but not justified by the quality constraints (ARCH §19.1; conventions.md §10.4: escalate only when marginal value is positive and quality constraints justify it).
 **Relevant Context:** N/A.
 **Context Version:** N/A.
 **Workflow State/Version:** N/A.
 **Permission State:** N/A.
 **Policy State/Version:** N/A.
-**Model State:** Escalation candidate available but non-positive marginal value.
+**Model State:** Escalation candidate available but marginal value is non-positive, or positive but not justified by the quality constraints.
 **Provider State:** N/A.
 **Tool/MCP State:** N/A.
 **Cache State:** N/A.
@@ -9862,7 +9862,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Audit/Observability Requirement:** Marginal-value computation recorded as the rationale for not escalating.
 **Failure Classification:** N/A.
 
-**Acceptance Criteria:** Given a low marginal quality gain relative to cost, then the Control Plane does not escalate, and records the marginal-value computation as its rationale.
+**Acceptance Criteria:** Given a non-positive marginal value, or a positive marginal value not justified by the quality constraints, then the Control Plane does not escalate, and records the marginal-value computation as its rationale.
 
 **Traceability:**
 - Problem Statement: §38 AR-001; §33 OI-002
