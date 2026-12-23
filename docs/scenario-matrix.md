@@ -402,7 +402,8 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Automation Candidate:** unit test
 
 **Source Requirements:**
-- EDGE EC-004 (Conflicting `quality_requirements` and `budget_constraints`)
+- EDGE EC-004 (Conflicting `quality_requirements` and `budget_constraints`; covers the `max_input_tokens` variant, this scenario uses `max_cost_usd`)
+- quality-gates.md §12 (precedence: quality requirements over cost/latency preference)
 
 **Initial State:** No execution admitted.
 **Trigger:** `quality_requirements.quality_tier = CRITICAL` combined with `budget_constraints.max_cost_usd` set below the minimum cost of any model capable of `CRITICAL` quality.
