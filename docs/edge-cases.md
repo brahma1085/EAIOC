@@ -3227,7 +3227,7 @@ The edge cases in this section arise from conditions the static pipeline model (
 
 **Expected Behavior:**
 1. On resume, if `context_version` mismatches, do not resume until the delta is assessed: re-validate any context items the resumed plan depends on.
-2. On cache reuse, a `context_version` mismatch is treated the same as `STALE_DETECTED` (SRP, EC-098) — reject the cached result and recompute.
+2. On cache reuse, a `context_version` mismatch is treated the same as `STALE_REJECTED` (SRP, EC-098; reason `CONTEXT_VERSION_MISMATCH`, EC-125) — reject the cached result and recompute.
 3. Never silently substitute the current context for the recorded one without surfacing the delta in the resume/reuse decision record.
 
 **Fallback/Recovery:** Recompute or re-validate against current `context_version`; block until reconciled.
