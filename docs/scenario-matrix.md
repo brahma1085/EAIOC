@@ -13419,7 +13419,7 @@ Complete reverse index for all 213 edge cases defined in `edge-cases.md` (EC-001
 | EC-089 | Checkpoint Restored After a Referenced External Resource Changed or... | SCN-CMP-003, SCN-CODE-005, SCN-WAIT-002 | DIRECTLY COVERED |  |
 | EC-090 | Incomplete, Corrupted, or Schema-Incompatible Checkpoint Record | SCN-AGENT-008, SCN-REC-002, SCN-WF-004 | DIRECTLY COVERED |  |
 | EC-091 | Reconciliation Detects a Mutation and Blocks the Next Step Before I... | SCN-CMP-001, SCN-OPT-001 | DIRECTLY COVERED |  |
-| EC-092 | Reconciliation Detects Staleness at Resume, Distinct From an Active... | SCN-WAIT-001 | DIRECTLY COVERED |  |
+| EC-092 | Reconciliation Detects Staleness at Resume, Distinct From an Active... | SCN-CMP-048, SCN-WAIT-001 | DIRECTLY COVERED |  |
 | EC-093 | Reconciliation Precondition Failure Blocks an Optimization Decision... | SCN-CMP-014, SCN-REC-003 | DIRECTLY COVERED |  |
 | EC-094 | Tier 0/1 Context Proposed for Eviction Triggers a Fail-Closed TIER_... | SCN-CTX-002, SCN-CTX-003 | DIRECTLY COVERED |  |
 | EC-095 | Optimization Stage Silently Drops Required Context, or Conflicting ... | SCN-CODE-006, SCN-CTX-007, SCN-CTX-009 | DIRECTLY COVERED |  |
