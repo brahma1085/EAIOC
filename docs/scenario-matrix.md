@@ -5044,7 +5044,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Source Requirements:** OI-002
 
 **Initial State:** A very short, already-minimal request (e.g., a terse query).
-**Trigger:** OI-002 estimates `Expected Net Value <= 0` for every candidate optimization stage — including, as the query-compression-specific instance of this same gate, a terse query for which query-compression's own overhead would exceed any benefit it could produce.
+**Trigger:** OI-002 estimates `Expected Net Value <= 0` for every candidate optimization stage.
 **Relevant Context:** N/A — not applicable to this scenario.
 **Context Version:** N/A — not applicable to this scenario.
 **Workflow State/Version:** N/A — not applicable to this scenario.
@@ -5077,7 +5077,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 - Architecture: §14.2
 - Interfaces: INTF-002 §3.2 (SkippedStage)
 - Conventions: §6.4, §7.2
-- Edge Cases: EC-053 (Query Compression Has Zero Net Benefit for Terse Queries — the query-compression-specific instance of this scenario's cost-of-optimization gate)
+- Edge Cases: EC-053 (Query Compression Has Zero Net Benefit for Terse Queries — related case, resolved via `applicability()` = false and SkippedStage reason `NOT_APPLICABLE` rather than the OI-002 net-value gate)
 
 ---
 
