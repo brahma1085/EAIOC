@@ -7497,7 +7497,7 @@ Every case below traces to `architecture.md` §47, `interfaces.md` §43 (INTF-06
 
 **Why It Matters:** ARCH §47.11 requires the checkpoint schema to be provider/session-neutral: no field is, or requires, a specific provider's session object or proprietary state format. This is the direct positive-path verification that a provider switch does not break resume correctness — extending EC-139's provider-failure-plus-fallback case specifically to the checkpoint-portability guarantee.
 
-**Detection:** RCO's reconciliation steps operate purely on the schema-defined fields (`execution_id`, `execution_version`, `context_version`, `workflow_version`, `completed_actions`, `unresolved_questions`, `token_ledger_snapshot`, `policy_version`, `model_selected`, `reversibility_records`), never on a provider-proprietary session object.
+**Detection:** RCO's reconciliation steps operate purely on the schema-defined fields (`execution_id`, `execution_version`, `context_version`, `workflow_version`, `completed_actions`, `unresolved_questions`, `in_flight_actions`, `token_ledger_snapshot`, `policy_version`, `model_selected`, `reversibility_records`), never on a provider-proprietary session object.
 
 **Expected Behavior:**
 1. Resume proceeds using the schema-defined fields; `model_selected` is simply updated to the new provider/model as part of normal CAR-driven reconciliation, not treated as breaking the checkpoint's validity.
