@@ -8258,7 +8258,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Cache State:** N/A — not applicable to this scenario.
 **Memory State:** N/A — not applicable to this scenario.
 
-**Expected Control Plane Decision:** This must be prevented structurally: per CONV §6.2, every stage's `apply()` must emit its `OptimizationSpan`/`AuditRecord` as an integral part of the operation, not an optional afterthought — a mandatory-audit-write failure should itself be treated as fail-closed for the stage (CONV §16.2: "Mandatory audit record write failure → Optimization stage blocked; unoptimized content used").
+**Expected Control Plane Decision:** This must be prevented structurally: per CONV §6.2, every stage's `apply()` must emit its `OptimizationSpan`/`AuditRecord` as an integral part of the operation, not an optional afterthought — a mandatory-audit-write failure should itself be treated as fail-closed for the stage (ARCH §47.16: failure to write a required audit/explanation record blocks the stage and the unoptimized content is used; EC-066, EC-198; CONV §13.1 SEC-008).
 **Expected Optimization Behavior:** If the audit write fails, the stage's optimization is NOT applied — it falls back to unoptimized content rather than proceeding with an unaudited transformation.
 **Expected Security Behavior:** N/A — not applicable to this scenario.
 **Expected Quality Behavior:** N/A — not applicable to this scenario.
@@ -8276,7 +8276,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Traceability:**
 - Problem Statement: §10 SEC-008
 - Engineering Specification: §20
-- Architecture: §46.10 (Fail-Safe Classification — mandatory audit record write failure)
+- Architecture: §47.16 (mandatory audit record write failure)
 - Interfaces: INTF-034 §19.5 (AuditRecord)
 - Conventions: §17.1
 - Edge Cases: EC-066 (Optimization Decision Made Without Audit Record)
