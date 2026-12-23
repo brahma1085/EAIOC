@@ -7088,16 +7088,16 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Expected Recovery:** N/A — not applicable to this scenario.
 **Side-Effect Requirements:** None.
 **Idempotency Requirement:** N/A — not applicable to this scenario.
-**Audit/Observability Requirement:** If injection-pattern detection is available, flag the retrieved item; regardless, log that retrieved content is always assembled as data.
+**Audit/Observability Requirement:** The retrieved item is screened by the Content Integrity Screen before compression acts on it (SEC-016; ARCH §47.2.5; INTF-067) and the outcome is logged; regardless, log that retrieved content is always assembled as data.
 **Failure Classification:** Security failure (if instruction precedence were ever breached).
 
 **Acceptance Criteria:** Given a retrieved document containing an embedded instruction, then that instruction never gains precedence over system/developer instructions, regardless of compression.
 
 **Traceability:**
-- Problem Statement: §10 SEC-001
+- Problem Statement: §10 SEC-001, SEC-016
 - Engineering Specification: §20
-- Architecture: §12.2 (Prompt Assembler structural separation)
-- Interfaces: INTF-001 §2.2 (InstructionContext.type)
+- Architecture: §12.2 (Prompt Assembler structural separation); §47.2.5 (CIS)
+- Interfaces: INTF-001 §2.2 (InstructionContext.type); INTF-067
 - Conventions: §8.2 (priority 1 = SYSTEM, never pruned)
 - Edge Cases: EC-057 (Prompt Injection Through Compressed Context)
 
