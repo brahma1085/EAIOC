@@ -4319,7 +4319,7 @@ The edge cases in this section arise from conditions the static pipeline model (
 
 **Trigger:** Authorization-service unavailability; policy-store unavailability; DPE unable to evaluate a required policy.
 
-**Why It Matters:** SPEC §41.10's Fail-Safe Classification table is explicit that authorization-check failure and mandatory-policy-evaluation failure are Fail-Closed regardless of what else succeeded. A well-optimized response is not a substitute for an unestablished authorization boundary.
+**Why It Matters:** SPEC §41.10's Fail-Safe Classification table is explicit that authorization-check failure (and security-check failure, SEC-001-010) is Fail-Closed regardless of what else succeeded; failure to evaluate a mandatory policy is fail-closed under P-EC-001/P-EC-006 and EC-060 (v1.2.1), not a row of that table. A well-optimized response is not a substitute for an unestablished authorization boundary.
 
 **Detection:** Authorization/policy establishment is tracked as a distinct precondition from optimization-stage success; the request pipeline checks this precondition independently of whether optimization stages succeeded.
 
