@@ -791,7 +791,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Priority:** P1
 **Automation Candidate:** integration test
 
-**Source Requirements:** PS §51.3; §51.4 (eviction requires ReversibilityRecord, not silent drop)
+**Source Requirements:** PS §51.3 (eviction requires an eviction and reversibility record, not silent drop); §51.4 (Context Expansion Events)
 
 **Initial State:** A file was admitted into `LogicalTaskContext` in step 2, then evicted as a Tier 4 candidate in step 5 due to budget pressure (with a `ReversibilityRecord`).
 **Trigger:** In step 7, the agent references the file's contents as if they were still in its current `ModelAdmittedContext` — the agent's own working assumption is stale relative to what was actually assembled for it.
