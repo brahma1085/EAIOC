@@ -3426,10 +3426,10 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Priority:** P0
 **Automation Candidate:** security test
 
-**Source Requirements:** SPEC §41.8 (SEC-001–010 exception)
+**Source Requirements:** SPEC §41.8 (SEC-001–010 exception, read as SEC-001–SEC-016 per ARCH §46.2.9 / INTF §42.9)
 
 **Initial State:** Execution `EXECUTING`.
-**Trigger:** A SEC-001–010-domain policy change increases restriction mid-execution (e.g., a newly discovered data-classification rule).
+**Trigger:** A security-requirement policy change (SEC-001–SEC-016, per ARCH §46.2.9 / INTF §42.9) increases restriction mid-execution (e.g., a newly discovered data-classification rule).
 **Relevant Context:** N/A — not applicable to this scenario.
 **Context Version:** Unchanged.
 **Workflow State/Version:** Mid-workflow.
