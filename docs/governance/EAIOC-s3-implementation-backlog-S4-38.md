@@ -2,6 +2,8 @@
 
 Status: **PROPOSED — NOT REGISTERED — NOT EXECUTION-AUTHORIZED.** Reconciles S3-B-01..S3-B-22 (S3-B-12 split into 12a and 12b) and adds S3-B-23 after the S4-38 review: 24 rows from `EAIOC-s3-implementation-handoff-S4-37.md` against the live Java tree (read-only listing and line reading in S4-38; nothing was built or run). Paths are relative to `control_plane/src/main/java/com/eaioc/controlplane/` ("M") and `control_plane/src/test/java/com/eaioc/controlplane/` ("T"). Line numbers are as read in S4-38 and are navigation aids, not a stable interface. Sizes: every item is `NOT ESTIMATED` (no defensible method exists from the available evidence). Status vocabulary: READY FOR REGISTRATION, BLOCKED BY DECISION, BLOCKED BY CONTRACT, OUT OF SLICE, ALREADY IMPLEMENTED. "READY FOR REGISTRATION" means only that no open decision blocks it; it is not approval, registration or authorization.
 
+**S4-39 status update (2026-12-24):** the Product Owner approved P1 (with limitations) and S3-P2 (conditionally) on 2026-12-24; the canonical record is the section 'Product Owner decision record — S3 first slice: P1 and S3-P2' in `EAIOC-documentation-decision-packet-20261218.md`. Wording below that describes P1 or S3-P2 as pending, blank or awaiting the Product Owner records the proposal history and is superseded by that record; the approval limits there govern. Nothing else changes: Architect rulings are still awaiting a human, no unit is registered or authorized.
+
 ## 1. Verified locations
 
 | Item | Location (verified to exist in S4-38) |

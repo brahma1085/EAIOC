@@ -2,6 +2,8 @@
 
 **PROPOSED — NOT REGISTERED — NOT EXECUTION-AUTHORIZED.** This file is a proposal for the Product Owner. It is not part of `docs/execution-plan.md`, registers nothing, authorizes no `Execute`, and applies no decision. The authoritative plan (v1.1.57) is unchanged; the reviewable amendment is the separate patch `EAIOC-s3-proposed-execution-plan-patch-S4-38.diff`.
 
+**S4-39 status update (2026-12-24):** the Product Owner approved P1 (with limitations) and S3-P2 (conditionally) on 2026-12-24; the canonical record is the section 'Product Owner decision record — S3 first slice: P1 and S3-P2' in `EAIOC-documentation-decision-packet-20261218.md`. Wording below that describes P1 or S3-P2 as pending, blank or awaiting the Product Owner records the proposal history and is superseded by that record; the approval limits there govern. Nothing else changes: Architect rulings are still awaiting a human, no unit is registered or authorized.
+
 ## 1. Identifier (pending confirmation)
 
 * **Grammar in force (SOURCE-STATED, plan §18.14.7 and the Q13 ID rule at plan line ~1588):** the only remediation grammar is `REM-P0.<n>.<letter>-<NN>`; `<n>.<letter>` names an existing registered unit and is a numbering anchor only; `<NN>` continues that anchor's sequence. No new grammar is invented.

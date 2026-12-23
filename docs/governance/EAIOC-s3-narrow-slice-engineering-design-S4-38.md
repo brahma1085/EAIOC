@@ -2,6 +2,8 @@
 
 Status: **PROPOSED DESIGN — NOT APPROVED, NOT REGISTERED, NOT IMPLEMENTATION-AUTHORIZED.** Combines the verified as-built behavior (`EAIOC-s3-as-built-and-backlog-S4-36.md`), the safety contract (`EAIOC-s3-safety-contract-S4-37.md`) and the agent-proposed Architect answers (`EAIOC-s3-architect-decision-records-S4-38.md`). Every rule marked PROPOSED depends on an unanswered decision named beside it. Where a rule is marked "OPEN CHOICE" two values are specified and tested; the design does not pick for the Architect or the Product Owner. Nothing was run. Labels: SOURCE-STATED / DERIVED / PROPOSED / UNRESOLVED. Paths: M = `control_plane/src/main/java/com/eaioc/controlplane/`, T = `control_plane/src/test/java/com/eaioc/controlplane/`.
 
+**S4-39 status update (2026-12-24):** the Product Owner approved P1 (with limitations) and S3-P2 (conditionally) on 2026-12-24; the canonical record is the section 'Product Owner decision record — S3 first slice: P1 and S3-P2' in `EAIOC-documentation-decision-packet-20261218.md`. Wording below that describes P1 or S3-P2 as pending, blank or awaiting the Product Owner records the proposal history and is superseded by that record; the approval limits there govern. Nothing else changes: Architect rulings are still awaiting a human, no unit is registered or authorized.
+
 ## 1. Purpose and boundary (5.1)
 
 **Problem.** Prompts built from user input can repeat identical blocks (pasted logs, repeated instructions). Removing exact repeats lowers the local token count of the user part without changing the surviving text. TECH-004 estimates 5-40 percent; that is an **unvalidated, uncited** figure and is not claimed.

@@ -2,6 +2,8 @@
 
 Status: **PROPOSED — NOT APPROVED. Documentation only. Nothing here is a decision, an authorization or a registered task.** Companion to `EAIOC-s3-safety-contract-S4-37.md` (read first: the bypass, instruction-integrity and decision-lifecycle contracts and the fail-open table). Reuses `EAIOC-s3-as-built-and-backlog-S4-36.md` (as-built facts, backlog S3-B-01..16), `EAIOC-s3-source-map-architect-records-S4-36.md` (source map, S3-A1..A4 full packets, provisional A5..A8, H1..H6, 20 traceability rows) and `EAIOC-s3-product-owner-briefs-S4-36.md` (P1, S3-P2 briefs). Labels: SOURCE-STATED / DERIVED / INFERRED / PROPOSED / UNRESOLVED / NOT APPLICABLE. Live baseline at start: `main` = `origin/main` = `18c7b75`, clean. Paths below are relative to `control_plane/src/main/java/com/eaioc/controlplane/` (main, "M") and `control_plane/src/test/java/com/eaioc/controlplane/` (test, "T"); both were re-listed live in S4-37.
 
+**S4-39 status update (2026-12-24):** the Product Owner approved P1 (with limitations) and S3-P2 (conditionally) on 2026-12-24; the canonical record is the section 'Product Owner decision record — S3 first slice: P1 and S3-P2' in `EAIOC-documentation-decision-packet-20261218.md`. Wording below that describes P1 or S3-P2 as pending, blank or awaiting the Product Owner records the proposal history and is superseded by that record; the approval limits there govern. Nothing else changes: Architect rulings are still awaiting a human, no unit is registered or authorized.
+
 ## 1. Reconciliation table (S4-36 state to S4-37 state)
 
 | Item | S4-36 state | Current evidence (S4-37) | Change made in S4-37 | Owner | Status |

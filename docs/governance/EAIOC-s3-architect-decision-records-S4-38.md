@@ -2,6 +2,8 @@
 
 Status: **AGENT-PROPOSED — NOT A HUMAN ARCHITECT DECISION. Every answer below came from the configured read-only `eaioc-code-architect` agent (S4-38) after it re-read the live sources and code. None is an Architect ruling, none is a Product Owner decision, none registers or authorizes anything.** Open questions keep their IDs S3-A1..S3-A8 and their status **AWAITING ARCHITECT**. Alternatives and comparison tables for A1..A4 are in `EAIOC-s3-source-map-architect-records-S4-36.md` Part B and `EAIOC-s3-safety-contract-S4-37.md` (B1.4, B2.4, B3.3); this file adds the agent's answers, S4-38 source checks and corrections. Labels: DOCUMENTED = source text; IMPLEMENTED = code read; INFERRED = reasoning; UNRESOLVED = sources silent; the agent's anchors were spot-checked in S4-38 (section 3).
 
+**S4-39 status update (2026-12-24):** the Product Owner approved P1 (with limitations) and S3-P2 (conditionally) on 2026-12-24; the canonical record is the section 'Product Owner decision record — S3 first slice: P1 and S3-P2' in `EAIOC-documentation-decision-packet-20261218.md`. Wording below that describes P1 or S3-P2 as pending, blank or awaiting the Product Owner records the proposal history and is superseded by that record; the approval limits there govern. Nothing else changes: Architect rulings are still awaiting a human, no unit is registered or authorized.
+
 ## 1. Summary table
 
 | ID | In the narrowest slice? | Agent-proposed answer | Residual UNRESOLVED | PO approval also needed | Blocks |

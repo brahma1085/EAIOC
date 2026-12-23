@@ -2,6 +2,8 @@
 
 Status: **PROPOSED RECOMMENDATIONS ONLY. Nothing here is decided, approved or applied. PRODUCT OWNER RESPONSE fields are blank on purpose.** Reuses `EAIOC-s3-product-owner-briefs-S4-36.md` (full evidence), `EAIOC-s3-safety-contract-S4-37.md` and `EAIOC-s3-implementation-handoff-S4-37.md` section 3. Live baseline at start: `main` = `origin/main` = `055690b`, clean, plan v1.1.57. Facts below were re-checked in S4-38 by read-only inspection; nothing was run. Labels: SOURCE-STATED / DERIVED / INFERRED / PROPOSED / UNRESOLVED.
 
+**S4-39 status update (2026-12-24):** the Product Owner approved P1 (with limitations) and S3-P2 (conditionally) on 2026-12-24; the canonical record is the section 'Product Owner decision record — S3 first slice: P1 and S3-P2' in `EAIOC-documentation-decision-packet-20261218.md`. Wording below that describes P1 or S3-P2 as pending, blank or awaiting the Product Owner records the proposal history and is superseded by that record; the approval limits there govern. Nothing else changes: Architect rulings are still awaiting a human, no unit is registered or authorized.
+
 ## 0. Facts re-verified for these two decisions (S4-38)
 
 1. **No network ingress exists (DERIVED).** `control_plane/pom.xml` depends on `spring-boot-starter`, `jackson-databind`, `jtokkit` and test support only; there is no web starter, and a grep of `src/main` finds no `@RestController`, `@Controller` or web-application-type setting. The only entry surfaces are `EaiocCli` (a local tool whose own text says no authentication, no durable state, no tenant isolation) and the Spring composition root `EaiocApplication`, which runs no server.

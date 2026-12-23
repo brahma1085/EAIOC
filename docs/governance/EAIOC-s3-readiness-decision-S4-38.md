@@ -2,6 +2,8 @@
 
 Status: assessment only. Four states are kept separate and none is inferred from another. Baseline: `main` = `origin/main` at `14987f2` before this file; plan v1.1.57 unchanged. Inputs: the S4-38 Product Owner package, Architect records (agent-proposed), narrow-slice design, backlog, proposed unit and patch, and the S4-37 safety contract.
 
+**S4-39 status update (2026-12-24):** the Product Owner approved P1 (with limitations) and S3-P2 (conditionally) on 2026-12-24; the canonical record is the section 'Product Owner decision record — S3 first slice: P1 and S3-P2' in `EAIOC-documentation-decision-packet-20261218.md`. Wording below that describes P1 or S3-P2 as pending, blank or awaiting the Product Owner records the proposal history and is superseded by that record; the approval limits there govern. Nothing else changes: Architect rulings are still awaiting a human, no unit is registered or authorized.
+
 | State | Full S3 capability | Narrowest S3 slice |
 |---|---|---|
 | **Concept-ready** | YES with a caveat: the problem and bounded behavior are clear; the 5-40 percent benefit is unvalidated and uncited, so value is unproven | YES, same caveat |

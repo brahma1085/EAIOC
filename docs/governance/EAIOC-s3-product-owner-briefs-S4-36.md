@@ -1,5 +1,7 @@
 # EAIOC S3 Product Owner Decision Briefs (P1, S3-P2) — S4-36
 
+**S4-39 status update (2026-12-24):** the Product Owner approved P1 (with limitations) and S3-P2 (conditionally) on 2026-12-24; the canonical record is the section 'Product Owner decision record — S3 first slice: P1 and S3-P2' in `EAIOC-documentation-decision-packet-20261218.md`. Wording below that describes P1 or S3-P2 as pending, blank or awaiting the Product Owner records the proposal history and is superseded by that record; the approval limits there govern. Nothing else changes: Architect rulings are still awaiting a human, no unit is registered or authorized.
+
 Evidence and draft briefs prepared for the Product Owner. **Nothing here is a decision; both approval fields are PENDING.** Analyst output verbatim (read-only, nothing run). It supplements `EAIOC-first-slice-decision-packets-S4-35.md`, which remains the canonical packet location; where this file corrects it (the decision record carries request content; the CLI cannot enable the stage) the correction is recorded in `EAIOC-s3-as-built-and-backlog-S4-36.md`.
 
 ---
