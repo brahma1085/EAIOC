@@ -5848,7 +5848,7 @@ Every case below traces to `architecture.md` §47, `interfaces.md` §43 (INTF-06
 **Failure Classification:** COST
 
 **Observability:**
-- `BUDGET_HALTED` event (§43.11) — `scope_type`, `scope_id`, `circuit_breaker_id`
+- `BUDGET_HALTED` event (interfaces.md §43.11) — `scope_type`, `scope_id`, `circuit_breaker_id`
 - `sge.halted_execution.count`
 
 **Testing Requirements:**
