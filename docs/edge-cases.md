@@ -6926,7 +6926,7 @@ Every case below traces to `architecture.md` §47, `interfaces.md` §43 (INTF-06
 
 **Why It Matters:** This extends EC-057 (prompt injection through compressed context) to the specific new CIS component and to indirect (non-user-supplied) content sources, which is exactly the class of threat H14/SEC-016 was introduced to address.
 
-**Detection:** `InjectionAssessment.confidence` below a configured threshold, or a post-hoc detection (e.g., an anomalous model behavior correlated back to a specific admitted chunk) triggers re-screening or quarantine.
+**Detection:** `ScreeningResult.confidence` below a configured threshold, or a post-hoc detection (e.g., an anomalous model behavior correlated back to a specific admitted chunk) triggers re-screening or quarantine.
 
 **Expected Behavior:**
 1. Low-confidence `PASS` results are treated conservatively — a policy may require `QUARANTINE` rather than `PASS` when `confidence` is below a stricter secondary threshold for injection-detection specifically (distinct from VCL's general calibration mechanism, since CIS's security-relevant confidence threshold is not the same knob as an optimization-quality threshold).
