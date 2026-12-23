@@ -1355,3 +1355,14 @@ The TMG/XEC scope observation, the outcome-name overlap and the `TRUST_CHANGE` c
 
 **Final classification: PARTIAL.** PRODUCT OWNER DECISIONS: AWAITING REVIEW — NONE APPROVED OR APPLIED. EXECUTION AUTHORITY: DOCUMENTATION-ONLY CONTINUATION — NO EXE/REM UNIT OR CAPABILITY GATE AUTHORIZED — NO PRODUCT OWNER DECISION APPLIED.
 
+## S4-37. Continuation 27 — S3 safety contract completion, decision resolution and implementation handoff (2026-12-24; documentation only; every commit pushed and verified against origin/main)
+
+**Baseline** `18c7b75`, clean, plan v1.1.57; S4-34 to S4-36 were reused. **Artifacts:** `EAIOC-s3-safety-contract-S4-37.md` (bypass, instruction-integrity and decision-lifecycle contracts, 16-row fail-open and effect table, readiness with conditional branches) and `EAIOC-s3-implementation-handoff-S4-37.md` (reconciliation table, Architect register S3-A1 to S3-A8, Product Owner decision-record text for P1 and S3-P2, backlog S3-B-01 to S3-B-22 with a minimal sequence, traceability rows T21 to T23). The S4-35 capability inventory gained CAP-R (batch/asynchronous optimizer) and CAP-S (integration modes), both NOT ASSESSED for readiness and not S3 dependencies; its OI-ownership wording was corrected.
+
+**Findings from the live code.** No production class reads `bypassOptimization` (EC-003, HIGH; the stage runs when bypass is set). The VOLATILE case is an ordering and coherence defect, not a SEC-001 violation. The decision is published inside `assemble()` before the post-assembly gate, so `APPLIED` means applied to the assembled prompt, not sent; the BLOCK path writes no ledger entry. A null `stability` fails the assembler closed. S4-36 over-attributed the in-process carrying statement to ARCH §5.2-§5.3; corrected as derived from code.
+
+**Independent review:** a fresh read-only reviewer found no HIGH, 4 MEDIUM (an E4 outcome, a mandatory-stage claim stated as satisfied by construction, Architect-question counts, CLI pin evidence) and 4 LOW; all fixed in `46ef7aa`. **Not independently re-reviewed:** that fix commit, Section AK and this entry.
+
+**State.** S3: concept-ready with caveat; design-ready NO; implementation-ready NO; implementation-authorized NO. P1, S3-P2 and S3-A1 to S3-A8 are undecided. Register: no row moved (107 rows; 53/12/6/11/24/1; 53/107 = 49.53%). **Not done:** code, tests, builds, measurements, units, gates, ADRs, plan or Specification edits, any decision. **Next:** Product Owner P1 and S3-P2; Architect S3-A1 to S3-A8; then a registered unit and an explicit `Execute` before any backlog item.
+
+**Final classification: PARTIAL.** PRODUCT OWNER DECISIONS: AWAITING REVIEW — NONE APPROVED OR APPLIED. EXECUTION AUTHORITY: DOCUMENTATION-ONLY CONTINUATION — NO EXE/REM UNIT OR CAPABILITY GATE AUTHORIZED — NO PRODUCT OWNER DECISION APPLIED.
