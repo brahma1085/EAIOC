@@ -14213,7 +14213,7 @@ This section is **outside the reconciled baseline** of this document. Baseline, 
 **Type:** Failure
 **Priority:** P1
 **Automation Candidate:** security test
-**Source Requirements:** INTF §27.3 TS-9; INTF §27.4; ARCH §49; EC-198 (fail-closed treatment of a required audit write); OBJ-014, SEC-003, NFR-004, AC-014 (as cited by EC-222)
+**Source Requirements:** INTF §27.3 TS-9; INTF §27.4; ARCH §49; EC-198 (fail-closed treatment of a required audit write); OBJ-014, SEC-003, NFR-004, AC-014, NFR-010 (as cited by EC-222)
 **Initial State:** An isolation violation (EC-214 to EC-221) is detected and the request is rejected.
 **Trigger:** The audit write for the security event fails (audit store unavailable, or the platform security audit capability unavailable for an unresolved identity).
 **Relevant Context:** N/A — not applicable to this scenario.
