@@ -7638,7 +7638,7 @@ Problem Statement §51.11 mandates abnormal-scenario coverage (the Problem State
 | Field | Value |
 |---|---|
 | Domain | Compound — CVM × SRP (ARCH §46.2.2, §46.2.11) |
-| Objective | OBJ-015, OBJ-018 |
+| Objective | OBJ-015, OBJ-018, OBJ-021 |
 | Severity | HIGH |
 | Likelihood | LOW |
 | Reversible | CONDITIONAL |
