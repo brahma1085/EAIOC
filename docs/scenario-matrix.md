@@ -10154,8 +10154,8 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Traceability:**
 - Problem Statement: §4 DA-003, DA-024; §51.9
 - Engineering Specification: §41.9
-- Architecture: §46.2.11 (SRP)
-- Interfaces: INTF-060 §42.11
+- Architecture: §46.2.11 (SRP), §46.2.13 (RCO)
+- Interfaces: INTF-060 §42.11, INTF-062 §42.13
 - Conventions: §23 (DA-003, DA-024)
 - Edge Cases: EC-073; EC-137 (Sub-Agent Result Conflicts With Repository State, or Coding Task Superseded With a Pending Edit)
 
