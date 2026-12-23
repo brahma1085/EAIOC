@@ -6856,7 +6856,7 @@ Every case below traces to `architecture.md` §47, `interfaces.md` §43 (INTF-06
 **Expected Behavior:**
 1. The content is rejected or quarantined — it is not admitted, ranked, compressed, cached, or used to authorize an action.
 2. This applies uniformly to every `ExternalContentItem.source` value (`RAG_CHUNK`, `SEARCH_RESULT`, `TOOL_RESULT`, `SUBAGENT_HANDOFF`, `MCP_RESULT`), not only end-user input (already separately covered by the Sanitizer).
-3. `CONTENT_SCREENING_UNAVAILABLE` event (§43.11) is emitted for observability/alerting.
+3. `CONTENT_SCREENING_UNAVAILABLE` event (interfaces.md §43.11) is emitted for observability/alerting.
 
 **Fallback/Recovery:** Reject/quarantine; the request proceeds without the unscreened content (fail-open on the *optimization* value of that content, fail-closed on its *admission*) rather than blocking the whole request if the content was optional, or rejecting the whole request if the content was mandatory and no substitute exists.
 
