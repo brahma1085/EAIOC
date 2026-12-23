@@ -11417,7 +11417,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Priority:** P2
 **Automation Candidate:** integration test
 
-**Source Requirements:** CL-002 combined with CL-005
+**Source Requirements:** CL-002 (freshness influences ranking; `ContextItem.freshness_score`, interfaces.md §5.1) combined with CL-005
 
 **Initial State:** Session at 65% budget usage (CL-005's "remove low-value content" tier).
 **Trigger:** Among candidates for removal at this tier, one item is both low-relevance AND has a poor freshness score, while another is low-relevance but fresh.
