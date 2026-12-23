@@ -1,0 +1,18 @@
+# EAIOC S3 Readiness Statement — S4-40
+
+Supersedes `EAIOC-s3-readiness-statement-S4-39.md` (kept as history). Six states, kept separate; none is inferred from another. Live baseline at start of S4-40: `main` = `origin/main` = `a3c9124`, clean, plan v1.1.57 (still unchanged). Evidence: `EAIOC-s3-human-architect-rulings-S4-40.md` (seven Human Architect rulings), the canonical decision packet (P1, S3-P2, unit class), `EAIOC-s3-narrow-slice-contract-S4-39.md`, `EAIOC-s3-acceptance-test-specification-S4-39.md` (49 rows), `EAIOC-s3-implementation-backlog-S4-39.md` (25 rows), `EAIOC-s3-unit-charter-and-approval-packet-S4-39.md`, `EAIOC-s3-proposed-execution-plan-patch-S4-40.diff`.
+
+| State | Narrow S3 slice | Full S3 capability |
+|---|---|---|
+| Concept-ready | YES, with the caveat that the 5-40 percent benefit (TECH-004) is unvalidated and uncited | YES, same caveat |
+| Design-ready | **YES.** Every essential Human Architect question is ruled (S3-A1, A2, A3, A5, A6, A7 and the `Error` matter); P1 and S3-P2 are approved within their limits; the contract, failure table, lifecycle, 49-row test specification and 25-row backlog are consistent with each other and the code. Open items are recorded source gaps the slice does not depend on: the status name for "applied but not admitted", an admitted-result vehicle, whether TS-3/TS-5 bind an interim non-`ContextItem` stage, the plan-level SECURITY_MANDATORY list. S3-A4 and S3-A8 are deferred because the slice uses exact keys on one text and makes no net-saving claim | **NO** (canonical T1.10, near-duplicates, accounting visibility, per-tenant control, security-classified user content, semantic gate are undefined, blocked or out of slice) |
+| Implementation-ready | **YES, conditional on three verify-at-start items, not design questions:** (1) confirm the in-process `EaiocCli.run` path uses the `SpringBackend` for test T05 (else use the packaged-jar approach of `PackagedCliIT`); (2) read the confirm-body tests named in T23 before editing; (3) state the names of any candidate-level log fields in the unit's design record (none is required; the minimal form removes the saved-named fields). No test has been run and no result is claimed | NO |
+| Execution-unit proposed | **YES** — charter, test specification, backlog and a separate patch exist; class decided by the Product Owner: `REM-P0.5.B-01`, provisional, for this registration only | not applicable |
+| Registered in the authoritative plan | **NO.** `docs/execution-plan.md` is unchanged (v1.1.57); the patch is unapplied; a plan version bump and the Product Owner's approval of the amendment are required first | NO |
+| Implementation-authorized | **NO.** No `Execute` exists. The command that would later authorize it, once the unit is registered, is exactly `Execute REM-P0.5.B-01` (stated here, not issued) | NO |
+
+**What remains before any Execute:** (1) the Product Owner's approval of the plan amendment (the patch, plus a version bump and correction-history entry in a separate plan revision); (2) registration of the unit in the plan as REGISTERED / NOT EXECUTED; (3) the explicit `Execute REM-P0.5.B-01`. Nothing chains between these steps.
+
+**Go / no-go recommendation.** GO for the Product Owner's plan-amendment review (the Architect prerequisite is met and the class is decided). NO-GO for any code until the amendment is approved, the unit is registered and the explicit `Execute` is given.
+
+PRODUCT OWNER DECISIONS ON RECORD: P1, S3-P2, UNIT CLASS (REM-P0.5.B-01, provisional). HUMAN ARCHITECT RULINGS ON RECORD: S3-A1, A2, A3, A5, A6, A7, `Error`. PLAN AMENDMENT: NOT APPROVED. UNIT: NOT REGISTERED. EXECUTE: NOT ISSUED.
