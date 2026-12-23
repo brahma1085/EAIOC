@@ -1,5 +1,7 @@
 # EAIOC Requirement Traceability Matrix — S4-32
 
+> **SUPERSEDED by `EAIOC-requirement-traceability-matrix-S4-33.md`** (an S4-33 independent review found 30 header-bleed false links, two omissions and two wrongly-uncited IDs in this version). Kept as history; do not cite its counts.
+
 Generated from the live Engineering Spec requirement tables and the live catalogues at the S4-32 baseline. Direct = the requirement ID (or an ID range containing it) is stated in the entry text. Semantic status for the 17 previously uncited IDs is DERIVED from titles and the spec/architecture mapping and is independently checked in the S4-32 report; it is not an approval.
 
 Universe: 118 IDs (OBJ 35, SEC 16, NFR 14, AC 53), all with a Spec definition row. Directly cited by at least one entry: 101. Uncited: 17.
