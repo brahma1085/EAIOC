@@ -9340,7 +9340,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 - Engineering Specification: §41.6
 - Architecture: §46.2.13 (RCO)
 - Interfaces: INTF-026 §14; INTF-062 §42.13
-- Conventions: §11.2
+- Conventions: N/A — §11.2 (Tool Schema Minimization, DA-008) does not govern MCP retry; no convention section defining it was located
 - Edge Cases: N/A.
 
 ---
