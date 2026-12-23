@@ -10746,7 +10746,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Priority:** P2
 **Automation Candidate:** performance test
 
-**Source Requirements:** This document Process step 4, generalized; CE-003
+**Source Requirements:** This document Process step 4, generalized
 
 **Initial State:** A large-scale external change (e.g., a bulk data import) triggers cascading invalidation across many cache entries and context items at once.
 **Trigger:** A freshness-sensitive interactive query arrives during the invalidation storm.
@@ -10777,11 +10777,11 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Acceptance Criteria:** Given a freshness-sensitive query during a mass invalidation event, then it is served from validated-fresh data even if that means elevated latency, never from a partially-invalidated stale snapshot.
 
 **Traceability:**
-- Problem Statement: §35 CE-003
+- Problem Statement: N/A — no Problem Statement section defines invalidation-storm handling (CE-003 is cache-fragmentation detection and was removed as a source of this scenario)
 - Engineering Specification: §10.3
-- Architecture: §16.3
+- Architecture: §16.3; §46.2.11 (SRP)
 - Interfaces: INTF-012 §6
-- Conventions: §9.5
+- Conventions: §9.5; §8.1 CL-003
 - Edge Cases: N/A.
 
 ---
