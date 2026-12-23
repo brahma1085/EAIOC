@@ -3784,7 +3784,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Expected Control Plane Decision:** The provider's rejection of the request triggers a profile refresh and a fallback route to a model that genuinely supports structured output — not a silent degradation to unstructured output presented as if it met the original requirement.
 **Expected Optimization Behavior:** N/A — not applicable to this scenario.
 **Expected Security Behavior:** N/A — not applicable to this scenario.
-**Expected Quality Behavior:** Output schema requirement is never silently dropped because the routed model can't satisfy it; likewise, a reasoning-budget-control requirement is never silently dropped or approximated because the routed model lacks the capability.
+**Expected Quality Behavior:** Output schema requirement is never silently dropped because the routed model can't satisfy it; where the routed model lacks reasoning-budget control, the field is omitted, the model default is used and `reasoning.capability_not_supported.count` is incremented (EC-043).
 **Expected Cost Behavior:** N/A — not applicable to this scenario.
 **Expected Latency Behavior:** N/A — not applicable to this scenario.
 **Expected State Transition:** N/A — not applicable to this scenario.
