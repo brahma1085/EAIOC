@@ -9837,7 +9837,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Source Requirements:** AR-001 (Marginal-Gain Model Routing) combined with OI-002
 
 **Initial State:** A marginal quality improvement is available via escalation, but at disproportionate cost.
-**Trigger:** `Marginal Model Value = Expected Quality Gain / Additional Cost` is computed as non-positive (ARCH §19.1; conventions.md §10.4: escalate only when marginal value is positive and quality constraints justify it).
+**Trigger:** `Marginal Model Value = Expected Quality Gain / Additional Cost` is computed as non-positive, or positive but not justified by the quality constraints (ARCH §19.1; conventions.md §10.4: escalate only when marginal value is positive and quality constraints justify it).
 **Relevant Context:** N/A.
 **Context Version:** N/A.
 **Workflow State/Version:** N/A.
@@ -9849,7 +9849,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Cache State:** N/A.
 **Memory State:** N/A.
 
-**Expected Control Plane Decision:** No escalation occurs — marginal value is a genuine gate, not merely one signal among many; escalating "for safety" against a computed negative marginal value would itself be an anti-pattern (always using the strongest model).
+**Expected Control Plane Decision:** No escalation occurs — marginal value is a genuine gate, not merely one signal among many; escalating "for safety" against a computed non-positive or unjustified marginal value would itself be an anti-pattern (always using the strongest model).
 **Expected Optimization Behavior:** N/A.
 **Expected Security Behavior:** N/A.
 **Expected Quality Behavior:** Current quality accepted as sufficient given the configured threshold.
