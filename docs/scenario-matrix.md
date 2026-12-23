@@ -3998,8 +3998,8 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 - Problem Statement: §52.17 (H17)
 - Engineering Specification: §42.17
 - Architecture: §47.8; §26 (Layer 3, as amended)
-- Interfaces: N/A — H17 introduces no new dedicated interface; it constrains existing Section 25/26 provider-profile and routing interfaces
-- Conventions: §10 (existing Layer 3 boundary convention, per conventions.md §27.1's note that H17 required no new convention)
+- Interfaces: N/A — H17 introduces no new dedicated interface; it constrains the existing provider/model-profile/routing interfaces (interfaces.md §7, §8, §9)
+- Conventions: §1.3, §1.4 (Layer 3 separation and provider neutrality, per conventions.md §27.1's H17 row, which required no new convention)
 - Edge Cases: N/A — not applicable to this scenario (this is a scope-boundary conformance check rather than a runtime edge condition; no dedicated EC-141–213 entry exists for H17, mirroring its treatment in architecture.md/interfaces.md)
 
 ---
