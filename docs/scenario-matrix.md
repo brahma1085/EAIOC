@@ -14271,7 +14271,7 @@ This section is **outside the reconciled baseline** of this document. Baseline, 
 **Cache State:** A hit exists in the namespace but its stored identity pair differs from the resolved scope.
 **Memory State:** N/A — not applicable to this scenario.
 **Expected Control Plane Decision:** Reject the entry before any cached item enters an operation, and re-execute without the cached content; the request continues. The entry is not treated as an ordinary miss and not as a degraded hit.
-**Expected Optimization Behavior:** The cache-reuse optimization does not apply to the rejected entry; the unoptimized path is used for that request.
+**Expected Optimization Behavior:** The cache-reuse optimization does not apply to the rejected entry; the request is re-executed without the cached content (EC-028 amendment; INTF 27.3 TS-8).
 **Expected Security Behavior:** Exact, case-sensitive equality of the stored pair with the resolved scope; the pair of a cached item is never restamped on read or write. A critical security event is raised (EC-028).
 **Expected Quality Behavior:** N/A — not applicable to this scenario.
 **Expected Cost Behavior:** The savings the rejected hit would have produced are not claimed.
