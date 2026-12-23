@@ -7159,7 +7159,7 @@ Every case below traces to `architecture.md` §47, `interfaces.md` §43 (INTF-06
 **Expected Behavior:**
 1. A version mismatch returns `VERSION_CONFLICT`, not a silent successful write.
 2. The conflicting write is not applied blindly; it is either blocked pending reconciliation or the two executions' intents are reconciled via `reconcile()` to a single consistent outcome.
-3. `CROSS_EXECUTION_CONFLICT` event (§43.11) is emitted.
+3. `CROSS_EXECUTION_CONFLICT` event (interfaces.md §43.11) is emitted.
 
 **Fallback/Recovery:** Block the conflicting write pending reconciliation; reconcile per `CrossExecutionReconciliationResult`.
 
