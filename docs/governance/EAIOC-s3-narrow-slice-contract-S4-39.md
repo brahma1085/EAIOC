@@ -1,6 +1,6 @@
 # EAIOC S3 Narrow-Slice Engineering Contract (final design) — S4-39
 
-Status: **PROPOSED DESIGN — NOT REGISTERED, NOT IMPLEMENTATION-AUTHORIZED.** This is the one coherent contract for the narrow S3 slice. It supersedes the OPEN CHOICES of `EAIOC-s3-narrow-slice-engineering-design-S4-38.md` where the approved P1 and S3-P2 boundaries decide them, and otherwise reuses it, `EAIOC-s3-safety-contract-S4-37.md` (failure table F1-F16, case table B2.2) and the live code. Human Architect rulings are pending (`EAIOC-s3-human-architect-decision-register-S4-39.md`); every rule that depends on one is marked **[A-n]**. Paths: M = `control_plane/src/main/java/com/eaioc/controlplane/`, T = `control_plane/src/test/java/com/eaioc/controlplane/`. Nothing was run. Labels: SOURCE-STATED / DERIVED / PROPOSED / UNRESOLVED.
+Status: **PROPOSED DESIGN — NOT REGISTERED, NOT IMPLEMENTATION-AUTHORIZED.** This is the one coherent contract for the narrow S3 slice. It supersedes the OPEN CHOICES of `EAIOC-s3-narrow-slice-engineering-design-S4-38.md` where the approved P1 and S3-P2 boundaries decide them, and otherwise reuses it, `EAIOC-s3-safety-contract-S4-37.md` (failure table F1-F16, case table B2.2) and the live code. **S4-40 update:** the Human Architect ruled on S3-A1, A2, A3, A5, A6, A7 and the `Error` matter on 2026-12-24 (`EAIOC-s3-human-architect-rulings-S4-40.md`, each ruling accepting the agent proposal); every rule marked **[A-n]** below now rests on that ruling, and rule text is unchanged except where a ruling is more specific (see the rulings record). Open source gaps recorded, not filled: the status name for "applied but not admitted"; any admitted-result vehicle; whether TS-3/TS-5 bind an interim non-`ContextItem` stage. Paths: M = `control_plane/src/main/java/com/eaioc/controlplane/`, T = `control_plane/src/test/java/com/eaioc/controlplane/`. Nothing was run. Labels: SOURCE-STATED / DERIVED / PROPOSED / UNRESOLVED.
 
 ## 1. Inputs and trust boundary (4.1)
 
@@ -50,7 +50,7 @@ Classes: **skip-stage** (stage does nothing, request continues), **fail-open** (
 | 5 | structural gate rejects | fail-open (rejected status) | original; `REJECTED_STRUCTURE` | candidate discarded |
 | 6 | no demonstrated token saving | fail-open (rejected status) | original; `REJECTED_NO_SAVING` | candidate discarded |
 | 7 | `RuntimeException` in eliminator, gate or counter | fail-open | original; `FAILED_OPEN`; WARN with class name only | nothing mutated |
-| 8 | `Error` (OOM, StackOverflow) | fail-closed (propagates) | request fails; not a fail-open class | **[A-ruling pending]**; documented, not changed |
+| 8 | `Error` (OOM, StackOverflow) | not fail-open (propagates) | the stage does not catch it; `PromptAssembler.decide` and every step of `CentralExecutionLayer.run` catch `RuntimeException` only, so an `Error` propagates out of `run()` uncaught (not a mapped `FAILED_CLOSED` outcome); nothing is sent if it occurs before the provider step | Human Architect ruling 7: never converted to "original kept"; central-layer mapping is a separate change, not in this slice |
 | 9 | null `stability` or null instruction field | fail-closed (assembler) | `PROMPT_ASSEMBLY_FAILED`; no partial prompt | no record published (publication follows prompt construction) |
 | 10 | blank or missing tenant or organization | reject-request | rejected at `ControlPlaneRequest` construction | never reaches the stage |
 | 11 | pre-assembly gate blocks | reject-request | stage never runs | none |
@@ -68,6 +68,6 @@ Existing: one INFO `PROMPT_ASSEMBLED` line (`component_id=PROMPT-ASSEMBLER`, loc
 
 ## 6. Remaining unknowns
 
-Human Architect rulings (A1, A2, A3, A5, A6, A7; the `Error` matter); status vocabulary for "applied, not admitted"; admitted-result vehicle; who may set bypass; the SECURITY_MANDATORY list; benefit foregone by "seed none"; concurrency of the shared tokenizer (NOT VERIFIED); the unit class and identifier (charter file).
+After the S4-40 rulings: the status vocabulary for "applied, not admitted" and an admitted-result vehicle (open source gaps; the slice does not depend on them); whether TS-3/TS-5 bind an interim non-`ContextItem` stage (open source gap); the plan-level SECURITY_MANDATORY list (slice-local list ruled; plan-level list needs a plan builder); benefit foregone by "seed none" (unvalidated); concurrency of the shared tokenizer (NOT VERIFIED); names of any candidate-level log fields (stated in the unit design record); the unit class and identifier (Product Owner, charter file).
 
 PRODUCT OWNER DECISIONS: P1 AND S3-P2 APPROVED WITHIN RECORDED LIMITS; NOTHING ELSE DECIDED OR APPLIED.
