@@ -20,7 +20,7 @@
 
 | Field | Content |
 |---|---|
-| Purpose | bring the existing default-off duplicate-block stage into conformance with EC-003 (bypass), SEC-001 and the approved S3-P2 boundary (instruction integrity, no pre-admission saved claim), and add the guard tests that make the approved P1 limit checkable |
+| Purpose | bring the existing default-off duplicate-block stage into conformance with EC-003 (bypass), SEC-001, the approved S3-P2 boundary and the S4-39 design requirements (instruction integrity and quoted protected text; no pre-admission saved claim), and add the guard tests that make the approved P1 limit checkable |
 | Scope (backlog) | S3-B-23 (remove saved-named pre-gate fields), S3-B-22 and S3-B-02 (seed none and tests), S3-B-17 (bypass), S3-B-18 and S3-B-07 (documented lifecycle; content-free record), S3-B-24 (no-ingress guards), S3-B-01, S3-B-12a, S3-B-20; S3-B-21 as the unit's design-record statement; S3-B-08 optional |
 | Exclusions | everything in the contract's out-of-scope list: near-duplicates, `ContextItem[]`/INTF-007, cache, batch or asynchronous mode, ledger changes, durable audit, default-on, trusted identity, tokenizer approval, any savings, quality, latency or cost claim, provider calls, network ingress |
 | Prerequisites | P1 and S3-P2 approved (done, with limits); **human Architect rulings S3-A1, A2, A3, A5, A6, A7 recorded**; Product Owner approval of the plan amendment and of the class; the unit's own `Execute`; a clean tree apart from `.vscode/settings.json`; a passing baseline `mvn clean test` before the first change |
@@ -32,7 +32,7 @@
 | Evidence | commit hashes; test output; AI Verification report; Architect, Reviewer and Verifier reports as evidence only |
 | Independent review | Architect: conformance to the human rulings; Reviewer: correctness, no leak, no scope creep; Verifier: requirement-to-test trace and a scope check that no prohibited file changed; the earlier final Reviewer-requested edits of the original stage were never re-reviewed (plan ~4847) and are in scope for this review |
 | Rollback and recovery | unset the property (instant disable); revert by new commits (no history rewrite); no persisted state |
-| Safety constraints | fail-open only for `RuntimeException` in the stage; no mandatory-stage failure downgraded; protected text never an input to removal; no claim beyond a local candidate count |
+| Safety constraints | the slice statement carries two non-claims: egress is neither guarded nor claimed, and user text of a security-classified request is not protected from deduplication (root rule 6 not claimed for user content); fail-open only for `RuntimeException` in the stage; no mandatory-stage failure downgraded; protected text never an input to removal; no claim beyond a local candidate count |
 | Stop conditions | a missing ruling or approval; a needed change outside the allowed areas; a contradiction between a ruling and the approved P1 or S3-P2 boundary; evidence that the launch path has network ingress (P1 stop: report the blocker, do not broaden P1); a protected instruction found removable or reorderable; an `Error`-class handling ruling absent |
 | Registration state | **PROPOSED — NOT REGISTERED — NOT EXECUTION-AUTHORIZED** |
 
