@@ -9897,7 +9897,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Cache State:** N/A.
 **Memory State:** N/A.
 
-**Expected Control Plane Decision:** The explanation is scrubbed of any signal that would let Tenant A infer specifics about Tenant B's traffic (e.g., "similar workloads from other tenants" is acceptable phrasing; exposing Tenant B's actual request patterns or volume is not) — explainability (NFR-010) never overrides tenant isolation (SEC-003).
+**Expected Control Plane Decision:** The explanation is scrubbed of any signal that would let Tenant A infer specifics about Tenant B's traffic (e.g., "similar workloads from other tenants" is acceptable phrasing; exposing Tenant B's actual request patterns or volume is not) — explainability (NFR-010) never overrides tenant isolation (conventions.md §13.2; OBJ-014).
 **Expected Optimization Behavior:** N/A.
 **Expected Security Behavior:** Tenant isolation applies to explanations, not just to raw data.
 **Expected Quality Behavior:** N/A.
@@ -9913,7 +9913,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Acceptance Criteria:** Given an explanation that would otherwise reveal cross-tenant signal, then the Control Plane scrubs it — explainability never becomes a tenant-isolation bypass.
 
 **Traceability:**
-- Problem Statement: §52.15 (explanation and audit records); §10 SEC-003
+- Problem Statement: §52.15 (explanation and audit records); OBJ-014 / AC-014 (tenant boundaries)
 - Engineering Specification: §20
 - Architecture: §29, §31
 - Interfaces: INTF-045 §29 (ExplanationRecord); INTF-039 §21.3
