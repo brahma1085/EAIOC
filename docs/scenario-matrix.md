@@ -743,7 +743,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Priority:** P1
 **Automation Candidate:** integration test
 
-**Source Requirements:** PS §51.3 (Logical Task Context vs. Model-Admitted Context); CONV Constraint (this document, Constraint 10)
+**Source Requirements:** PS §51.3 (Logical Task Context vs. Model-Admitted Context); generation-prompt Constraint 10 (docs/prompts/generate-scenario-matrix.prompt.md)
 
 **Initial State:** A coding agent's task logically requires a helper file's contents (it is imported by the file being edited), but that file was never retrieved or admitted into `LogicalTaskContext` because DA-012 (error-driven retrieval) was never triggered (no compiler error pointed at it yet).
 **Trigger:** The model, working only from `ModelAdmittedContext`, produces a patch that breaks the helper file's contract because it was never aware the dependency existed.
