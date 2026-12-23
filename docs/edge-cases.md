@@ -6102,7 +6102,7 @@ Every case below traces to `architecture.md` §47, `interfaces.md` §43 (INTF-06
 
 **Expected Behavior:**
 1. A `VERIFIER_DRIFT_DETECTED` event (interfaces.md §43.11) is emitted with the observed delta.
-2. The verifier's calibration is flagged for re-review; its results continue to be consumed, but with heightened scrutiny (e.g., a lower acceptance threshold or increased sampling for human review) until re-calibrated.
+2. The verifier's calibration is flagged for re-review; its results continue to be consumed, but with heightened scrutiny (e.g., a higher acceptance threshold, so that more results trigger escalation under interfaces.md §43.9, or increased sampling for human review) until re-calibrated.
 3. Drift investigation is a distinct workflow from ordinary technique-level regression detection (EC-071).
 
 **Fallback/Recovery:** Continue operating with heightened scrutiny pending re-calibration; do not silently continue trusting a drifting verifier at its original threshold.
