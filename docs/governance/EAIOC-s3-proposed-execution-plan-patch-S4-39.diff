@@ -1,0 +1,17 @@
+--- a/docs/execution-plan.md
++++ b/docs/execution-plan.md
+@@ -2404,4 +2404,14 @@
+ 
+ **Limits of the evidence.** The OpenAI and Anthropic cache facts in the matrix were read from the official pages named there by separate read-only AI reader sessions on 2026-12-09 (two independent reads for the cache multipliers, usage fields and lifetimes). That is evidence of reading, not human verification, and not completion of `MV-01` or `MV-02`. Per-model dollar prices were not refreshed, the OpenAI base pricing page was not read, no Azure source was read, and the mapping of some matrix OpenAI model names to the guide's names is unresolved.
++
++#### 18.14.11 `REM-P0.5.B-01` — Duplicate-block stage conformance remediation (PROPOSED; NOT REGISTERED; NOT EXECUTION-AUTHORIZED)
++
++**Proposal only (S4-39).** This subsection is a proposed amendment awaiting the Product Owner's separate approval of the plan change and of the unit class. Until then it registers nothing, and no unit is execution-authorized. Adopting it requires a plan version bump (1.1.57 to the next patch version) and a correction-history entry, neither of which this patch makes.
++
++**Identifier and class.** `REM-P0.5.B-01` under the §18.14.7 grammar and the Q13 ID rule, anchored to `EXE-P0.5.B` as a numbering anchor only (it reopens nothing and is not a finding that `EXE-P0.5.B` was defective). The unit is a conformance remediation of the interim, default-off, unregistered duplicate-block stage recorded in v1.1.30; it is not delivery of the canonical `T1.10` capability. The REM prefix is accepted, if at all, provisionally and for this registration only, on the H-R1 terms used for `REM-P0.6.C-02`; it does not establish a blanket naming precedent. The Product Owner may instead choose another identifier class.
++
++**Human decisions on record.** P1 (caller-asserted identity as an unauthenticated descriptive label, local-only, no network ingress; approved with limitations) and S3-P2 (interim default-off token-count-only stage; conditionally approved) were approved by the Product Owner on 2026-12-24 within the limits recorded in `docs/governance/EAIOC-documentation-decision-packet-20261218.md`. They approve neither this subsection nor any execution.
++
++**Scope, exclusions, prerequisites, allowed and prohibited changes, implementation sequence, acceptance criteria, rollback and stop conditions** are those of `docs/governance/EAIOC-s3-unit-charter-and-approval-packet-S4-39.md` section 2, which governs on any difference. Dependencies among registered units: none. Decision prerequisites: human Architect rulings S3-A1, A2, A3, A5, A6, A7; Product Owner approval of this subsection. Authorization state: **PROPOSED, NOT REGISTERED, NOT EXECUTION-AUTHORIZED**; a separate explicit `Execute REM-P0.5.B-01` command is required after registration, and nothing here chains to it.
+ 
+ ### 18.15 `EXE-P0.2.B` Pre-Execution Guard (v1.0.4)
