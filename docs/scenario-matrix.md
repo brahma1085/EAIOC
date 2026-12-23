@@ -5813,8 +5813,8 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 
 **Traceability:**
 - Problem Statement: §25, §46
-- Engineering Specification: §33.1, §18.2
-- Architecture: §27.2, §41.1
+- Engineering Specification: §33, §18.2
+- Architecture: §27.2, §41
 - Interfaces: INTF-047 §28; INTF-032 §19.2 (Standard Metrics — `control_plane.cost.saved` vs. `control_plane.tokens.avoided` must not be conflated)
 - Conventions: §14.1, §14.2, §6.4
 - Edge Cases: EC-061 (Savings Claimed Without Accounting for Optimization Overhead)
