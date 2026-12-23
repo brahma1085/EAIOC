@@ -4889,7 +4889,7 @@ The edge cases in this section arise from conditions the static pipeline model (
 
 **Trigger:** Network partition, provider timeout, or process crash occurring after dispatch but before result acknowledgement.
 
-**Why It Matters:** This is the canonical "uncertain non-idempotent outcome" case referenced by EC-112 and by conventions.md §11.5; it is called out on its own because it is the trigger condition, whereas EC-112 addresses RCO's specific retry-time handling of it.
+**Why It Matters:** This is the canonical "uncertain non-idempotent outcome" case referenced by EC-112 and ARCH §46.2.3 / interfaces §42.3 (`InFlightAction.status = OUTCOME_UNCERTAIN`); conventions.md §11.5 states the related no-automatic-retry rule for non-idempotent tools; it is called out on its own because it is the trigger condition, whereas EC-112 addresses RCO's specific retry-time handling of it.
 
 **Detection:** A dispatched, non-idempotent action with no acknowledged outcome by the interruption's checkpoint time is flagged as `OUTCOME_UNCERTAIN` in the checkpoint record, distinct from both "succeeded" and "failed."
 
