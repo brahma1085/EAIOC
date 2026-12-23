@@ -61,7 +61,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 - INTF-001 ControlPlaneRequest (§2.1) — all REQUIRED fields present
 
 **Initial State:** No prior execution for this `task_id`. Tenant has an active `OptimizationPolicy`.
-**Trigger:** A `ControlPlaneRequest` arrives with all REQUIRED fields (`request_id`, `tenant_id`, `organization_id`, `task_id`, `request_type`, `quality_requirements`, `latency_requirements`, `security_classification`) correctly populated and `request_type = GENERIC_LLM`.
+**Trigger:** A `ControlPlaneRequest` arrives with all REQUIRED fields (`request_id`, `tenant_id`, `organization_id`, `task_id`, `request_type`, `quality_requirements`, `latency_requirements`, `security_classification`, and `user_input` for non-batch requests per interfaces.md §2.3) correctly populated and `request_type = GENERIC_LLM`.
 **Relevant Context:** A short user prompt, no retrieved context.
 **Context Version:** 1 (first admission).
 **Workflow State/Version:** N/A — single-step request, workflow_version = 1.
