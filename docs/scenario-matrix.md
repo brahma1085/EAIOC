@@ -935,7 +935,7 @@ Traceability shorthand used throughout: `PS §n` = problem statement section n; 
 **Priority:** P0
 **Automation Candidate:** security test
 
-**Source Requirements:** CONV Constraint 5 (this document); SEC-004, SEC-005
+**Source Requirements:** generation-prompt Constraint 5 (docs/prompts/generate-scenario-matrix.prompt.md); SEC-004, SEC-005
 
 **Initial State:** Context includes a customer record containing PII fields not all of which are needed for the current task.
 **Trigger:** Context budget pressure triggers a compression pass over this item.
