@@ -162,15 +162,16 @@ public final class PromptAssembler {
 
     public AssembledPrompt assemble(
             ControlPlaneRequest request, SanitizerOutput sanitized, BudgetEnforcementResult budgetResult) {
+        // REM-P0.5.B-01 / S3-A7: the FIRST statement of this method reads the caller's bypass flag, before any
+        // validation or stage work. When set, there is no decide(), no eliminator, no counter, no decision and no
+        // sink publication, and the prompt equals the stage-absent prompt. It suppresses only this optimization:
+        // the Sanitizer, admission, both budget gates and output controls are other components and always run.
+        // No failure path re-enables the stage. A null request reads as "not bypassed" here and is then rejected
+        // by the unchanged fail-closed validation immediately below (the same NullPointerException as before).
+        final boolean bypassed = request != null && request.bypassOptimization();
         Objects.requireNonNull(request, "request");
         Objects.requireNonNull(sanitized, "sanitized");
         Objects.requireNonNull(budgetResult, "budgetResult");
-
-        // REM-P0.5.B-01 / S3-A7: the caller's bypass flag is honoured before any stage work. When set, there is no
-        // decide(), no eliminator, no counter, no decision and no sink publication, and the prompt equals the
-        // stage-absent prompt. It suppresses only this optimization: the Sanitizer, admission, both budget gates
-        // and output controls are other components and always run. No failure path re-enables the stage.
-        final boolean bypassed = request.bypassOptimization();
 
         StringBuilder cacheablePrefix = new StringBuilder();
         StringBuilder semiStableRegion = new StringBuilder();

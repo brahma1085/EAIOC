@@ -422,6 +422,36 @@ class PromptAssemblerTest {
             .contains("bypassed"), "the field appears only when the flag was honoured");
     }
 
+    @Test
+    void bypassFlagIsTheFirstStatementOfAssemble_beforeAnyValidationOrStageWork() throws java.io.IOException {
+        // S3-A7 / S3-B-17: structural proof (a record cannot be spied on); the first statement of assemble() reads the flag
+        String source = java.nio.file.Files.readString(java.nio.file.Paths.get(
+            "src", "main", "java", "com", "eaioc", "controlplane", "prompt_assembler", "PromptAssembler.java"));
+        int signature = source.indexOf("public AssembledPrompt assemble(");
+        String body = source.substring(source.indexOf('{', signature) + 1);
+        // drop the leading comment lines of the body, then the first statement must be the flag read
+        String firstStatement = java.util.Arrays.stream(body.split("\r?\n"))
+            .map(String::strip).filter(l -> !l.isEmpty() && !l.startsWith("//")).findFirst().orElseThrow();
+        assertEquals("final boolean bypassed = request != null && request.bypassOptimization();", firstStatement);
+        assertTrue(body.indexOf("bypassed =") < body.indexOf("Objects.requireNonNull(request"),
+            "the flag is read before any null validation");
+    }
+
+    @Test
+    void nullInputs_stillFailClosed_withNullPointerException_andNeverReachTheStage() {
+        SpyEliminator eliminator = new SpyEliminator();
+        PromptAssembler withStage = new PromptAssembler(eliminator, DCOUNTER, null);
+        ControlPlaneRequest request = dedupRequest(DA + "\n\n" + DA, null, null, false, "tenant-pa");
+        SanitizerOutput sanitized = new com.eaioc.controlplane.pipeline.t1_context.sanitizer.Sanitizer().sanitize(request);
+
+        assertThrows(NullPointerException.class,
+            () -> withStage.assemble(null, sanitized, BudgetEnforcementResult.ok()), "null request");
+        assertThrows(NullPointerException.class,
+            () -> withStage.assemble(request, null, BudgetEnforcementResult.ok()), "null sanitized");
+        assertThrows(NullPointerException.class, () -> withStage.assemble(request, sanitized, null), "null budget result");
+        assertEquals(0, eliminator.calls, "no stage work happened for any invalid call");
+    }
+
     // ---- T19-T22: seed none (S3-A5): protected text is never an input to removal ----
 
     private void assertSeedNone(InstructionContext.Stability stability) {
