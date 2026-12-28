@@ -63,3 +63,72 @@ Rows: **49** (T49 added in S4-40), recounted from the table by the status column
 Not covered, by design: provider-billed tokens, quality or semantic equivalence, any benefit measurement, near-duplicates (EC-016), versioned content (EC-017), cross-request or cross-tenant comparison (the stage has no such state), batch or asynchronous behavior.
 
 PRODUCT OWNER DECISIONS ON RECORD: P1, S3-P2, UNIT CLASS (REM-P0.5.B-01, provisional). HUMAN ARCHITECT RULINGS ON RECORD (S4-40): S3-A1, A2, A3, A5, A6, A7, `Error` matter; S3-A4 and S3-A8 deferred. PLAN AMENDMENT: NOT APPROVED. UNIT: NOT REGISTERED. EXECUTE: NOT ISSUED.
+
+
+---
+
+## S4-43 reconciliation note (2026-12-28) — final-tree accounting of the 49 numbered rows
+
+*Historical rows above are preserved unchanged. This note supersedes only the stale terminal-state wording ("PLAN AMENDMENT: NOT APPROVED. UNIT: NOT REGISTERED. EXECUTE: NOT ISSUED") and the stale "48-row" references in the plan and charter: the live specification has **49 numbered rows (T01-T49)** because T49 was added in S4-40.*
+
+**Final-tree evidence:** full `mvn -o clean test` from `control_plane/` at `48ad5ac`: 884 run, 0 failures, 0 errors, 3 skipped (the 3 skips are in `ScriptedPortContractTest`, outside this unit), BUILD SUCCESS. Historical counts, kept separate: pre-unit baseline 846 run / 0 / 0 / 3; after the first implementation commits 881; after the S4-43 fix-forward 884 (+3 tests).
+
+**Totals (every row counted exactly once):** executable JUnit PASS **45** (all in-scope EXISTING, MODIFY and ADD rows except those below); **STRUCTURAL-ONLY 1** (T05); **STRUCTURAL REVIEW ITEM 1** (T46); **OUT OF SLICE 1** (T41); **CONDITIONAL / NOT APPLICABLE 1** (T48). 45 + 1 + 1 + 1 + 1 = 49. No failed row; no row's status is invented.
+
+**Reconciliation of the earlier Verifier report (46 PASS / 2 NOT IMPLEMENTED / 1 technique deviation).** Its two not-implemented rows are **T41** and **T48**, both correctly classified (out of slice; conditional and retired under S3-A5). It counted T05 (structural) and T46 (review item) inside its 46 passes, and its own arithmetic (46 + 2 = 48) left one row unattributed. Under this stricter accounting those two rows are separated from the executable passes, so the executable-pass figure is 45, not 46; the difference is a counting convention, not a changed result.
+
+| Test ID | Test / review item | Specification status | In unit scope? | Current evidence | Current disposition | Gap / action | Evidence commit |
+|---|---|---|---|---|---|---|---|
+| T01 | default off | DuplicateBlockActivationTest.default_isOff_theUserInputIsNotOptimized | EXISTING | yes | JUnit PASS | - | baseline |
+| T02 | default property false | DuplicateBlockActivationTest.theDeclaredPropertyDefault_isFalse | EXISTING | yes | JUnit PASS | - | baseline |
+| T03 | default/false: provider gets both copies | DuplicateBlockIntegrationTest.defaultConfiguration_doesNotOptimize_theProviderReceivesBothCopies; explicitFalse_doesNotOptimize | EXISTING | yes | JUnit PASS | - | baseline |
+| T04 | opt-in | DuplicateBlockActivationTest.property_true_enablesTheOptimization; DuplicateBlockIntegrationTest.explicitOptIn_optimizesTheUserInput_andKeepsTheSecurityInstructionVerbatim | EXISTING | yes | JUnit PASS | - | baseline |
+| T05 | CLI forced-off | EaiocCliForcedOffTest.theCliBackendForcesTheEnablePropertyOff_inTheHighestPrecedenceSource (structural source check) + supplementary_aHighestPrecedenceFalse_beatsAnAttemptedTruePropertyInTheRealCompositionRoot (in-process, real composition root and assembler bean; not the CLI path) | ADD | yes | STRUCTURAL-ONLY (JUnit structural check passes; supplementary behavioral check passes; runtime SpringBackend run NOT performed) | Runtime technique impossible without a new seam: only the real Anthropic ProviderFactory is registered, ProviderFactory.open uses a fixed class loader, ServiceRegistrationTest asserts exactly one factory. Reported as a documented structural-only limitation; blocking decision left to the Product Owner | e2ea534; 48ad5ac |
+| T06 | bypass suppresses stage | PromptAssemblerTest.bypassTrue_suppressesTheStage_promptEqualsStageAbsent | ADD | yes | JUnit PASS | - | 75d8985 |
+| T07 | bypass false runs stage | PromptAssemblerTest.bypassFalse_stageRuns | ADD | yes | JUnit PASS | - | 75d8985 |
+| T08 | bypass true, stage off | PromptAssemblerTest.bypassTrue_stageOff_noChange | ADD | yes | JUnit PASS (also asserts no bypassed field) | - | 75d8985; 0e9e59e |
+| T09 | bypass never reaches failing eliminator | PromptAssemblerTest.bypassTrue_neverReachesTheFailingEliminator | ADD | yes | JUnit PASS | - | 75d8985 |
+| T10 | content-free bypassed field | PromptAssemblerTest.bypassTrue_logsContentFreeBypassedField | ADD | yes | JUnit PASS | - | 75d8985 |
+| T11 | mandatory stages survive bypass | DuplicateBlockIntegrationTest.bypassTrue_doesNotSuppressSanitizerAdmissionOrGates | ADD | yes | JUnit PASS | EC-003 PII-scrubber half not demonstrable in P0 and not claimed (ruling 6) | 75d8985 |
+| T12 | pre-gate still blocks | DuplicateBlockIntegrationTest.bypassTrue_preGateBlockStillBlocks | ADD | yes | JUnit PASS | - | 75d8985 |
+| T13 | exact duplicates removed | DuplicateBlockEliminationTest.exactDuplicateBlocks_areRemoved_firstOccurrenceKept_orderPreserved | EXISTING | yes | JUnit PASS | - | baseline |
+| T14 | non-duplicates | DuplicateBlockEliminationTest.caseDifferences_areNotDuplicates; indentationOrLayoutDifferences_areNotDuplicates; shortBlocks_areNeverRemoved_evenWhenRepeated; thresholdCountsCollapsedContent...; nearDuplicates_areNotRemoved_onlyExactMatchesIgnoringLineEndingsAndTrailingWhitespace (renamed, S3-B-20) | EXISTING | yes | JUnit PASS | - | baseline; 362272b rename |
+| T15 | 39/40 boundary | DuplicateBlockEliminationTest.boundary_39and40CollapsedCharacters | ADD | yes | JUnit PASS | - | 75d8985 |
+| T16 | adversarial inputs | DuplicateBlockAdversarialTest.hostileInputs_neverRaise_andAlwaysPassTheStructuralGate; nfcAndNfdForms_areNotTreatedAsDuplicates | ADD | yes | JUnit PASS | - | 75d8985 |
+| T17 | empty and null | DuplicateBlockEliminationTest.nullInputs_areRejected; DuplicateBlockAdversarialTest.emptyInput_isANoOp | EXISTING+ADD | yes | JUnit PASS | - | 75d8985 |
+| T18 | instruction preservation | PromptAssemblerTest.securityInstructionContentSurvivesAssemblyVerbatim; securityClassifiedContentSurvivesVerbatimWhenSharingARegionWithAnotherInstruction; DuplicateBlockEliminationTest.assembler_withTheOptimization_removesTheDuplicate_andKeepsInstructionsIntact | EXISTING | yes | JUnit PASS | - | baseline; 75d8985 |
+| T19 | seed none, STABLE | PromptAssemblerTest.seedNone_userBlockEqualToStableProtected_isRetained | ADD | yes | JUnit PASS (mutation-checked) | - | 75d8985 |
+| T20 | seed none, SEMI_STABLE | PromptAssemblerTest.seedNone_userBlockEqualToSemiStableProtected_isRetained | ADD | yes | JUnit PASS (mutation-checked) | - | 75d8985 |
+| T21 | seed none, VOLATILE | PromptAssemblerTest.seedNone_userBlockEqualToVolatileProtected_isRetained | ADD | yes | JUnit PASS (mutation-checked) | - | 75d8985 |
+| T22 | quoted protected text | PromptAssemblerTest.seedNone_questionQuotingProtectedText_keepsItsObject | ADD | yes | JUnit PASS (mutation-checked) | - | 75d8985 |
+| T23 | tests that asserted seeding flipped | DuplicateBlockEliminationTest.assembler_withTheOptimization_removesTheDuplicate_andKeepsInstructionsIntact; assembler_developerInstruction_isNeverASeed_theUserCopyIsRetained_andInstructionsStayIntact; experiment_baselineVersusOptimized_overASyntheticWorkload; DuplicateBlockQualityGateTest.protectedInstructionText_isNeverRemovedOrAltered_andIsNeverASeed | MODIFY | yes | JUnit PASS | - | 75d8985 |
+| T24 | stability regions | PromptAssemblerTest.volatileInstructionRoutesToVolatileSuffixAfterSanitizedInput; allThreeRegionsStayIsolatedWhenAllAreSimultaneouslyPopulated; semiStableInstructionRoutesToSemiStableRegion | EXISTING | yes | JUnit PASS | - | baseline |
+| T25 | null stability fails closed | PromptAssemblerTest.nullStability_failsAssemblyClosed_noRecordPublished | ADD | yes | JUnit PASS | - | 75d8985 |
+| T26 | malformed identity rejected | ControlPlaneRequestTest (null/blank tenant, null/blank organization parameterized cases) | EXISTING | yes | JUnit PASS | - | baseline |
+| T27 | RuntimeException fails open | DuplicateBlockEliminationTest.assembler_failsOpen_whenTheOptimizationThrows; assembler_failsOpen_whenTheTokenCounterThrows_...; DuplicateBlockQualityGateTest.decision_failedOpen_whenTheEliminatorThrows; decision_failedOpen_whenCountingThrows_...; DuplicateBlockIntegrationTest.anOptimizationFailure_doesNotRejectTheAuthorizedExecution_andTheOriginalIsSent | EXISTING | yes | JUnit PASS | - | baseline |
+| T28 | Error not fail-open | PromptAssemblerTest.errorIsNotFailOpen_propagates | ADD | yes | JUnit PASS | - | 75d8985 |
+| T29 | Sanitizer failure not downgraded | DuplicateBlockIntegrationTest.sanitizerFailure_isNotDowngradedByTheStage | ADD | yes | JUnit PASS | - | 75d8985 |
+| T30 | counter mismatch | DuplicateBlockEliminationTest.assembler_skipsTheOptimization_whenTheCounterIsNotTheSanitizersTokenizer; DuplicateBlockQualityGateTest.decision_rejected_onTokenizerMismatch_nothingIsRemoved | EXISTING | yes | JUnit PASS | - | baseline |
+| T31 | no saving | DuplicateBlockEliminationTest.assembler_skipsWhenTheRecountIsNotASaving; DuplicateBlockQualityGateTest.decision_rejected_whenNoTokenSavingIsDemonstrated | EXISTING | yes | JUnit PASS | - | baseline |
+| T32 | post-gate block, no sent/saved claim | DuplicateBlockIntegrationTest.dedupApplied_postGateBlocks_noSentOrSavedClaim | ADD | yes | JUnit PASS | - | 75d8985 |
+| T33 | post-gate allows | DuplicateBlockIntegrationTest.dedupApplied_postGateAllows_providerReceivesDeduplicatedPrompt | ADD | yes | JUnit PASS | - | 75d8985 |
+| T34 | no saved-named field | PromptAssemblerTest.assembledLine_hasNoSavedNamedField | ADD | yes | JUnit PASS | tokensSaved() accessor remains by ruling (documented limit) | 75d8985 |
+| T35 | content-free record | PromptAssemblerTest.defaultSinkArgument_carriesNoRequestText; DuplicateBlockQualityGateTest.decisionToString_neverPrintsRequestContent | ADD | yes | JUnit PASS | - | 75d8985 |
+| T36 | sink failure harmless | PromptAssemblerTest.sinkFailure_doesNotAffectTheRequest | ADD | yes | JUnit PASS | - | 75d8985 |
+| T37 | replay rejected before stage | DuplicateBlockIntegrationTest.replayOfConsumedId_rejectedBeforeTheStage | ADD | yes | JUnit PASS | - | 75d8985 |
+| T38 | resubmission after block | DuplicateBlockIntegrationTest.resubmissionAfterBlock_runsTheStageAgain | ADD | yes | JUnit PASS | - | 75d8985 |
+| T39 | ledger stays unverified | DuplicateBlockIntegrationTest.dedupApplied_ledgerEntryStaysUnverified_noSavingField | ADD | yes | JUnit PASS | - | 75d8985 |
+| T40 | determinism | DuplicateBlockEliminationTest.deterministicAndIdempotent; DuplicateBlockQualityGateTest.decision_isDeterministic | EXISTING | yes | JUnit PASS | - | baseline |
+| T41 | concurrency (S3-B-03) | none | ADD (optional) | NO - OUT OF SLICE (backlog S3-B-03) | NOT RUN / NOT IMPLEMENTED BY DESIGN | Tokenizer thread-safety stays NOT VERIFIED (D-11); not a failure of this unit | - |
+| T42 | no web starter | ApplicationScopeTest.noWebStarterInThePom | ADD | yes | JUnit PASS | - | e2ea534 |
+| T43 | no listening code | ApplicationScopeTest.noListeningSocketOrControllerInMain | ADD | yes | JUnit PASS | - | e2ea534 |
+| T44 | non-web by classpath | CompositionRootWiringTest.theApplicationIsNonWebByClasspath_noInboundIngress | ADD | yes | JUnit PASS | - | e2ea534 |
+| T45 | label has no effect | PromptAssemblerTest.tenantLabel_doesNotChangeStageOutput; eachRecordCarriesItsOwnTenantAndRequestLabels | ADD | yes | JUnit PASS | - | 75d8985 |
+| T46 | decide() never branches on labels | review item; evidence: reviewer reads of PromptAssembler.decide plus structural JUnit scan PromptAssemblerTest.theStageNeverReadsTheIdentityLabelsForControlFlow | ADD (review item, not a test) | yes | STRUCTURAL REVIEW ITEM (not counted as an executable pass) | The scan is a regex and can miss a branch; the review reads decide() directly | 75d8985 |
+| T47 | no block text in logs | PromptAssemblerTest.noBlockTextInLogsOrExceptions | ADD | yes | JUnit PASS | - | 75d8985 |
+| T48 | distinct reason when all blocks duplicate protected text (S3-B-11) | none | ADD (conditional) | conditional on S3-B-11 being kept | CONDITIONAL / NOT APPLICABLE UNDER APPROVED S3-A5 | With an empty seed the first occurrence of every block is always kept, so the case cannot arise through the assembler; S3-B-11 retired | - |
+| T49 | Error propagates out of the central layer | DuplicateBlockIntegrationTest.errorFromTheAssembler_propagatesUncaught_noProviderCall_noLedgerEntry_idStaysResubmittable | ADD | yes | JUnit PASS (body asserts StackOverflowError propagates, provider callCount 0, no ledger entry, same id then COMPLETED) | Documents current behavior; no closed mapping (ruling 7) | 75d8985 |
+
+**T05 evidence statement (exact).** The runtime technique of row T05 (real `EaiocCli.SpringBackend`, an in-process provider double, a `true` system property, provider-bound prompt and CLI output inspected) was investigated and is **not possible** with existing seams: `ProviderFactory.open` uses a fixed class loader, the only registered factory is the real Anthropic HTTP adapter, and `ServiceRegistrationTest` asserts exactly one registered factory, so a fake would need a new global test registration or a production seam, and a loopback endpoint is excluded by the unit's no-network rule. T05 is therefore recorded as a documented **structural-only** limitation, with one supplementary in-process behavioral check of the Spring precedence mechanism (not the CLI path). It is not claimed as a behavioral pass.
+
+PRODUCT OWNER DECISIONS ON RECORD: P1, S3-P2, UNIT CLASS, PLAN AMENDMENT (approved, applied v1.1.58). UNIT: REGISTERED; `Execute REM-P0.5.B-01` ISSUED; IMPLEMENTED AND TESTED; HUMAN APPROVAL PENDING.
