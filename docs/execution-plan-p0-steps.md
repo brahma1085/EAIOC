@@ -2736,3 +2736,20 @@ Approve REM-P0.6.C-05
 - **Accepted non-blocking findings:** R-02..R-08 and X-01..X-12 as classified in the plan (backlog: R-02, R-03, X-03, X-07; X-02 unexplained historical timeout).
 - **Independence:** `REM-P0.6.C-05` is not a dependency and stays HUMAN APPROVAL PENDING; D-37 is decided (plan v1.1.55), D-39 is decided as a bounded historical disposition (plan v1.1.57) and D-38 and D-40 stay open; D-34 unchanged; no capability gate, ADR (`ADR-0005` PROPOSED) or source gap is affected.
 - **Human approval:** the operator's command `Approve REM-P0.6.C-06` was issued in the session on 2026-12-18, after the AI verification. It approves this unit only; no gate, `REM-P0.6.C-05`, ADR or other unit is approved, and nothing further is execution-authorized. Plan v1.1.54 records it.
+
+### Registered unit — `REM-P0.5.B-01` — REGISTERED / NOT EXECUTED / NOT EXECUTION-AUTHORIZED (plan v1.1.58, 2026-12-28)
+
+*Additive note. The governing record is `docs/execution-plan.md` §18.14.11 and its v1.1.58 correction-history entry; on any difference the plan wins.*
+
+- **`REM-P0.5.B-01` — Duplicate-block stage conformance remediation: REGISTERED. NOT EXECUTED. NOT EXECUTION-AUTHORIZED.** It conforms the existing interim, default-off, unregistered duplicate-block stage to EC-003, SEC-001, the approved S3-P2 boundary and the S4-39 design requirements, and adds guard tests for the approved P1 limit. It is not delivery of the canonical `T1.10` capability. `EXE-P0.5.B` is a numbering anchor only; it is not reopened and no defect finding is implied.
+- **Provenance:** unit class Option A decided by the Product Owner on 2026-12-24 (S4-40), provisional for this registration only on the H-R1 terms used for `REM-P0.6.C-02` (no blanket naming precedent); the plan amendment was approved by the Product Owner in S4-41 (2026-12-28, "Approve (record only)", nothing applied then) and is applied by plan v1.1.58.
+- **Scope, exclusions, prerequisites, acceptance criteria, rollback and stop conditions:** exactly as transcribed in plan §18.14.11 from the S4-39 charter; this runbook does not restate or widen them. The Human Architect rulings S3-A1/A2/A3/A5/A6/A7 and the `Error` matter are recorded; S3-A4 and S3-A8 stay deferred.
+- **Not issued, not run, not given:** no `Execute REM-P0.5.B-01`, no AI Verification, no human unit approval, no code, test or build. Registration is not execution authorization and nothing chains.
+- **The exact future command the operator may issue (not issued by this record):**
+
+```
+Execute REM-P0.5.B-01
+```
+
+  After it, the lifecycle is AI Verification and then a separate `Approve REM-P0.5.B-01`. Its execution-time preflight (clean tree apart from `.vscode/settings.json`, a passing baseline `mvn clean test`) belongs to that command, not to this registration.
+- **Unchanged:** no capability gate approved or reopened (Gate P0.5 stays as approved 2026-10-08); `REM-P0.6.C-05` stays HUMAN APPROVAL PENDING; D-38 and D-40 stay open; no source gap or Section S row closed.
