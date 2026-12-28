@@ -58,3 +58,5 @@ PRODUCT OWNER DECISIONS ON RECORD: P1, S3-P2, UNIT CLASS (REM-P0.5.B-01, provisi
 
 
 **S4-41 — plan-amendment decision recorded (2026-12-28):** the Product Owner selected *Approve (record only)* for `EAIOC-s3-proposed-execution-plan-patch-S4-40.diff` (see the canonical decision packet). The amendment is approved but **not applied**; the plan stays v1.1.57; `REM-P0.5.B-01` is **not registered**; no `Execute` exists. The "PLAN-AMENDMENT APPROVAL: PENDING" line in section 3 is the state as of S4-40 and is superseded by this note.
+
+**S4-42 — registration step (2026-12-28):** the stale "awaiting approval" wording in the patch is replaced by the post-application plan text (REGISTERED / NOT EXECUTED / NOT EXECUTION-AUTHORIZED); the amendment is Product Owner approved and is applied to `docs/execution-plan.md` in the separate S4-42 plan commit (v1.1.58). The "Registration state: PROPOSED — NOT REGISTERED" row of section 2 is the S4-39 state and is superseded by plan §18.14.11 once that commit exists. No `Execute` has been issued.
