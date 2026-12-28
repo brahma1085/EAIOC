@@ -385,6 +385,9 @@ class PromptAssemblerTest {
         ControlPlaneRequest request = dedupRequest(user, null, null, true, "tenant-pa");
         AssembledPrompt out = assembleWith(null, null, null, request);
         assertEquals(user, out.volatileSuffix());
+        // nothing was suppressed, so no honoured-bypass field is claimed
+        assertFalse(logLines().stream().filter(l -> l.contains("PROMPT_ASSEMBLED")).findFirst().orElseThrow()
+            .contains("bypassed"));
     }
 
     @Test

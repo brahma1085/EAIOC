@@ -199,7 +199,8 @@ public final class PromptAssembler {
 
         AssembledPrompt result = new AssembledPrompt(
             cacheablePrefix.toString(), semiStableRegion.toString(), volatileSuffix.toString(), tokenCount);
-        logAssembled(request, result, decision, bypassed);
+        // the field records an HONOURED bypass: it appears only when a stage was configured and was suppressed
+        logAssembled(request, result, decision, bypassed && eliminator != null);
         publish(decision);
         return result;
     }
