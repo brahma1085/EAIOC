@@ -2795,3 +2795,18 @@ Execute REM-P0.1.D-01
 ```
 
 - **Unchanged:** no provider or Anthropic adapter approval; D-38 and D-40 open; `REM-P0.6.C-05` HUMAN APPROVAL PENDING; the Single-Provider End-to-End Vertical Slice not started and not execution-authorized; no capability gate approved or reopened; no source gap or Section S row closed.
+
+### Registered unit — `REM-P0.1.D-01` — pre-execution decisions recorded; NOT EXECUTED; NOT EXECUTION-AUTHORIZED (plan v1.1.63, 2026-12-29)
+
+*Additive note. The governing record is `docs/execution-plan.md` §18.14.13 and its v1.1.63 correction-history entry; on any difference the plan wins.*
+
+- **Title now: "Execution Evidence Line and Usage-Provenance Labelling"** (same ID `REM-P0.1.D-01`, same anchor `EXE-P0.1.D`, same scope). The earlier title is history. Status: **REGISTERED — PRE-EXECUTION DECISIONS RECORDED — NOT EXECUTED — NOT EXECUTION-AUTHORIZED. `Execute instruction: NOT RECEIVED.`**
+- **Recorded decisions (Product Owner, 2026-12-29, all accepted as recommended):** §18.14.13 PD-1 to PD-6, the H-R1 prefix disposition for this registration only, the title change and the test-safety constraint. The Architect preflight (APPROVED WITH CONDITIONS — NO BLOCKER) is carried forward, not repeated. The full wording and the nine Architect conditions are in the plan; this runbook does not restate or widen them.
+- **Before any `Execute`:** the operator confirms a safe test harness (no uncontrolled external egress; loopback tests only as needed; `JdkHttpTransportEvidenceTest` and loopback-listener tests not silently skipped or excluded). The baseline `mvn -o clean test` belongs to the Execute workflow and was not run by this record.
+- **The exact future command the operator may issue (not issued by this record):**
+
+```
+Execute REM-P0.1.D-01
+```
+
+- **Unchanged:** no provider or Anthropic adapter approval, credential, live call or spend; D-38 and D-40 open; `REM-P0.6.C-05` HUMAN APPROVAL PENDING; the Single-Provider End-to-End Vertical Slice not started and not execution-authorized; no capability gate approved or reopened; no source gap or Section S row closed.
