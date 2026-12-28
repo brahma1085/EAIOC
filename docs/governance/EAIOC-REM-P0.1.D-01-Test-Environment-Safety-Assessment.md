@@ -93,3 +93,41 @@ No test, Maven, build or runtime; no network connection, DNS lookup, ping or soc
 `PROVIDER / CREDENTIAL / SPEND: NOT USED OR AUTHORIZED`
 `D-38 / D-40 / C-05: UNCHANGED`
 `WHOLE-PRODUCT AUDIT: NOT REPEATED`
+
+
+---
+
+## Addendum (2026-12-29) — Option (i) decision and environment-control findings
+
+**Decisions and state.** The Product Owner accepted **Option (i)** for the one named test only; it is recorded in `docs/execution-plan.md` §18.14.13 (v1.1.64) with the exact result handling. No other test has a skip allowance. Nothing here is an `Execute`. Unit status unchanged: REGISTERED — NOT EXECUTED — NOT EXECUTION-AUTHORIZED. Section 6 above is resolved by this decision; the rest of this note's findings stand.
+
+**A. Docker local state (read-only; observed 2026-12-29).** `docker version` reports client 29.7.2 and **no server**: the daemon pipe (`dockerDesktopLinuxEngine`) does not exist, and no Docker Desktop process is running. I did not start Docker Desktop. Because the daemon is unavailable, **local images were not listed and no image was inspected or run**; whether a local image with JDK 25 and Maven 3.9.9 exists is **unknown**. The `--network none` evidence (only `lo` present) was therefore **not obtained**. No pull, build or mount was attempted. **Docker harness: NOT AVAILABLE as found.**
+
+**B. Windows Firewall fallback (read-only inspection only; no rule created).**
+- Exact Java executable Maven uses: `C:\Program Files\Java\jdk-25\bin\java.exe` (exists; product version 25.0.1.0; `JAVA_HOME` points to `C:\Program Files\Java\jdk-25`). Surefire forks the JVM of the running Maven, which on this machine is that executable (inference; confirm with the Surefire report's `java.home` at run time).
+- No outbound rule exists for that program, and no rule named `EAIOC*` exists. Profiles are enabled with default outbound `NotConfigured`. The current shell is **not elevated**.
+- **Justified?** A reversible rule is **expressible** (a block rule with explicit remote-address ranges that omit `127.0.0.0/8` and `::1`), but three points are **not verified on this host** and so the rule is **not yet justified as safe**: (1) that the range syntax is accepted for both IPv4 and IPv6 in one rule; (2) that Windows Firewall leaves loopback traffic untouched in the way assumed (the documented precedence that an explicit block overrides an allow rule is cited from general Windows documentation, not verified here); (3) the effective result for the named test (an immediate error rather than a timeout would make it self-skip). Result for this task: **`NO SAFE HOST-FIREWALL CONFIGURATION CONFIRMED`.**
+
+**Proposal only — not executed, requires an elevated PowerShell session and a separate explicit operator approval.**
+```
+# create (unique name; scope = exactly this java.exe; blocks every non-loopback IPv4 and IPv6 destination; does not touch defaults, profiles, adapters or routes)
+New-NetFirewallRule -DisplayName 'EAIOC-D01-NoEgress-Java25' -Direction Outbound -Action Block `
+  -Program 'C:\Program Files\Java\jdk-25\bin\java.exe' -Profile Any -Enabled True `
+  -RemoteAddress @('0.0.0.0-126.255.255.255','128.0.0.0-255.255.255.255','::-::','::2-ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff')
+# inspect (read-only): rule, program scope, address scope
+Get-NetFirewallRule -DisplayName 'EAIOC-D01-NoEgress-Java25' | Format-List DisplayName,Direction,Action,Enabled,Profile
+Get-NetFirewallRule -DisplayName 'EAIOC-D01-NoEgress-Java25' | Get-NetFirewallApplicationFilter | Format-List Program
+Get-NetFirewallRule -DisplayName 'EAIOC-D01-NoEgress-Java25' | Get-NetFirewallAddressFilter | Format-List RemoteAddress
+# rollback (either)
+Disable-NetFirewallRule -DisplayName 'EAIOC-D01-NoEgress-Java25'
+Remove-NetFirewallRule  -DisplayName 'EAIOC-D01-NoEgress-Java25'
+```
+If `New-NetFirewallRule` rejects any range, or the inspection does not show exactly this scope, the operator removes the rule and reports; the loopback exemption is not approximated. The rule also blocks the machine's own non-loopback addresses and every other use of that `java.exe` while it is enabled.
+
+**C. Recommended single harness and limits.** None confirmed. Candidates, in order: (1) Docker `--network none` (preferred, if the operator starts Docker Desktop and a local JDK 25 + Maven 3.9.9 image already exists; preparing one needs a separate network decision); a Linux container differs from the Windows baselines, so results are compared by exact test identity and the run is not claimed OS-equivalent; (2) the firewall rule above (host-wide for that `java.exe`; elevation required).
+
+**D. Configured / enforced / demonstrated.** Configured: none. Enforced: none (no rule exists; no daemon). Behaviorally demonstrated: none. After an operator creates the rule: *configured* once the creation command succeeds; *enforced* only when the read-only inspection above shows the rule enabled with exactly the stated program and address scope; *behaviorally demonstrated* only by a separately authorized check, because the named test's pass (`ConnectionNotEstablishedException`) is ambiguous (it also occurs with no block when a packet is silently dropped), while its self-skip proves only that the connection failed with another error, and a no-exception skip proves the block failed.
+
+**E. Later baseline profile (not run; for the separate Execute).** Docker route: `docker run --rm --pull=never --network none` with the repository mounted only at Execute time as the working tree (`/workspace/control_plane`), only the Maven repository cache mounted (assess whether it must be writable for offline metadata), no `settings.xml`, no home directory, no Docker socket or host networking, no provider or secret environment variables, then exactly `mvn -o clean test`. Firewall route: operator creates and inspects the rule, then exactly `mvn -o clean test` from `control_plane` on the host. In both: no `-DskipTests`, `-DskipITs`, excludes, tags, profiles or renamed tests; capture the Maven summary and every Surefire XML; list every skip by class, method and reason; show that each loopback-listener class executed and passed; stop if dependencies are missing offline (no download), if isolation is not active, or if a non-loopback interface is reachable; if Maven fails, start no implementation.
+
+**F. Status.** `NO SAFE HARNESS CONFIRMED — ONE SPECIFIC ENVIRONMENT DECISION REQUIRED`: choose route (1) (operator starts Docker Desktop and reports local images; image preparation, if needed, needs its own network decision) or route (2) (operator approves the firewall proposal for application from an elevated session). No test, Maven, build, external network, firewall change, provider call, credential or spend activity occurred in this task.
