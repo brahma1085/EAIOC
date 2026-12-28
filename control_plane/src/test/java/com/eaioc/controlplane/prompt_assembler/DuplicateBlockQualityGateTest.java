@@ -164,7 +164,7 @@ class DuplicateBlockQualityGateTest {
     // ------------------------------------------------------------------ the decision through the assembler
 
     @Test
-    void decision_applied_carriesOriginalAppliedAndLocalMeasurement() {
+    void decision_applied_carriesStatusAndLocalMeasurement_noRequestText() {
         String text = A + "\n\n" + B + "\n\n" + A;
         ControlPlaneRequest req = request(text, null, null);
         SanitizerOutput sanitized = new Sanitizer().sanitize(req);
@@ -176,14 +176,13 @@ class DuplicateBlockQualityGateTest {
         assertEquals("tenant-qg", d.tenantId());
         assertEquals("req-qg-1", d.requestId());
         assertTrue(d.applied());
-        assertEquals(text, d.originalText(), "the original input stays recoverable");
-        assertEquals(A + "\n\n" + B, d.appliedText());
+        assertEquals(text, sanitized.sanitizedInput(), "the original input stays recoverable from the SanitizerOutput");
+        assertEquals(A + "\n\n" + B, out.prompt().volatileSuffix());
         assertEquals(1, d.removedBlocks());
         assertEquals(sanitized.tokenCountPost(), d.tokensBefore());
-        assertEquals(COUNTER.countTokens(d.appliedText()), d.tokensAfter());
+        assertEquals(COUNTER.countTokens(out.prompt().volatileSuffix()), d.tokensAfter());
         assertTrue(d.tokensSaved() > 0);
         assertEquals(sanitized.counter(), d.counter(), "the counts name the tokenizer that produced them");
-        assertEquals(d.appliedText(), out.prompt().volatileSuffix());
         assertEquals(d.tokensAfter(), out.prompt().finalTokenCount());
     }
 
@@ -199,10 +198,11 @@ class DuplicateBlockQualityGateTest {
     void decision_noDuplicates_isAnExactNoOp() {
         ControlPlaneRequest req = request(A + "\n\n" + B, null, null);
         SanitizerOutput sanitized = new Sanitizer().sanitize(req);
-        DuplicateBlockDecision d = run(REAL, COUNTER, req, sanitized).decision();
+        Out out = run(REAL, COUNTER, req, sanitized);
+        DuplicateBlockDecision d = out.decision();
 
         assertEquals(DuplicateBlockDecision.Status.NO_DUPLICATES, d.status());
-        assertSame(d.originalText(), d.appliedText());
+        assertEquals(sanitized.sanitizedInput(), out.prompt().volatileSuffix());
         assertEquals(0, d.tokensSaved());
     }
 
@@ -228,10 +228,12 @@ class DuplicateBlockQualityGateTest {
             }
         };
         ControlPlaneRequest req = request(A + "\n\n" + A, null, null);
-        DuplicateBlockDecision d = run(REAL, other, req, new Sanitizer().sanitize(req)).decision();
+        SanitizerOutput sanitizedMismatch = new Sanitizer().sanitize(req);
+        Out outMismatch = run(REAL, other, req, sanitizedMismatch);
+        DuplicateBlockDecision d = outMismatch.decision();
 
         assertEquals(DuplicateBlockDecision.Status.REJECTED_COUNTER_MISMATCH, d.status());
-        assertEquals(d.originalText(), d.appliedText());
+        assertEquals(sanitizedMismatch.sanitizedInput(), outMismatch.prompt().volatileSuffix());
         assertEquals(0, d.tokensSaved(), "a rejected optimization is never reported as a saving");
     }
 
@@ -239,11 +241,13 @@ class DuplicateBlockQualityGateTest {
     void decision_rejected_whenNoTokenSavingIsDemonstrated() {
         TokenCounter inflated = fixedCountCounter(1_000_000);
         ControlPlaneRequest req = request(A + "\n\n" + A, null, null);
-        DuplicateBlockDecision d = run(REAL, inflated, req, new Sanitizer().sanitize(req)).decision();
+        SanitizerOutput sanitizedInflated = new Sanitizer().sanitize(req);
+        Out outInflated = run(REAL, inflated, req, sanitizedInflated);
+        DuplicateBlockDecision d = outInflated.decision();
 
         assertEquals(DuplicateBlockDecision.Status.REJECTED_NO_SAVING, d.status());
         assertEquals(0, d.removedBlocks(), "nothing was removed from the applied text");
-        assertEquals(d.originalText(), d.appliedText());
+        assertEquals(sanitizedInflated.sanitizedInput(), outInflated.prompt().volatileSuffix());
         assertEquals(0, d.tokensSaved());
     }
 
@@ -311,17 +315,18 @@ class DuplicateBlockQualityGateTest {
     }
 
     @Test
-    void protectedInstructionText_isNeverRemovedOrAltered_andNotPartOfTheOptimizedInput() {
+    void protectedInstructionText_isNeverRemovedOrAltered_andIsNeverASeed() {
         ControlPlaneRequest req = request(POLICY + "\n\n" + A + "\n\n" + A,
             instruction(POLICY, InstructionContext.Type.SYSTEM), instruction(C, InstructionContext.Type.DEVELOPER));
         SanitizerOutput sanitized = new Sanitizer().sanitize(req);
         Out out = run(REAL, COUNTER, req, sanitized);
 
         assertEquals(DuplicateBlockDecision.Status.APPLIED, out.decision().status());
-        assertEquals(2, out.decision().removedBlocks(), "the user copy of the policy and one duplicate A");
+        // S3-A5 "seed none": the user copy of the protected text is retained; only the user's own duplicate goes
+        assertEquals(1, out.decision().removedBlocks(), "only the duplicate A; protected text is never a seed");
         assertEquals(POLICY + "\n\n" + C, out.prompt().cacheablePrefix(), "system + developer text byte-identical");
         assertEquals(1, count(out.prompt().cacheablePrefix(), POLICY));
-        assertFalse(out.decision().appliedText().contains(POLICY));
+        assertEquals(POLICY + "\n\n" + A, out.prompt().volatileSuffix(), "the user's copy of POLICY is retained");
     }
 
     @Test

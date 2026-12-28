@@ -76,7 +76,7 @@ class DuplicateBlockEliminationTest {
     }
 
     @Test
-    void nearDuplicates_areNotRemoved_onlyExactAfterWhitespaceCollapsing() {
+    void nearDuplicates_areNotRemoved_onlyExactMatchesIgnoringLineEndingsAndTrailingWhitespace() {
         String a = "The deployment failed because the migration step timed out after thirty seconds.";
         String near = "The deployment failed because the migration step timed out after forty seconds.";
         String joined = a + "\n\n" + near;
@@ -133,7 +133,8 @@ class DuplicateBlockEliminationTest {
         assertEquals(POLICY, optimized.cacheablePrefix(), "the system instruction is byte-for-byte unchanged");
         assertEquals(baseline.cacheablePrefix(), optimized.cacheablePrefix());
         assertEquals(1, count(optimized.volatileSuffix(), STACK), "the repeated block appears once");
-        assertEquals(0, count(optimized.volatileSuffix(), POLICY), "the user copy of the instruction is dropped");
+        // S3-A5 seed none (REM-P0.5.B-01): the user's own copy of the instruction text is retained, never dropped
+        assertEquals(1, count(optimized.volatileSuffix(), POLICY), "the user copy of the instruction is retained");
         assertTrue(optimized.finalTokenCount() < baseline.finalTokenCount());
     }
 
@@ -224,14 +225,22 @@ class DuplicateBlockEliminationTest {
     }
 
     @Test
-    void crlfAndTabVariants_ofTheSameBlock_areDuplicates() {
+    void boundary_39and40CollapsedCharacters() {
+        String b39 = "a".repeat(39);
+        String b40 = "b".repeat(40);
+        assertEquals(0, ELIMINATOR.apply(b39 + "\n\n" + b39, List.of()).removedBlocks(), "39 is never eligible");
+        assertEquals(1, ELIMINATOR.apply(b40 + "\n\n" + b40, List.of()).removedBlocks(), "40 is eligible");
+    }
+
+    @Test
+    void crlfAndLfVariants_ofTheSameBlock_areDuplicates() {
         String crlf = "Line one of a block that is long enough\r\nline two of the same block continues here";
         String lf = "Line one of a block that is long enough\nline two of the same block continues here";
         assertEquals(1, ELIMINATOR.apply(crlf + "\n\n" + lf, List.of()).removedBlocks());
     }
 
     @Test
-    void assembler_developerInstructionAlsoSeedsTheComparison_andInstructionsStayIntact() {
+    void assembler_developerInstruction_isNeverASeed_theUserCopyIsRetained_andInstructionsStayIntact() {
         ControlPlaneRequest req = request(POLICY + "\n\n" + ASK, null,
             instruction(POLICY, InstructionContext.Type.DEVELOPER, InstructionContext.Stability.STABLE));
         SanitizerOutput sanitized = new Sanitizer().sanitize(req);
@@ -239,7 +248,7 @@ class DuplicateBlockEliminationTest {
             .assemble(req, sanitized, BudgetEnforcementResult.ok());
 
         assertEquals(POLICY, out.cacheablePrefix());
-        assertEquals(0, count(out.volatileSuffix(), POLICY));
+        assertEquals(1, count(out.volatileSuffix(), POLICY), "seed none: the user copy of protected text is retained");
         assertEquals(1, count(out.volatileSuffix(), ASK));
     }
 
@@ -384,8 +393,8 @@ class DuplicateBlockEliminationTest {
                 STACK + "\n\n" + ctxA + "\n\n" + STACK + "\n\n" + ASK + "\n\n" + STACK, null, 2),
             new Case("history re-sent twice (3 blocks x2)",
                 h + "\n\n" + ctxA + "\n\n" + ASK + "\n\n" + h + "\n\n" + ctxA + "\n\n" + ASK, null, 3),
-            new Case("instruction repeated in user input",
-                POLICY + "\n\n" + h + "\n\n" + ASK, policy, 1),
+            new Case("instruction repeated in user input (seed none: retained, no-op)",
+                POLICY + "\n\n" + h + "\n\n" + ASK, policy, 0),
             new Case("no redundancy (no-op)", h + "\n\n" + ctxA + "\n\n" + ASK, null, 0),
             new Case("short repeats only (no-op)", "OK\n\n---\n\nOK\n\n---\n\n" + ASK, null, 0),
             new Case("near-duplicates (no-op)",
@@ -410,7 +419,8 @@ class DuplicateBlockEliminationTest {
             String optText = flatten(opt);
             int baseTokens = COUNTER.countTokens(baseText);
             int optTokens = COUNTER.countTokens(optText);
-            DuplicateBlockEliminator.Result r = ELIMINATOR.apply(c.userInput(), protectedOf(c.system()));
+            // the assembler seeds no protected text (S3-A5), so the expected count is computed with an empty seed
+            DuplicateBlockEliminator.Result r = ELIMINATOR.apply(c.userInput(), List.of());
 
             // reproducible: the same input yields the same output
             assertEquals(optText, flatten(optimizedAssembler.assemble(req, sanitized, BudgetEnforcementResult.ok())));

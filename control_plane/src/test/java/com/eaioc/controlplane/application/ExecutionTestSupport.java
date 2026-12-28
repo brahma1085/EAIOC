@@ -129,6 +129,12 @@ final class ExecutionTestSupport {
     }
 
     static ControlPlaneRequest request(String requestId, String tenantId, String userInput, BudgetConstraints budget) {
+        return request(requestId, tenantId, userInput, budget, false);
+    }
+
+    /** As above with the caller's {@code bypass_optimization} flag set as given (REM-P0.5.B-01 tests). */
+    static ControlPlaneRequest request(
+            String requestId, String tenantId, String userInput, BudgetConstraints budget, boolean bypassOptimization) {
         InstructionContext systemContext = new InstructionContext(
             SECURITY_INSTRUCTION, InstructionContext.Type.SYSTEM, InstructionContext.Stability.STABLE, 8, null);
         return new ControlPlaneRequest(
@@ -141,7 +147,7 @@ final class ExecutionTestSupport {
             budget,
             new SecurityClassification(SecurityClassification.Level.INTERNAL, false, null, null),
             null, null,
-            false,
+            bypassOptimization,
             Map.of(), NOW, null);
     }
 

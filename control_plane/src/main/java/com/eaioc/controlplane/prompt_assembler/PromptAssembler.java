@@ -5,7 +5,6 @@ import com.eaioc.controlplane.core.schemas.InstructionContext;
 import com.eaioc.controlplane.pipeline.t1_context.sanitizer.SanitizerOutput;
 import com.eaioc.controlplane.pipeline.t1_context.sanitizer.TokenCounter;
 import com.eaioc.controlplane.policy.context_policy.BudgetEnforcementResult;
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -110,6 +109,10 @@ public final class PromptAssembler {
 
     private static final Logger LOG = LoggerFactory.getLogger(PromptAssembler.class);
 
+    /** The text used downstream plus its content-free decision (the decision itself carries no text). */
+    private record Attempt(DuplicateBlockDecision decision, String text) {
+    }
+
     /** Optional context optimization; {@code null} means none (the original behavior). */
     private final DuplicateBlockEliminator eliminator;
     private final TokenCounter counter;
@@ -130,9 +133,10 @@ public final class PromptAssembler {
     }
 
     /**
-     * As above, and every duplicate-block {@link DuplicateBlockDecision} (applied, rejected, failed open, with
-     * the original text and local token counts) is also handed to {@code decisionSink}, so an operator, a test
-     * or a later measurement layer can inspect it. A failing sink never affects the request.
+     * As above, and every duplicate-block {@link DuplicateBlockDecision} (applied, rejected, failed open; a
+     * content-free record with local token counts) is also handed to {@code decisionSink}, so an operator, a test
+     * or a later measurement layer can inspect it. The record is published when assembly completes, before the
+     * post-assembly budget gate: "applied" never means admitted or sent. A failing sink never affects the request.
      */
     public PromptAssembler(
             DuplicateBlockEliminator eliminator, TokenCounter counter, DuplicateBlockDecisionSink decisionSink) {
@@ -162,6 +166,12 @@ public final class PromptAssembler {
         Objects.requireNonNull(sanitized, "sanitized");
         Objects.requireNonNull(budgetResult, "budgetResult");
 
+        // REM-P0.5.B-01 / S3-A7: the caller's bypass flag is honoured before any stage work. When set, there is no
+        // decide(), no eliminator, no counter, no decision and no sink publication, and the prompt equals the
+        // stage-absent prompt. It suppresses only this optimization: the Sanitizer, admission, both budget gates
+        // and output controls are other components and always run. No failure path re-enables the stage.
+        final boolean bypassed = request.bypassOptimization();
+
         StringBuilder cacheablePrefix = new StringBuilder();
         StringBuilder semiStableRegion = new StringBuilder();
         StringBuilder volatileSuffix = new StringBuilder();
@@ -175,9 +185,10 @@ public final class PromptAssembler {
         String userText = sanitized.sanitizedInput();
         int userTokens = sanitized.tokenCountPost();
         DuplicateBlockDecision decision = null;
-        if (eliminator != null) {
-            decision = decide(request, sanitized);
-            userText = decision.appliedText();
+        if (eliminator != null && !bypassed) {
+            Attempt attempt = decide(request, sanitized);
+            decision = attempt.decision();
+            userText = attempt.text();
             userTokens = decision.tokensAfter();
         }
         append(volatileSuffix, userText);
@@ -188,7 +199,7 @@ public final class PromptAssembler {
 
         AssembledPrompt result = new AssembledPrompt(
             cacheablePrefix.toString(), semiStableRegion.toString(), volatileSuffix.toString(), tokenCount);
-        logAssembled(request, result, decision);
+        logAssembled(request, result, decision, bypassed);
         publish(decision);
         return result;
     }
@@ -200,20 +211,17 @@ public final class PromptAssembler {
      * ({@code FAILED_OPEN}, original input and count, WARN). Local token estimates only: never provider-billed
      * and not a net saving (the eliminator's own overhead is not measured here).
      */
-    private DuplicateBlockDecision decide(ControlPlaneRequest request, SanitizerOutput sanitized) {
+    private Attempt decide(ControlPlaneRequest request, SanitizerOutput sanitized) {
         String original = sanitized.sanitizedInput();
         int before = sanitized.tokenCountPost();
         try {
             if (!counter.identity().equals(sanitized.counter())) {
                 return keep(DuplicateBlockDecision.Status.REJECTED_COUNTER_MISMATCH, "counter_mismatch", request, sanitized);
             }
-            List<String> protectedTexts = new ArrayList<>();
-            if (request.systemContext() != null) {
-                protectedTexts.add(request.systemContext().content());
-            }
-            if (request.developerContext() != null) {
-                protectedTexts.add(request.developerContext().content());
-            }
+            // S3-A5 "seed none": protected system/developer text is never an input to removal, so a user block that
+            // equals or quotes it is retained and the protected text stays byte-identical and un-reordered. The
+            // eliminator and gate keep their seed parameter as a capability this assembler does not use.
+            List<String> protectedTexts = List.of();
             DuplicateBlockEliminator.Result r = eliminator.apply(original, protectedTexts);
             if (r.removedBlocks() == 0) {
                 return keep(DuplicateBlockDecision.Status.NO_DUPLICATES, "no_eligible_duplicate", request, sanitized);
@@ -226,8 +234,8 @@ public final class PromptAssembler {
             if (after >= before) { // only a demonstrated token saving is applied
                 return keep(DuplicateBlockDecision.Status.REJECTED_NO_SAVING, "no_token_saving", request, sanitized);
             }
-            return new DuplicateBlockDecision(DuplicateBlockDecision.Status.APPLIED, "applied", original, r.text(),
-                r.removedBlocks(), before, after, sanitized.counter(), request.tenantId(), request.requestId());
+            return new Attempt(new DuplicateBlockDecision(DuplicateBlockDecision.Status.APPLIED, "applied",
+                r.removedBlocks(), before, after, sanitized.counter(), request.tenantId(), request.requestId()), r.text());
         } catch (RuntimeException e) {
             // fail-open: an optimization failure never rejects an authorized request; keep the original input
             LOG.warn(
@@ -237,17 +245,16 @@ public final class PromptAssembler {
                     + "fields={}",
                 request.tenantId(), request.requestId(), request.correlationId(), UUID.randomUUID(),
                 Map.of("exception_class", e.getClass().getSimpleName()));
-            return new DuplicateBlockDecision(DuplicateBlockDecision.Status.FAILED_OPEN, e.getClass().getSimpleName(),
-                original, original, 0, before, before, sanitized.counter(),
-                request.tenantId(), request.requestId());
+            return new Attempt(new DuplicateBlockDecision(DuplicateBlockDecision.Status.FAILED_OPEN, e.getClass().getSimpleName(),
+                0, before, before, sanitized.counter(), request.tenantId(), request.requestId()), original);
         }
     }
 
-    private static DuplicateBlockDecision keep(
+    private static Attempt keep(
             DuplicateBlockDecision.Status status, String reason, ControlPlaneRequest request, SanitizerOutput sanitized) {
-        return new DuplicateBlockDecision(status, reason, sanitized.sanitizedInput(), sanitized.sanitizedInput(),
+        return new Attempt(new DuplicateBlockDecision(status, reason,
             0, sanitized.tokenCountPost(), sanitized.tokenCountPost(), sanitized.counter(),
-            request.tenantId(), request.requestId());
+            request.tenantId(), request.requestId()), sanitized.sanitizedInput());
     }
 
     /**
@@ -258,19 +265,20 @@ public final class PromptAssembler {
      * decision ({@code dedup_status}, reason code, local token counts and tokenizer); never content.
      */
     private static void logAssembled(
-            ControlPlaneRequest request, AssembledPrompt result, DuplicateBlockDecision decision) {
+            ControlPlaneRequest request, AssembledPrompt result, DuplicateBlockDecision decision, boolean bypassed) {
         Map<String, Object> fields = new LinkedHashMap<>();
         fields.put("final_token_count", result.finalTokenCount());
+        if (bypassed) {
+            fields.put("bypassed", true); // content-free; the only record of an honoured bypass (S3-A7)
+        }
         if (decision != null) {
             fields.put("dedup_status", decision.status().name());
             fields.put("dedup_reason", decision.reason());
             fields.put("dedup_tokens_before_local", decision.tokensBefore());
             fields.put("dedup_tokens_after_local", decision.tokensAfter());
             fields.put("dedup_counter", decision.counter().counterId() + "@" + decision.counter().counterVersion());
-            if (decision.applied()) {
-                fields.put("dedup_removed_blocks", decision.removedBlocks());
-                fields.put("dedup_tokens_saved", decision.tokensSaved());
-            }
+            // No realized-savings field is emitted here (S3-A6): this line is written before the post-assembly
+            // budget gate, so "saved"/"removed" would claim an outcome the request may never reach.
         }
         LOG.info(
             "event_type=PROMPT_ASSEMBLED component_id=PROMPT-ASSEMBLER "

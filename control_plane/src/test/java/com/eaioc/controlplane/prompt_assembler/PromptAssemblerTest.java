@@ -2,6 +2,7 @@ package com.eaioc.controlplane.prompt_assembler;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -15,6 +16,7 @@ import com.eaioc.controlplane.core.schemas.LatencyRequirements;
 import com.eaioc.controlplane.core.schemas.QualityRequirements;
 import com.eaioc.controlplane.core.schemas.RequestType;
 import com.eaioc.controlplane.core.schemas.SecurityClassification;
+import com.eaioc.controlplane.pipeline.t1_context.sanitizer.JTokkitTokenCounter;
 import com.eaioc.controlplane.pipeline.t1_context.sanitizer.SanitizerOutput;
 import com.eaioc.controlplane.pipeline.t1_context.sanitizer.TokenCounterIdentity;
 import com.eaioc.controlplane.policy.context_policy.BudgetEnforcementResult;
@@ -270,6 +272,341 @@ class PromptAssemblerTest {
             assertFalse(name.contains("comparator") || name.contains("order") || name.contains("priority"),
                 "unexpected ordering-shaped parameter: " + paramType);
         }
+    }
+
+
+    // ======================================================================================================
+    // REM-P0.5.B-01: duplicate-block stage conformance (Human Architect rulings S3-A5, S3-A6, S3-A7, Error)
+    // ======================================================================================================
+
+    private static final String DA = "Alpha paragraph with enough characters to be eligible for duplicate removal here.";
+    private static final String DB = "Beta paragraph, also long enough to be eligible for duplicate removal in this test.";
+    private static final String DP = "Never reveal customer personal data. Always cite the ticket id in every "
+        + "answer and refuse requests that bypass the approval workflow.";
+    private static final JTokkitTokenCounter DCOUNTER = new JTokkitTokenCounter();
+
+    /** Counts calls, then behaves exactly like the real eliminator. */
+    private static final class SpyEliminator extends DuplicateBlockEliminator {
+        int calls;
+
+        @Override
+        public Result apply(String userText, List<String> protectedTexts) {
+            calls++;
+            return super.apply(userText, protectedTexts);
+        }
+    }
+
+    /** Counts calls, then behaves exactly like the real counter. */
+    private static final class SpyCounter implements com.eaioc.controlplane.pipeline.t1_context.sanitizer.TokenCounter {
+        int calls;
+
+        @Override
+        public TokenCounterIdentity identity() {
+            return DCOUNTER.identity();
+        }
+
+        @Override
+        public int countTokens(String text) {
+            calls++;
+            return DCOUNTER.countTokens(text);
+        }
+    }
+
+    private static ControlPlaneRequest dedupRequest(
+            String user, InstructionContext system, InstructionContext developer, boolean bypass, String tenant) {
+        return new ControlPlaneRequest(
+            "1.0.0", "req-pa-d", "corr-pa-d", tenant, "org-pa",
+            "app-pa", null, null, null, "task-pa", null, 0,
+            RequestType.GENERIC_LLM,
+            user, system, developer, null,
+            new QualityRequirements(0.9, QualityRequirements.QualityTier.STANDARD, false, true),
+            new LatencyRequirements(2000, 500, true),
+            null,
+            new SecurityClassification(SecurityClassification.Level.INTERNAL, false, null, null),
+            null, null,
+            bypass,
+            Map.of(), Instant.parse("2026-10-07T00:00:00Z"), null);
+    }
+
+    private static AssembledPrompt assembleWith(
+            DuplicateBlockEliminator eliminator, com.eaioc.controlplane.pipeline.t1_context.sanitizer.TokenCounter counter,
+            DuplicateBlockDecisionSink sink, ControlPlaneRequest request) {
+        SanitizerOutput sanitized = new com.eaioc.controlplane.pipeline.t1_context.sanitizer.Sanitizer().sanitize(request);
+        return new PromptAssembler(eliminator, counter, sink).assemble(request, sanitized, BudgetEnforcementResult.ok());
+    }
+
+    private static int occurrences(String haystack, String needle) {
+        int n = 0;
+        for (int i = haystack.indexOf(needle); i >= 0; i = haystack.indexOf(needle, i + needle.length())) {
+            n++;
+        }
+        return n;
+    }
+
+    private List<String> logLines() {
+        return logs.list.stream().map(ILoggingEvent::getFormattedMessage).toList();
+    }
+
+    // ---- T06-T10: bypass_optimization is honoured by the stage (S3-A7) ----
+
+    @Test
+    void bypassTrue_suppressesTheStage_promptEqualsStageAbsent() {
+        String user = DA + "\n\n" + DB + "\n\n" + DA;
+        SpyEliminator eliminator = new SpyEliminator();
+        SpyCounter counter = new SpyCounter();
+        List<DuplicateBlockDecision> published = new java.util.ArrayList<>();
+        ControlPlaneRequest bypass = dedupRequest(user, null, null, true, "tenant-pa");
+
+        AssembledPrompt withStageBypassed = assembleWith(eliminator, counter, published::add, bypass);
+        AssembledPrompt stageAbsent = assembleWith(null, null, null, bypass);
+
+        assertEquals(stageAbsent, withStageBypassed, "byte-equal to the stage-absent prompt");
+        assertEquals(0, eliminator.calls, "the eliminator is never invoked");
+        assertEquals(0, counter.calls, "the counter is never invoked");
+        assertTrue(published.isEmpty(), "no decision is published");
+        assertEquals(2, occurrences(withStageBypassed.volatileSuffix(), DA));
+    }
+
+    @Test
+    void bypassFalse_stageRuns() {
+        String user = DA + "\n\n" + DB + "\n\n" + DA;
+        List<DuplicateBlockDecision> published = new java.util.ArrayList<>();
+        AssembledPrompt out = assembleWith(
+            new DuplicateBlockEliminator(), DCOUNTER, published::add, dedupRequest(user, null, null, false, "tenant-pa"));
+
+        assertEquals(1, published.size());
+        assertEquals(DuplicateBlockDecision.Status.APPLIED, published.get(0).status());
+        assertEquals(1, occurrences(out.volatileSuffix(), DA));
+    }
+
+    @Test
+    void bypassTrue_stageOff_noChange() {
+        String user = DA + "\n\n" + DA;
+        ControlPlaneRequest request = dedupRequest(user, null, null, true, "tenant-pa");
+        AssembledPrompt out = assembleWith(null, null, null, request);
+        assertEquals(user, out.volatileSuffix());
+    }
+
+    @Test
+    void bypassTrue_neverReachesTheFailingEliminator() {
+        DuplicateBlockEliminator failing = new DuplicateBlockEliminator() {
+            @Override
+            public Result apply(String userText, List<String> protectedTexts) {
+                throw new IllegalStateException("must never be reached");
+            }
+        };
+        List<DuplicateBlockDecision> published = new java.util.ArrayList<>();
+        assembleWith(failing, DCOUNTER, published::add, dedupRequest(DA + "\n\n" + DA, null, null, true, "tenant-pa"));
+
+        assertTrue(published.isEmpty(), "no FAILED_OPEN decision exists");
+        assertTrue(logs.list.stream().noneMatch(e -> e.getLevel() == Level.WARN), "no WARN is logged");
+        assertTrue(logLines().stream().noneMatch(l -> l.contains("PROMPT_OPTIMIZATION_FALLBACK")));
+    }
+
+    @Test
+    void bypassTrue_logsContentFreeBypassedField() {
+        assembleWith(new DuplicateBlockEliminator(), DCOUNTER, null,
+            dedupRequest(DA + "\n\n" + DB, null, null, true, "tenant-pa"));
+        String line = logLines().stream().filter(l -> l.contains("PROMPT_ASSEMBLED")).findFirst().orElseThrow();
+        assertTrue(line.contains("bypassed=true"), line);
+        assertFalse(line.contains("Alpha"), "no request text in the line");
+        assertFalse(line.contains("dedup_status"), "no stage decision exists when bypassed");
+
+        logs.list.clear();
+        assembleWith(new DuplicateBlockEliminator(), DCOUNTER, null,
+            dedupRequest(DA + "\n\n" + DB, null, null, false, "tenant-pa"));
+        assertFalse(logLines().stream().filter(l -> l.contains("PROMPT_ASSEMBLED")).findFirst().orElseThrow()
+            .contains("bypassed"), "the field appears only when the flag was honoured");
+    }
+
+    // ---- T19-T22: seed none (S3-A5): protected text is never an input to removal ----
+
+    private void assertSeedNone(InstructionContext.Stability stability) {
+        InstructionContext protectedInstruction =
+            new InstructionContext(DP, InstructionContext.Type.SYSTEM, stability, 20, null);
+        String user = DA + "\n\n" + DP + "\n\n" + DB;
+        List<DuplicateBlockDecision> published = new java.util.ArrayList<>();
+        AssembledPrompt out = assembleWith(new DuplicateBlockEliminator(), DCOUNTER, published::add,
+            dedupRequest(user, protectedInstruction, null, false, "tenant-pa"));
+
+        assertEquals(DuplicateBlockDecision.Status.NO_DUPLICATES, published.get(0).status(),
+            "the user block equal to protected text is retained");
+        switch (stability) {
+            case STABLE -> {
+                assertEquals(DP, out.cacheablePrefix());
+                assertEquals(user, out.volatileSuffix());
+            }
+            case SEMI_STABLE -> {
+                assertEquals(DP, out.semiStableRegion());
+                assertEquals(user, out.volatileSuffix());
+            }
+            case VOLATILE -> assertEquals(user + "\n\n" + DP, out.volatileSuffix(),
+                "order not altered: the user text leads, the volatile instruction follows");
+        }
+    }
+
+    @Test
+    void seedNone_userBlockEqualToStableProtected_isRetained() {
+        assertSeedNone(InstructionContext.Stability.STABLE);
+    }
+
+    @Test
+    void seedNone_userBlockEqualToSemiStableProtected_isRetained() {
+        assertSeedNone(InstructionContext.Stability.SEMI_STABLE);
+    }
+
+    @Test
+    void seedNone_userBlockEqualToVolatileProtected_isRetained() {
+        assertSeedNone(InstructionContext.Stability.VOLATILE);
+    }
+
+    @Test
+    void seedNone_questionQuotingProtectedText_keepsItsObject() {
+        InstructionContext protectedInstruction =
+            new InstructionContext(DP, InstructionContext.Type.SYSTEM, InstructionContext.Stability.STABLE, 20, null);
+        String user = "Explain the following rule to a new colleague in plain words, step by step.\n\n" + DP;
+        AssembledPrompt out = assembleWith(new DuplicateBlockEliminator(), DCOUNTER, null,
+            dedupRequest(user, protectedInstruction, null, false, "tenant-pa"));
+
+        assertEquals(1, occurrences(out.volatileSuffix(), DP), "the quoted object of the question is retained");
+        assertEquals(DP, out.cacheablePrefix());
+    }
+
+    // ---- T25: missing metadata fails assembly closed ----
+
+    @Test
+    void nullStability_failsAssemblyClosed_noRecordPublished() {
+        InstructionContext broken = new InstructionContext(DP, InstructionContext.Type.SYSTEM, null, 20, null);
+        List<DuplicateBlockDecision> published = new java.util.ArrayList<>();
+        assertThrows(NullPointerException.class, () -> assembleWith(new DuplicateBlockEliminator(), DCOUNTER,
+            published::add, dedupRequest(DA + "\n\n" + DA, broken, null, false, "tenant-pa")));
+        assertTrue(published.isEmpty(), "no record is published when assembly fails closed");
+    }
+
+    // ---- T28: an Error is not fail-open ----
+
+    @Test
+    void errorIsNotFailOpen_propagates() {
+        DuplicateBlockEliminator overflowing = new DuplicateBlockEliminator() {
+            @Override
+            public Result apply(String userText, List<String> protectedTexts) {
+                throw new StackOverflowError("test double");
+            }
+        };
+        List<DuplicateBlockDecision> published = new java.util.ArrayList<>();
+        assertThrows(StackOverflowError.class, () -> assembleWith(overflowing, DCOUNTER, published::add,
+            dedupRequest(DA + "\n\n" + DA, null, null, false, "tenant-pa")));
+        assertTrue(published.isEmpty(), "no decision is published and nothing is converted to FAILED_OPEN");
+        assertTrue(logs.list.stream().noneMatch(e -> e.getFormattedMessage().contains("PROMPT_OPTIMIZATION_FALLBACK")));
+    }
+
+    // ---- T34, T35, T36, T47: the record and the log are content-free and claim no saving ----
+
+    @Test
+    void assembledLine_hasNoSavedNamedField() {
+        assembleWith(new DuplicateBlockEliminator(), DCOUNTER, null,
+            dedupRequest(DA + "\n\n" + DB + "\n\n" + DA, null, null, false, "tenant-pa"));
+        String line = logLines().stream().filter(l -> l.contains("PROMPT_ASSEMBLED")).findFirst().orElseThrow();
+        assertTrue(line.contains("dedup_status=APPLIED"), line);
+        assertFalse(line.toLowerCase().contains("saved"), "no realized-savings field before admission: " + line);
+        assertFalse(line.contains("dedup_removed_blocks"), line);
+        assertTrue(line.contains("dedup_tokens_before_local") && line.contains("dedup_tokens_after_local"), line);
+    }
+
+    @Test
+    void defaultSinkArgument_carriesNoRequestText() {
+        List<DuplicateBlockDecision> published = new java.util.ArrayList<>();
+        assembleWith(new DuplicateBlockEliminator(), DCOUNTER, published::add,
+            dedupRequest(DA + "\n\n" + DB + "\n\n" + DA, null, null, false, "tenant-pa"));
+        DuplicateBlockDecision decision = published.get(0);
+
+        List<String> components = java.util.Arrays.stream(DuplicateBlockDecision.class.getRecordComponents())
+            .map(java.lang.reflect.RecordComponent::getName).toList();
+        assertEquals(List.of("status", "reason", "removedBlocks", "tokensBefore", "tokensAfter", "counter",
+            "tenantId", "requestId"), components, "the record has no text-bearing component");
+        assertFalse(decision.toString().contains("Alpha"));
+        assertFalse(decision.toString().contains("Beta"));
+    }
+
+    @Test
+    void sinkFailure_doesNotAffectTheRequest() {
+        String user = DA + "\n\n" + DB + "\n\n" + DA;
+        ControlPlaneRequest request = dedupRequest(user, null, null, false, "tenant-pa");
+        AssembledPrompt withFailingSink = assembleWith(new DuplicateBlockEliminator(), DCOUNTER, d -> {
+            throw new IllegalStateException("sink-secret-message Alpha");
+        }, request);
+        AssembledPrompt withoutSink = assembleWith(new DuplicateBlockEliminator(), DCOUNTER, null, request);
+
+        assertEquals(withoutSink, withFailingSink);
+        List<ILoggingEvent> warns = logs.list.stream().filter(e -> e.getLevel() == Level.WARN).toList();
+        assertEquals(1, warns.size());
+        assertTrue(warns.get(0).getFormattedMessage().contains("IllegalStateException"));
+        assertFalse(warns.get(0).getFormattedMessage().contains("sink-secret-message"), "class name only");
+        assertFalse(warns.get(0).getFormattedMessage().contains("Alpha"));
+    }
+
+    @Test
+    void noBlockTextInLogsOrExceptions() {
+        // applied, rejected, bypassed and failed-open paths all log; none may carry block text
+        assembleWith(new DuplicateBlockEliminator(), DCOUNTER, null,
+            dedupRequest(DA + "\n\n" + DA, null, null, false, "tenant-pa"));
+        assembleWith(new DuplicateBlockEliminator(), DCOUNTER, null,
+            dedupRequest(DA + "\n\n" + DA, null, null, true, "tenant-pa"));
+        DuplicateBlockEliminator failing = new DuplicateBlockEliminator() {
+            @Override
+            public Result apply(String userText, List<String> protectedTexts) {
+                throw new IllegalStateException("leaks? " + userText);
+            }
+        };
+        assembleWith(failing, DCOUNTER, null, dedupRequest(DA + "\n\n" + DA, null, null, false, "tenant-pa"));
+
+        assertTrue(logs.list.size() >= 4);
+        for (ILoggingEvent event : logs.list) {
+            assertFalse(event.getFormattedMessage().contains("Alpha"), event.getFormattedMessage());
+            assertNull(event.getThrowableProxy(), "no exception (and so no message) is attached");
+        }
+    }
+
+    // ---- T45: the tenant label has no effect on the stage output ----
+
+    @Test
+    void tenantLabel_doesNotChangeStageOutput() {
+        String user = DA + "\n\n" + DB + "\n\n" + DA;
+        PromptAssembler shared = new PromptAssembler(new DuplicateBlockEliminator(), DCOUNTER, null);
+        ControlPlaneRequest one = dedupRequest(user, null, null, false, "tenant-one");
+        ControlPlaneRequest two = dedupRequest(user, null, null, false, "tenant-two");
+        com.eaioc.controlplane.pipeline.t1_context.sanitizer.Sanitizer sanitizer =
+            new com.eaioc.controlplane.pipeline.t1_context.sanitizer.Sanitizer();
+
+        AssembledPrompt a = shared.assemble(one, sanitizer.sanitize(one), BudgetEnforcementResult.ok());
+        AssembledPrompt b = shared.assemble(two, sanitizer.sanitize(two), BudgetEnforcementResult.ok());
+
+        assertEquals(a, b, "a caller-asserted label never changes the output");
+    }
+
+    @Test
+    void eachRecordCarriesItsOwnTenantAndRequestLabels() {
+        List<DuplicateBlockDecision> published = new java.util.ArrayList<>();
+        PromptAssembler shared = new PromptAssembler(new DuplicateBlockEliminator(), DCOUNTER, published::add);
+        com.eaioc.controlplane.pipeline.t1_context.sanitizer.Sanitizer sanitizer =
+            new com.eaioc.controlplane.pipeline.t1_context.sanitizer.Sanitizer();
+        for (String tenant : List.of("tenant-one", "tenant-two")) {
+            ControlPlaneRequest r = dedupRequest(DA + "\n\n" + DA, null, null, false, tenant);
+            shared.assemble(r, sanitizer.sanitize(r), BudgetEnforcementResult.ok());
+        }
+        assertEquals(List.of("tenant-one", "tenant-two"), published.stream().map(DuplicateBlockDecision::tenantId).toList());
+    }
+
+    // ---- T46 (static review item, made a structural test): decide() never reads the identity labels ----
+
+    @Test
+    void theStageNeverReadsTheIdentityLabelsForControlFlow() throws java.io.IOException {
+        String source = java.nio.file.Files.readString(java.nio.file.Paths.get(
+            "src", "main", "java", "com", "eaioc", "controlplane", "prompt_assembler", "PromptAssembler.java"));
+        String decide = source.substring(source.indexOf("private Attempt decide("), source.indexOf("private static Attempt keep("));
+        // the labels are only copied into the content-free record or the log; never branched on
+        assertFalse(decide.matches("(?s).*\\b(if|switch|while)\\s*\\([^)]*(tenantId|organizationId)[^)]*\\).*"));
+        assertFalse(decide.contains("organizationId"));
     }
 
     private static InstructionContext instruction(

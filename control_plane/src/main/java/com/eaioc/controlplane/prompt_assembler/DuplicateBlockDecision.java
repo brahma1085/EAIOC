@@ -5,27 +5,29 @@ import java.util.Objects;
 
 /**
  * The inspectable outcome of one duplicate-block elimination attempt (TECH-004, interim in-assembler stage).
- * It records whether the optimization was applied or why it was not, and keeps the original text so the
- * unoptimized input is always recoverable.
+ * It records whether the optimization was applied or why it was not. It is <b>content-free</b> (REM-P0.5.B-01,
+ * Human Architect ruling S3-A6): it carries no request text, so a sink, a log or a {@code toString} can never
+ * leak the user input. The unoptimized input remains recoverable from the {@code SanitizerOutput}.
+ *
+ * <p><b>Lifecycle (S3-A6; this is a statement, not a code guarantee):</b> {@code APPLIED} means "applied to the
+ * assembled prompt" only. It never means admitted, sent, executed or saved: the post-assembly budget gate may
+ * still block the request after the record is published. A consumer must correlate {@code (tenantId,
+ * requestId)} with the {@code ExecutionOutcome} ({@code status}, {@code providerInvoked()}) before counting
+ * anything. {@link #tokensSaved()} is a local candidate difference, not a realized saving.
  *
  * <p>Unit-local: it is <b>not</b> {@code interfaces.md} {@code DeduplicationResult} (INTF-007) or
  * {@code ReversibilityRecord}, whose types (and the {@code ContextItem} they operate on) do not exist in
  * {@code core/} yet. Token counts are local tokenizer counts of the user input (never provider-billed);
  * {@code counter} names that tokenizer. {@code reason} is a fixed code, never request content.
+ * {@code tenantId}/{@code requestId} are caller-asserted labels (approved P1 limit): no isolation,
+ * authentication or authorization claim. {@code removedBlocks} is 0 unless {@code APPLIED}.
  *
- * <p>{@code originalText}/{@code appliedText} are request content: a consumer must keep them scoped to
- * {@code tenantId}/{@code requestId}. {@code removedBlocks} counts blocks removed from {@code appliedText},
- * so it is 0 unless {@code APPLIED}.
- *
- * @param appliedText the user text actually used downstream: the optimized text when {@code APPLIED},
- *     otherwise exactly {@code originalText}
- * @param tokensAfter the count of {@code appliedText} (equal to {@code tokensBefore} unless {@code APPLIED})
+ * @param tokensAfter the local count of the text used downstream (equal to {@code tokensBefore} unless
+ *     {@code APPLIED})
  */
 public record DuplicateBlockDecision(
         Status status,
         String reason,
-        String originalText,
-        String appliedText,
         int removedBlocks,
         int tokensBefore,
         int tokensAfter,
@@ -46,8 +48,6 @@ public record DuplicateBlockDecision(
     public DuplicateBlockDecision {
         Objects.requireNonNull(status, "status");
         Objects.requireNonNull(reason, "reason");
-        Objects.requireNonNull(originalText, "originalText");
-        Objects.requireNonNull(appliedText, "appliedText");
         Objects.requireNonNull(counter, "counter");
         Objects.requireNonNull(tenantId, "tenantId");
         Objects.requireNonNull(requestId, "requestId");
