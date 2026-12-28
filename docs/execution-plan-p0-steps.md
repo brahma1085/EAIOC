@@ -2753,3 +2753,20 @@ Execute REM-P0.5.B-01
 
   After it, the lifecycle is AI Verification and then a separate `Approve REM-P0.5.B-01`. Its execution-time preflight (clean tree apart from `.vscode/settings.json`, a passing baseline `mvn clean test`) belongs to that command, not to this registration.
 - **Unchanged:** no capability gate approved or reopened (Gate P0.5 stays as approved 2026-10-08); `REM-P0.6.C-05` stays HUMAN APPROVAL PENDING; D-38 and D-40 stay open; no source gap or Section S row closed.
+
+### Registered unit — `REM-P0.5.B-01` — EXECUTED, COMMITTED, AI-VERIFIED; HUMAN APPROVAL PENDING (plan v1.1.59, 2026-12-28)
+
+*Additive note. It supersedes the "REGISTERED / NOT EXECUTED / NOT EXECUTION-AUTHORIZED" section for this unit above (the v1.1.58 state). The governing record is `docs/execution-plan.md` §18.14.11 ("Update in v1.1.59"); on any difference the plan wins.*
+
+- **State:** IMPLEMENTED; TESTED; COMMITTED; AI VERIFICATION `PASS WITH DOCUMENTED NON-BLOCKING GAP`; **HUMAN APPROVAL PENDING**. `Execute REM-P0.5.B-01` was issued by the operator in the session of 2026-12-28 and is not issued again. `Approve REM-P0.5.B-01` has **not** been issued.
+- **Commits:** `75d8985` (stage conformance and tests), `e2ea534` (P1 local-only and CLI forced-off guard tests), `362272b` (design record), `0e9e59e` (`bypassed` log field), `48ad5ac` (bypass flag is the first statement of `assemble`), `1c0b214` (49-row reconciliation).
+- **Tests:** baseline 846 run / 0 failures / 0 errors / 3 skipped; final tree **884 / 0 / 0 / 3**, BUILD SUCCESS, reproduced independently. Reviews on the final tree: Architect `APPROVED WITH CONDITIONS`, Reviewer `PASS`, Verifier `CONFORMANT WITH DOCUMENTED GAPS` (evidence only, self-attested; not human approval).
+- **Acceptance rows (49):** 45 executable passes; T05 structural-only (runtime CLI technique impossible with existing seams); T46 structural review item; T41 out of slice; T48 conditional, not applicable under S3-A5.
+- **Not changed:** no gate approved or reopened; no source gap or Section S row closed; the stage stays opt-in and default-off; no savings, quality, latency or cost claim.
+- **The exact command that records your decision, not issued by this record:**
+
+```
+Approve REM-P0.5.B-01
+```
+
+  Recommended only if the documented gaps above (notably T05 structural-only) are accepted as non-blocking; otherwise withhold it and say what must change.
