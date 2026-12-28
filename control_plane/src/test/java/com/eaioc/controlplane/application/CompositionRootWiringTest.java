@@ -34,6 +34,12 @@ class CompositionRootWiringTest {
     }
 
     @Test
+    void theApplicationIsNonWebByClasspath_noInboundIngress() {
+        // T44 (P1): without the setWebApplicationType(NONE) override used above, the classpath alone must deduce NONE
+        assertEquals(WebApplicationType.NONE, new SpringApplication(EaiocApplication.class).getWebApplicationType());
+    }
+
+    @Test
     void allP0ComponentsAreWiredToOneSharedLedger() {
         try (AnnotationConfigApplicationContext ctx = new AnnotationConfigApplicationContext(EaiocApplication.class)) {
             assertNotNull(ctx.getBean(Sanitizer.class));

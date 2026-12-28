@@ -35,6 +35,29 @@ class ApplicationScopeTest {
         return p.toString().replace('\\', '/').contains("/controlplane/" + pkg + "/");
     }
 
+    // ---- P1 / S3-B-24: the local-only boundary is checkable (REM-P0.5.B-01, T42-T43) ----
+
+    @Test
+    void noWebStarterInThePom() throws IOException {
+        String pom = Files.readString(Paths.get("pom.xml"));
+        for (String artifact : List.of("spring-boot-starter-web", "spring-boot-starter-webflux", "spring-boot-starter-tomcat",
+                "spring-boot-starter-jetty", "spring-boot-starter-reactor-netty", "spring-boot-starter-undertow",
+                "spring-webmvc", "spring-webflux")) {
+            assertFalse(pom.contains("<artifactId>" + artifact + "</artifactId>"), "web artifact present: " + artifact);
+        }
+    }
+
+    @Test
+    void noListeningSocketOrControllerInMain() throws IOException {
+        for (Path p : mainFiles()) {
+            String c = code(p);
+            for (String forbidden : List.of("ServerSocket", "HttpServer", "@RestController", "@Controller",
+                    "ServerSocketChannel", "AsynchronousServerSocketChannel")) {
+                assertFalse(c.contains(forbidden), p + " contains " + forbidden);
+            }
+        }
+    }
+
     @Test
     void theProviderPortIsInvokedOnlyByTheCentralLayer() throws IOException {
         Set<String> importers = new TreeSet<>();
