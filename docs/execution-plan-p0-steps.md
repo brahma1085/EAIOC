@@ -2770,3 +2770,12 @@ Approve REM-P0.5.B-01
 ```
 
   Recommended only if the documented gaps above (notably T05 structural-only) are accepted as non-blocking; otherwise withhold it and say what must change.
+
+### Registered unit — `REM-P0.5.B-01` — HUMAN-APPROVED (plan v1.1.60, 2026-12-28)
+
+*Additive note. It supersedes the "HUMAN APPROVAL PENDING" section for this unit above (the v1.1.59 state). The governing record is `docs/execution-plan.md` §18.14.11 ("Update in v1.1.60"); on any difference the plan wins.*
+
+- **State:** IMPLEMENTED; TESTED (final tree 884 run / 0 failures / 0 errors / 3 skipped); COMMITTED (`75d8985`, `e2ea534`, `362272b`, `0e9e59e`, `48ad5ac`; reconciliation `1c0b214`); AI VERIFICATION `PASS WITH DOCUMENTED NON-BLOCKING GAP`; **HUMAN-APPROVED**.
+- **Approval:** the operator's explicit `Approve REM-P0.5.B-01`, issued in the session of 2026-12-28 after the AI Verification report. It approves this unit and those commits only.
+- **Still open, none closed by the approval:** T05 structural-only; the two out-of-area Javadoc inaccuracies; `tokensSaved()` and publication before the post-assembly gate; the "applied but not admitted" status name and admitted-result vehicle; T41 tokenizer thread-safety NOT VERIFIED; Request B.
+- **Unchanged:** the stage stays opt-in and default-off; no capability gate approved or reopened; no source gap or Section S row closed; nothing further is execution-authorized.
