@@ -229,3 +229,98 @@ This section adds evidence gathered in Stage 4 continuations 18 and 19 (S4-28, S
 **Status vocabulary:** recorded as a Product Owner decision on the proposal's class; it is not a plan registration.
 
 **What this does not do:** it does not approve the plan amendment (`EAIOC-s3-proposed-execution-plan-patch-S4-40.diff` stays unapplied and the plan stays at v1.1.57), does not register the unit in the authoritative plan, does not authorize any `Execute`, does not establish a naming precedent, and does not change P1, S3-P2 or any Architect ruling. A later, separate Product Owner approval of the plan amendment and then an explicit `Execute REM-P0.5.B-01` are still required.
+
+
+## Product Owner decision record — S4-41 24-row decision sprint (recorded 2026-12-28, in session; plan amendment recorded separately below)
+
+**Source.** The Product Owner's own selections in the S4-41 session, made through the session's interactive question mechanism against the cards in "Product Owner Decision Docket" and the S4-29 briefs above. Each answer below is the option label the Product Owner selected, recorded without strengthening or softening. No answer was inferred from a recommendation; the Product Owner selected each option individually. Evidence anchors were re-checked at HEAD `977fe28` (S4-41 preflight); D10-10 re-check: `eval.md` §20.1 states that no source defines the semantics of `max_regression_delta` and `min_task_success_rate` and its own table is a proposal; `interfaces.md` §18 `EvaluationComparison.evidence` is still PROPOSED.
+
+**Vocabulary.** Dispositions are decision-record descriptions, not register statuses: `DECIDED — DIRECTION` (a requirement-level or design-principle direction adopted; no contract edited), `AUTHORIZED — DRAFT ONLY` (drafting authorized; output labelled PROPOSED; nothing adopted), `DEFERRED — DEPENDENCY`, `NOT ACCEPTED` (none). **A direction is not a contract edit and closes no row**; every row below remains `PO` in Section S.
+
+**Architect condition (D10-01, D10-05).** The Product Owner's D10-01 and DP-7 answers are recorded as direction **conditional on a separately authorized Architect ruling**; the S3 Human Architect designation does not cover them. The Architect's part of DP-1 and `AQ-CACHE-01`, `-03`, `-05` are not recorded as answered.
+
+### Selections as made
+
+| Card | Question | Selected |
+|---|---|---|
+| D10-01 / DP-1 | Key form | **B: org in every namespace (Recommended)** — organization in the namespace of all seven cache types, tenant first, pair check on hit |
+| D10-01 / DP-1 | `policy_version` | **CHECK (Recommended)** — hit-time comparison, not a key component |
+| D10-01 / DP-3 | Pair check on every hit | **A: pair check, all seven (Recommended)** |
+| D10-01 / DP-3 | `cache_allowed` toggles | **Yes, all seven (Recommended)** |
+| D10-01 | Audit log carries validated pair | **Yes (Recommended)** |
+| D10-01 | Policy store/telemetry; user/workspace | **Both as recommended (Recommended)** — policy store and telemetry stay tenant-only; user/workspace not required |
+| D10-02 | Retention vs erasure | **B as principle (Recommended)** — conditional on a personal-field classification, an auditable de-identification design and append-only reconciliation, none of which exist; not legal advice; no ledger deletion authorized |
+| D10-03 (1) | Security artefacts | **Authorize drafting (Recommended)** — threat model, credential/identity lifecycle, operations/incident-response/sandbox-inheritance; PROPOSED until reviewed |
+| D10-03 (2) | TMG `revalidation_interval_s` | **No universal default (Recommended)** |
+| D10-03 (3) | CIS ambiguous transformations | **Re-screen ambiguous (Recommended)** |
+| D10-04 | Platform-wide revocation scope | **Adopt direction (Recommended)** — platform-authority record, no tenant data, read-only to tenants, scope-keyed identifiers; no runtime owner (`SOURCE-GAP-EXECPLAN-49`) |
+| D10-05 / DP-7 | Residency in key | **A as direction, conditional (Recommended)** — conditional on `AQ-CACHE-03`; no field invented |
+| D10-05 / DP-2 | Permission-context hash | **Not put to the Product Owner as a question.** Recorded `DEFERRED — DEPENDENCY` because `AQ-CACHE-01` and `-05` are unanswered (S4-29 brief; S4-41 prompt rule). The Product Owner may reopen it after those answers. |
+| D10-06 | Deletion surface | **B: authorize draft mapping (Recommended)** — direction B plus drafting authorization for a per-type mapping table marked PROPOSED for Architect review (`AQ-CACHE-04`) |
+| D10-07(a) | Write concurrency | **AUTHORIZE DRAFT ONLY (Recommended)** |
+| D10-07(b) | Absolute maximum lifetime | **ADOPT DIRECTION (Recommended)** — no duration invented |
+| D10-07(c) | Store protection | **ADOPT DIRECTION (Recommended)** — requirement-level properties only; `ADR-0001` stays PROPOSED |
+| D10-07(d) | Documentation scope | **ADOPT DIRECTION (Recommended)** |
+| D10-07(e) | TTL rule | **ADOPT DIRECTION (Recommended)** — no TTL values invented |
+| D10-07(f) | Pipeline order | **AUTHORIZE DRAFT ONLY (Recommended)** — Architect review required (`conventions.md` ranks below `architecture.md` in the documented precedence) |
+| D10-08 | Interface types | **Direction + draft proposal (Recommended)** — direction adopted; a concrete type proposal authorized as PROPOSED only; merge semantics undefined |
+| D10-10 (1) | EVAL-06 semantics | **AUTHORIZE DRAFT ONLY (Recommended)** — design proposal/review of `eval.md` §20.1; the semantics are not adopted |
+| D10-10 (2) | `EvaluationComparison.evidence` | **ADOPT DIRECTION (Recommended)** — contract edit and `EvaluationEvidence` review separately authorized |
+| D10-11 | Freshness | **Adopt classification (Recommended)** — binary constraint, not an eleventh dimension; enforcement is an Architect/design follow-up; runtime gap not closed |
+| D10-13 (1) | Roster | **Retain roster (Recommended)** — Gemini Developer API remains an illustrative entry without a `PROV-NNN` id (previously approved; unchanged) |
+| D10-13 (2) | Vertex AI, Azure, AWS Bedrock | **Out of scope for now (Recommended)** — until a customer need is named; Vertex AI stays distinct from Gemini Developer API and unverified |
+| D10-13 (3) | D-01 to D-04 | **Authorize focused re-read** — not recommended text; a bounded re-read of already-recorded provider-native constraints, no new web research; D-01 to D-04 are **not adopted** |
+| D10-14 | C-05 | **Confirm deferral (Recommended)** — defer until P2-1, P2-2 and P3-3 are verified at the live HEAD; no finding or exception waived or reclassified |
+
+### 24-row disposition
+
+| # | Register ID | Package | Disposition | Dependency / limit | Row |
+|---:|---|---|---|---|---|
+| 1 | EXECPLAN-52 / R-d | D10-01 / DP-1 | DECIDED — DIRECTION (conditional) | Architect ruling; key form not yet consistent in EC-028, conv §9.1, INTF §6.5/§27.1, cache-strategy, security | PO |
+| 2 | XG-05 | D10-05 / DP-2 | DEFERRED — DEPENDENCY | `AQ-CACHE-01`, `AQ-CACHE-05` | PO |
+| 4 | XG-02 | D10-06 / DP-4 | AUTHORIZED — DRAFT ONLY | mapping table PROPOSED; `AQ-CACHE-04` | PO |
+| 6 | XG-07 | D10-01 | DECIDED — DIRECTION (conditional) | user/workspace not required; Architect ruling | PO |
+| 7 | XG-08 | D10-01 | DECIDED — DIRECTION (conditional) | namespace carries organization; request-schema form (`organization_id` or `scope`) not decided | PO |
+| 9 | AUD-A6 | D10-05 / DP-7 | DECIDED — DIRECTION (conditional) | `AQ-CACHE-03` | PO |
+| 10 | CCH-AUD-06 | D10-07(a) | AUTHORIZED — DRAFT ONLY | no concurrency model exists in any source | PO |
+| 11 | CCH-AUD-07 | D10-07(b) | DECIDED — DIRECTION | value left to policy | PO |
+| 13 | CCH-AUD-09 | D10-07(c) | DECIDED — DIRECTION | store technology stays with `ADR-0001` (PROPOSED) | PO |
+| 17 | CCH-AUD-10 | D10-07(d) | DECIDED — DIRECTION | none | PO |
+| 21 | SOURCE-GAP-PROVMTX-01 | D10-13 | DECIDED — DIRECTION | roster retained; evidence rows `PROVMTX-02/-03/-04` unaffected | PO |
+| 33 | SEC-AUD-01 | D10-03 | AUTHORIZED — DRAFT ONLY | threat model PROPOSED | PO |
+| 34 | SEC-AUD-02 | D10-03 | AUTHORIZED — DRAFT ONLY | credential/identity lifecycle PROPOSED | PO |
+| 36 | SEC-AUD-06/-07 | D10-03 | AUTHORIZED — DRAFT ONLY | operations/IR/sandbox-inheritance PROPOSED; the two policy-default directions (D10-03 (2), (3)) are package-level | PO |
+| 43 | EXECPLAN-51 | D10-01 / DP-3 | DECIDED — DIRECTION (conditional) | Architect ruling; schema/gate text not yet consistent | PO |
+| 44 | AUD-A4 | D10-07(f) | AUTHORIZED — DRAFT ONLY | Architect review of cross-component sequencing | PO |
+| 46 | AUD-A10 / CONV2-04 | D10-07(e) | DECIDED — DIRECTION | none | PO |
+| 59 | C-05 | D10-14 | DEFERRED — DEPENDENCY | independent verification of P2-1, P2-2, P3-3 at HEAD | PO |
+| 73 | RES-NATIVE-APPLICABILITY | D10-13 | DEFERRED — DEPENDENCY | D-01 to D-04 not adopted; bounded re-read authorized | PO |
+| 74 | ARCH38-TOOLFILTER-TYPE | D10-08 | DECIDED — DIRECTION (plus draft authorization) | type proposal PROPOSED only | PO |
+| 75 | INTF43-GOV-SCOPE | D10-04 | DECIDED — DIRECTION | `SOURCE-GAP-EXECPLAN-49` (undesigned capability) | PO |
+| 78 | QG-FRESHNESS-GATE | D10-11 | DECIDED — DIRECTION | enforcement follow-up (Architect) | PO |
+| 85 | SOURCE-GAP-EVAL-06 | D10-10 | AUTHORIZED — DRAFT ONLY (semantics); evidence member DIRECTION | semantics not adopted; `EvaluationEvidence` unreviewed | PO |
+| 87 | CONTRA-RETENTION-ERASURE | D10-02 | DECIDED — DIRECTION (principle, conditional) | field classification, de-identification design, append-only reconciliation | PO |
+
+**Tally (exactly one primary disposition per row):** DECIDED — DIRECTION 14 (rows 1, 6, 7, 9, 11, 13, 17, 21, 43, 46, 74, 75, 78, 87), AUTHORIZED — DRAFT ONLY 7 (rows 4, 10, 33, 34, 36, 44, 85), DEFERRED — DEPENDENCY 3 (rows 2, 59, 73), NOT ACCEPTED 0. 14 + 7 + 3 = **24**. Of the 14 direction rows, 6 are conditional on an Architect ruling (rows 1, 6, 7, 9, 43) or on named design preconditions (row 87). Rows 74 and 85 each carry a second sub-outcome, noted in their cells, not counted twice.
+
+### Proposed implementation map (PROPOSED; nothing here is authorized)
+
+Each batch is a separate, later, separately authorized documentation change. None was made in S4-41.
+
+1. **Architect rulings first** (no document edit): D10-01/DP-1/DP-3, `AQ-CACHE-01`, `-03`, `-04`, `-05`, D10-04's owner, D10-11 enforcement, D10-07(f) sequencing.
+2. **Cache key and gate** (after batch 1): `edge-cases.md` EC-028; `conventions.md` §9.1/§13.2/§13.11; `interfaces.md` §6.2/§21.2/§27.1/§27.3 TS-10; `cache-strategy.md` §4/§6; `security.md` §17/Matrix 7; `scenario-matrix.md` SCN-CACHE-003.
+3. **Cache lifecycle statements** (D10-07(b), (c), (d), (e)): `cache-strategy.md` requirement text only; (a) and (f) wait for drafts.
+4. **Drafting batches (PROPOSED output only):** D10-03 three security artefacts; D10-06 `DataSurface` per-type mapping; D10-07(a) write-concurrency contract; D10-07(f) canonical-order statement; D10-08 type proposal; D10-10 evaluation-semantics proposal.
+5. **Contract adoptions:** `interfaces.md` §18 `EvaluationComparison.evidence`; §43 platform-authority record shape; D10-02 retention/erasure principle text.
+6. **Classification and scope notes:** `quality-gates.md` freshness classification; `provider-matrix.md` unchanged; a bounded re-read for D-01 to D-04.
+7. **C-05:** independent verification of the three findings at HEAD, then a fresh decision.
+
+**What this record does not do.** It edits no contract, ADR, source document or Java; moves no Section S row; closes no gap; approves no gate; and does not substitute for any Architect ruling or independent verification.
+
+## Product Owner decision record — S3 plan amendment (recorded 2026-12-28, S4-41; separate from the 24-row sprint)
+
+**Decision:** the Product Owner selected **Approve (record only)** for the corrected `EAIOC-s3-proposed-execution-plan-patch-S4-40.diff` (class wording corrected in commit `977fe28`).
+
+**State after this record:** the amendment is **APPROVED BY THE PRODUCT OWNER — NOT APPLIED**. `docs/execution-plan.md` remains v1.1.57, byte-unchanged; `REM-P0.5.B-01` is **NOT REGISTERED**; no `Execute REM-P0.5.B-01` has been issued; nothing is execution-authorized.
+
+**What is still required, as a separate later step:** apply the patch (`git apply --check` passes against the unchanged plan) with a plan version bump (expected 1.1.58 if no intervening change), a correction-history entry and terminal-line update; then the registered unit's own explicit `Execute REM-P0.5.B-01`. This approval was not inferred from, and is not bundled with, any of the 24 row decisions above.
