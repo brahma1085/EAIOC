@@ -2779,3 +2779,19 @@ Approve REM-P0.5.B-01
 - **Approval:** the operator's explicit `Approve REM-P0.5.B-01`, issued in the session of 2026-12-28 after the AI Verification report. It approves this unit and those commits only.
 - **Still open, none closed by the approval:** T05 structural-only; the two out-of-area Javadoc inaccuracies; `tokensSaved()` and publication before the post-assembly gate; the "applied but not admitted" status name and admitted-result vehicle; T41 tokenizer thread-safety NOT VERIFIED; Request B.
 - **Unchanged:** the stage stays opt-in and default-off; no capability gate approved or reopened; no source gap or Section S row closed; nothing further is execution-authorized.
+
+### Registered unit — `REM-P0.1.D-01` — REGISTERED / NOT EXECUTED / NOT EXECUTION-AUTHORIZED (plan v1.1.62, 2026-12-28)
+
+*Additive note. The governing record is `docs/execution-plan.md` §18.14.13 and its v1.1.62 correction-history entry; on any difference the plan wins.*
+
+- **`REM-P0.1.D-01` — Execution Audit Record and Usage-Provenance Labelling: REGISTERED. NOT EXECUTED. NOT EXECUTION-AUTHORIZED. `Execute instruction: NOT RECEIVED.`** It makes token-usage provenance explicit in the existing ledger and observability path and records a truthful execution audit event, without secrets or prompt content. `EXE-P0.1.D` is a numbering anchor only; it is not reopened and no defect finding is implied. The H-R1/unit-class disclosure and pre-execution decisions PD-1 to PD-6 are in the plan.
+- **Provenance:** the Product Owner's instruction of 2026-12-28 ("Approve v0.1 boundary and register the first unit") relayed through the S4-49 prompt. It approves the v0.1 boundary and criteria of the S4-48 baseline and permits this one registration; it contains no `Execute`.
+- **Scope, ten invariants, ownership classification, exclusions and prerequisites:** exactly as in plan §18.14.13; this runbook does not restate or widen them. Candidate files: `CentralExecutionLayer.java` (only if necessary) and `LedgerObservability.java`; tests `LedgerObservabilityTest.java`, `CentralExecutionLayerTest.java` or one new focused test. An Architect pre-flight of both files is required before any `Execute`.
+- **Not issued, not run, not given:** no `Execute REM-P0.1.D-01`, no code, test, build, AI Verification, human unit approval, provider call, credential or spend. Registration is not execution authorization and nothing chains.
+- **The exact future command the operator may issue (not issued by this record, and not to be issued until the plan's prerequisites are met):**
+
+```
+Execute REM-P0.1.D-01
+```
+
+- **Unchanged:** no provider or Anthropic adapter approval; D-38 and D-40 open; `REM-P0.6.C-05` HUMAN APPROVAL PENDING; the Single-Provider End-to-End Vertical Slice not started and not execution-authorized; no capability gate approved or reopened; no source gap or Section S row closed.
